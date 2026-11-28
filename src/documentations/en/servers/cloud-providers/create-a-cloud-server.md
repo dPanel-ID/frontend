@@ -43,25 +43,26 @@ This step decides how the new server joins dPanel, and whether it gets a public 
 - **dPanel agent** is selected and marked **Recommended**. The VM installs the dPanel agent when it first starts and connects out to dPanel. No dPanel SSH key goes on the VM, and it needs no open port. The server shows **Ready** once its agent connects, a few minutes after the VM is created.
 - **SSH** is the alternative: dPanel puts the **SSH key** you pick on the VM, connects in over SSH and installs its agent. **Create SSH key** makes one here. SSH needs a public IP.
 
-| Provider                            | How it can join          | Public IP                                  |
-| ----------------------------------- | ------------------------ | ------------------------------------------ |
-| AWS, Google Cloud, Tencent Cloud    | dPanel agent or SSH      | Your choice                                |
-| DigitalOcean                        | dPanel agent or SSH      | Always (a Droplet always gets one)         |
-| IDCloudHost                         | dPanel agent or SSH      | Always (a VM without one has no internet)  |
-| Biznet Gio, Alibaba Cloud           | SSH only, for now        | Always (SSH needs one)                     |
+| Provider                         | How it can join     | Public IP                          |
+| -------------------------------- | ------------------- | ---------------------------------- |
+| AWS, Google Cloud, Tencent Cloud | dPanel agent or SSH | Your choice                        |
+| DigitalOcean                     | dPanel agent or SSH | Always (a Droplet always gets one) |
+| IDCloudHost                      | dPanel agent or SSH | Your choice                        |
+| Biznet Gio, Alibaba Cloud        | SSH only, for now   | Always (SSH needs one)             |
 
 On a provider that joins over SSH only, the form says so and asks for an SSH key.
 
-![Step 3, How dPanel connects: dPanel agent selected, SSH as the alternative, and the Give the VM a public IP switch](../../../assets/servers/create-step-connect.webp 'The dPanel agent is the default: no dPanel key on the VM, and the public IP is optional on Google Cloud, AWS and Tencent Cloud.')
+![Step 3, How dPanel connects: dPanel agent selected, SSH as the alternative, and the Give the VM a public IP switch](../../../assets/servers/create-step-connect.webp 'The dPanel agent is the default: no dPanel key on the VM, and the public IP is optional on Google Cloud, AWS, Tencent Cloud and IDCloudHost.')
 
 ### Public IP
 
-**Give the VM a public IP** is on by default. Keep it on if the VM will serve websites: visitors and the load balancer's HTTPS certificate need it. Turn it off on AWS, Google Cloud or Tencent Cloud for a VM that should not be reachable from the internet. It still joins dPanel through the agent; SSH is not available without a public IP.
+**Give the VM a public IP** is on by default. Keep it on if the VM will serve websites: visitors and the load balancer's HTTPS certificate need it. Turn it off on AWS, Google Cloud, Tencent Cloud or IDCloudHost for a VM that should not be reachable from the internet. It still joins dPanel through the agent; SSH is not available without a public IP.
 
 A VM without a public IP still needs outbound internet, so the agent can connect:
 
 - **On `dpanel-network`**, the network dPanel creates, dPanel adds outbound internet (NAT) for you. On Google Cloud that is Cloud NAT, billed for each VM that uses it. On AWS and Tencent Cloud it is a NAT gateway, which the provider bills for every hour it exists; dPanel removes it when you delete the last VM without a public IP in that network.
-- **On a network or subnet you pick yourself**, dPanel adds nothing. It must already give VMs outbound internet, or the agent cannot connect and the server stays in progress.
+- **On IDCloudHost**, which has no NAT service, dPanel creates one small NAT gateway VM in the VPC network, shared by every VM without a public IP there. IDCloudHost bills it like any VM, plus its public IP; dPanel deletes it with the last VM without a public IP in that network. See [Servers without a public IP](./provider-idcloudhost.md#servers-without-a-public-ip).
+- **On a network or subnet you pick yourself** on the other providers, dPanel adds nothing. It must already give VMs outbound internet, or the agent cannot connect and the server stays in progress.
 
 ## Step 4: Size and image
 
@@ -123,14 +124,14 @@ The machine is billed by your provider while it exists, even while setup runs. [
 dnocs server create-cloud --cloud-project-id <id> --join agent --public-ip=false --yes --vm-json '{...}' --wait 30m
 ```
 
-| Flag                 | Meaning                                                   |
-| -------------------- | --------------------------------------------------------- |
-| `--cloud-project-id` | The cloud account to launch in                            |
-| `--join`             | `agent` (recommended) or `ssh`                            |
-| `--secret-id`        | The SSH key to put on the VM, only with `--join ssh`      |
-| `--public-ip`        | `true` or `false`                                         |
-| `--vm-json`          | The VM's region, size, image and name, as JSON            |
-| `--yes`              | Skip the confirmation question                            |
+| Flag                 | Meaning                                                    |
+| -------------------- | ---------------------------------------------------------- |
+| `--cloud-project-id` | The cloud account to launch in                             |
+| `--join`             | `agent` (recommended) or `ssh`                             |
+| `--secret-id`        | The SSH key to put on the VM, only with `--join ssh`       |
+| `--public-ip`        | `true` or `false`                                          |
+| `--vm-json`          | The VM's region, size, image and name, as JSON             |
+| `--yes`              | Skip the confirmation question                             |
 | `--wait`             | How long to wait for the server to be ready, such as `30m` |
 
 `dnocs server create` opens a menu with the three ways to add a server: a cloud server, the dPanel agent (it shows the command to run on your machine) and SSH.
@@ -165,4 +166,4 @@ Not with the dPanel agent, the default on AWS, Google Cloud, DigitalOcean, IDClo
 
 ### Should I turn the public IP off?
 
-Only for a VM that should not be reachable from the internet, such as a database or a background worker. A VM that serves websites needs its public IP. On AWS and Tencent Cloud, a VM without a public IP on `dpanel-network` also means a NAT gateway that the provider bills by the hour.
+Only for a VM that should not be reachable from the internet, such as a database or a background worker. A VM that serves websites needs its public IP. On AWS and Tencent Cloud, a VM without a public IP on `dpanel-network` also means a NAT gateway that the provider bills by the hour. On IDCloudHost it means a small NAT gateway VM, billed like any VM.

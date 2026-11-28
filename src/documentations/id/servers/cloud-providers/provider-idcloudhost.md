@@ -66,15 +66,35 @@ dPanel menyimpan akun itu sebagai **Siap** tanpa mengujinya. Ujian pertamanya ad
 IDCloudHost menambahkan langkah **Access**:
 
 - **Default User**: user Linux pertama. Bawaannya `dpanel`. Bila server bergabung lewat SSH, dPanel masuk sebagai user ini.
-- **Bootstrap Password**: kata sandi awal user itu. IDCloudHost mewajibkannya. dPanel tidak pernah masuk dengan kata sandi ini: dengan SSH dPanel memakai SSH key Anda, dan dengan agen dPanel tidak masuk sama sekali.
+- **Bootstrap Password**: kata sandi user itu, hanya untuk masuk dari konsol web IDCloudHost. dPanel tidak pernah masuk dengan kata sandi ini: dengan SSH dPanel memakai SSH key Anda, dan dengan agen dPanel tidak masuk sama sekali. Tekan **Generate** untuk membuat kata sandi yang kuat, dan simpan di pengelola kata sandi kalau Anda mungkin memakai konsol. Dari terminal atau asisten AI Anda boleh mengosongkannya: dPanel lalu memasang kata sandi acak yang kuat dan tidak ditampilkan kepada siapa pun.
 
 ## 4. Luncurkan
 
 Ikuti [Membuat server cloud](./create-a-cloud-server.md). Pilih IDCloudHost di langkah 1, dan isi **Access** sebelum menekan **Launch server**.
 
+## Server tanpa IP publik
+
+Server yang bergabung lewat agen dPanel, pilihan bawaan, bisa dibuat tanpa IP publik. Matikan **Give the VM a public IP** di formulir. Contoh pemakaiannya adalah cluster Kubernetes: node-nya tetap privat, dan hanya server dengan load balancer yang punya IP publik.
+
+IDCloudHost tidak punya layanan NAT sendiri, jadi dPanel membuatkannya untuk Anda. Saat pertama kali server tanpa IP publik membutuhkannya, dPanel membuat satu VM **NAT gateway** kecil bernama `dpanel-nat-<network>` di jaringan VPC yang sama. VM ini menjalankan Ubuntu 24.04 dengan 2 vCPU, RAM 2 GB, dan disk 20 GB, serta punya IP publik.
+
+- **Satu per jaringan.** Semua server tanpa IP publik di jaringan itu memakainya bersama. Lalu lintas internet mereka keluar lewat VM ini: unduhan, pembaruan, image container, dan koneksi agen ke dPanel.
+- **Lalu lintas privat tetap privat.** Server di jaringan VPC yang sama saling terhubung lewat IP privatnya. Kalau Anda tidak memilih jaringan, jaringan bawaan region yang dipakai.
+- **Anda membayarnya.** IDCloudHost menagih NAT gateway seperti VM lain, ditambah satu IP publik, selama VM itu ada.
+- **dPanel menghapusnya.** Saat Anda menghapus server tanpa IP publik terakhir di jaringan itu, dPanel menghapus NAT gateway dan melepas IP publiknya.
+- **Jangan diutak-atik.** NAT gateway bukan server dPanel, jadi tidak muncul di daftar server Anda. Jangan matikan atau hapus di konsol IDCloudHost selama masih dipakai server privat: server itu akan kehilangan akses internet, meski jaringan privatnya tetap jalan.
+- **SSH butuh IP publik.** Server yang bergabung lewat SSH selalu mendapatkannya.
+
+Dari terminal:
+
+```bash
+dnocs server create-cloud --cloud-project-id <id> --join agent --public-ip=false
+```
+
+Untuk skrip, tambahkan `--yes --vm-json '{...}'`. Lihat [Dari terminal](./create-a-cloud-server.md#dari-terminal).
+
 ## Jebakan di IDCloudHost
 
-- **IP publik tetap menyala.** VM tanpa IP publik tidak bisa mengakses internet di IDCloudHost, sehingga agennya tidak bisa terhubung. dPanel selalu memberi VM IDCloudHost IP publik.
 - **Saldo.** IDCloudHost menagih billing account. Tanpa saldo atau metode pembayaran, pembuatan VM gagal di sisi penyedia.
 - **Pembuatan berjalan asinkron.** dPanel menunggu sampai 10 menit sampai VM muncul sebelum menyerah. Lokasi yang sedang sibuk bisa lambat.
 - **dPanel tidak membuat firewall.** dPanel tidak membuat aturan firewall di IDCloudHost. Apa pun yang dibuka penyedia secara bawaan tetap terbuka, jadi periksa pengaturan jaringan VM di konsol kalau Anda perlu membatasi port.

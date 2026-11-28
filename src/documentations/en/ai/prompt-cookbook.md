@@ -35,7 +35,7 @@ The assistant looks up your cloud accounts, regions and machine types, then prop
 
 To set up a server again after a failed setup: `Run server setup again on server 145.`
 
-The new server joins through the dPanel agent, so it needs no SSH key. On Google Cloud, AWS and Tencent Cloud you can add "without a public IP": the server still reaches the internet through the provider's NAT. DigitalOcean and IDCloudHost servers always get a public IP. Biznet Gio and Alibaba Cloud servers join over SSH, so name an SSH key there; if you have none, the assistant proposes creating one for you to approve. See [Create a cloud server](../servers/cloud-providers/create-a-cloud-server.md).
+The new server joins through the dPanel agent, so it needs no SSH key. On Google Cloud, AWS, Tencent Cloud and IDCloudHost you can add "without a public IP": the server still reaches the internet through a NAT (on IDCloudHost, a small NAT gateway VM that dPanel creates and bills to your account). DigitalOcean servers always get a public IP. Biznet Gio and Alibaba Cloud servers join over SSH, so name an SSH key there; if you have none, the assistant proposes creating one for you to approve. See [Create a cloud server](../servers/cloud-providers/create-a-cloud-server.md).
 
 To add a server you already have, run `sudo dnocs machine register` on it, or get its one-line install command in **Servers** → **Create Server** → **Get install command**; see [Connect a server with the dPanel agent](../servers/register-a-private-machine.md).
 
