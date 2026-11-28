@@ -10,6 +10,7 @@ import {
   MainList,
   MainToolbar,
   Overview,
+  SharedWorkerInstall,
 } from './-view';
 
 export const Route = createFileRoute('/_with-app-layout/administrator/tasks/')({
@@ -33,6 +34,7 @@ function AdminTasksPage() {
             <Overview />
             <MainToolbar />
             <MainList />
+            <SharedWorkerInstall />
           </ApiAccessGuard>
         </AdminTasksDataModelProvider>
       </AccessGuard>

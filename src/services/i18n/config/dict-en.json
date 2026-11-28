@@ -4449,6 +4449,13 @@
           "worker_heartbeat": "Worker heartbeat is recent",
           "recently_queued": "Queued recently"
         }
+      },
+      "sharedWorker": {
+        "title": "Install a shared worker",
+        "description": "Gets a one-line command that installs one of dPanel's shared workers (for example worker-01) on a machine, as the service dpanel-worker@<ID>. The command hands the machine the platform executor token: run it only on dPanel's own servers, for example through the server's agent. It works once, for 2 hours.",
+        "executorId": "Worker ID",
+        "get": "Get install command",
+        "failed": "Could not create the install command"
       }
     }
   },
@@ -4575,7 +4582,9 @@
         "tokenHint": "Token {hint}",
         "rotate": "New token",
         "rotateAria": "Create a new token for {name}",
-        "removeAria": "Remove {name}"
+        "removeAria": "Remove {name}",
+        "install": "Install command",
+        "installAria": "Get an install command for {name}"
       },
       "types": {
         "vm": "VM",
@@ -4607,7 +4616,7 @@
         "title": "Add worker",
         "description": "A worker you run yourself, for this workspace's jobs.",
         "createdTitle": "{name} added",
-        "vmIntro": "A server or VM you run that can reach this workspace's servers over SSH. dPanel gives you a token for it once.",
+        "vmIntro": "A Linux server or VM you run that can reach this workspace's servers over SSH. dPanel gives you one command that installs it.",
         "githubIntro": "A GitHub Actions workflow in your repository. dPanel starts it when jobs are waiting; it needs no token.",
         "name": "Name",
         "nameHint": "Only for you, to tell workers apart.",
@@ -4632,6 +4641,39 @@
         "workflowInvalid": "Use a file name ending in .yml or .yaml.",
         "refRequired": "Enter a branch or tag.",
         "refInvalid": "Use letters, digits, dots, dashes, underscores and slashes only."
+      },
+      "install": {
+        "intro": "Run this command on the Linux server or VM that will be the worker (Ubuntu 22.04 or newer, or Debian 12 or newer). It installs everything the worker needs, starts it and waits until it connects. The worker connects out to dPanel, so nothing needs to reach the machine.",
+        "runAsRoot": "Run on the machine",
+        "variants": {
+          "summary": "Already root, or no curl?",
+          "root": "In a root shell (no sudo)",
+          "wget": "With wget instead of curl (as root)"
+        },
+        "expiry": "The command works once, until {time}. Get a new one from the worker list if it runs out.",
+        "expiryNoTime": "The command works once, for 2 hours. Get a new one from the worker list if it runs out.",
+        "slots": "To let this worker run several jobs at once, add <code>--slots 3</code> at the end of the command.",
+        "phase": {
+          "waiting": "Waiting",
+          "started": "Installing",
+          "installing": "Starting",
+          "ready": "Connected",
+          "failed": "Stopped",
+          "expired": "Expired"
+        },
+        "message": {
+          "waiting": "Waiting for the command to run on the machine.",
+          "started": "The installer is running on the machine. This takes a few minutes.",
+          "installing": "{name} is installed and starting. Waiting for it to connect.",
+          "ready": "{name} is connected and takes jobs. You can close this dialog.",
+          "failed": "The install stopped: {reason}. Fix it on the machine and run the same command again, or get a new one if it expired.",
+          "expired": "This command expired before it was used. Get a new one from the worker list."
+        },
+        "guide": "VM worker guide and troubleshooting",
+        "close": "Close",
+        "failed": "Could not create an install command. Try again.",
+        "modalTitle": "Install {name}",
+        "modalDescription": "Install this worker on a machine, or reinstall it. When the command runs, the worker gets a new token and any older one stops working."
       }
     },
     "serviceAccounts": {

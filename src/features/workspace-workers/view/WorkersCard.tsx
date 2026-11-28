@@ -23,6 +23,7 @@ import { WorkersModelProvider, useWorkersModel } from '../model';
 import type { WorkersCardProps } from '../rules/types';
 import useAddWorkerUsecase from '../usecase/use-add-worker';
 import useChangeModeUsecase from '../usecase/use-change-mode';
+import useInstallCommandUsecase from '../usecase/use-install-command';
 import useRemoveWorkerUsecase from '../usecase/use-remove-worker';
 import useRotateTokenUsecase from '../usecase/use-rotate-token';
 
@@ -53,6 +54,7 @@ function WorkersCardBody() {
   const [handleAdd] = useAddWorkerUsecase(usecaseParams);
   const [handleRemove] = useRemoveWorkerUsecase(usecaseParams);
   const [handleRotate] = useRotateTokenUsecase(usecaseParams);
+  const [handleInstall] = useInstallCommandUsecase(usecaseParams);
 
   // Fail closed: no card where the API has no workers yet or denies access.
   if (workers.$status === 'failed' && isWorkersUnavailable(workers)) {
@@ -152,6 +154,7 @@ function WorkersCardBody() {
                   workers={view.workers}
                   canManage={canManage}
                   onRotate={handleRotate}
+                  onInstall={handleInstall}
                   onRemove={handleRemove}
                 />
               ) : (

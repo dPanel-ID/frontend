@@ -4450,6 +4450,13 @@
           "worker_heartbeat": "Heartbeat worker masih baru",
           "recently_queued": "Baru masuk antrean"
         }
+      },
+      "sharedWorker": {
+        "title": "Pasang shared worker",
+        "description": "Membuat satu baris perintah yang memasang salah satu shared worker dPanel (misalnya worker-01) di sebuah mesin, sebagai service dpanel-worker@<ID>. Perintah ini memberi mesin token executor platform: jalankan hanya di server milik dPanel sendiri, misalnya lewat agent server tersebut. Hanya bisa dipakai sekali, selama 2 jam.",
+        "executorId": "ID worker",
+        "get": "Ambil perintah pasang",
+        "failed": "Perintah pemasangan tidak bisa dibuat"
       }
     }
   },
@@ -4576,7 +4583,9 @@
         "tokenHint": "Token {hint}",
         "rotate": "Token baru",
         "rotateAria": "Buat token baru untuk {name}",
-        "removeAria": "Hapus {name}"
+        "removeAria": "Hapus {name}",
+        "install": "Perintah pasang",
+        "installAria": "Ambil perintah pemasangan untuk {name}"
       },
       "types": {
         "vm": "VM",
@@ -4608,7 +4617,7 @@
         "title": "Tambah worker",
         "description": "Worker yang Anda jalankan sendiri, untuk pekerjaan workspace ini.",
         "createdTitle": "{name} ditambahkan",
-        "vmIntro": "Server atau VM milik Anda yang bisa menjangkau server workspace ini lewat SSH. dPanel memberi Anda token untuknya sekali.",
+        "vmIntro": "Server Linux atau VM milik Anda yang bisa menjangkau server workspace ini lewat SSH. dPanel memberi satu perintah untuk memasangnya.",
         "githubIntro": "Workflow GitHub Actions di repositori Anda. dPanel memulainya saat ada pekerjaan yang menunggu; tidak perlu token.",
         "name": "Nama",
         "nameHint": "Hanya untuk Anda, untuk membedakan worker.",
@@ -4633,6 +4642,39 @@
         "workflowInvalid": "Gunakan nama file yang berakhiran .yml atau .yaml.",
         "refRequired": "Masukkan branch atau tag.",
         "refInvalid": "Gunakan hanya huruf, angka, titik, tanda hubung, garis bawah, dan garis miring."
+      },
+      "install": {
+        "intro": "Jalankan perintah ini di server Linux atau VM yang akan menjadi worker (Ubuntu 22.04 atau lebih baru, atau Debian 12 atau lebih baru). Perintah ini memasang semua yang dibutuhkan worker, menjalankannya, dan menunggu sampai terhubung. Worker menghubungi dPanel dari dalam, jadi tidak ada yang perlu masuk ke mesin ini.",
+        "runAsRoot": "Jalankan di mesin",
+        "variants": {
+          "summary": "Sudah root, atau tidak ada curl?",
+          "root": "Di shell root (tanpa sudo)",
+          "wget": "Dengan wget, bukan curl (sebagai root)"
+        },
+        "expiry": "Perintah ini hanya bisa dipakai sekali, sampai {time}. Ambil yang baru dari daftar worker jika sudah kedaluwarsa.",
+        "expiryNoTime": "Perintah ini hanya bisa dipakai sekali, selama 2 jam. Ambil yang baru dari daftar worker jika sudah kedaluwarsa.",
+        "slots": "Agar worker ini menjalankan beberapa job sekaligus, tambahkan <code>--slots 3</code> di akhir perintah.",
+        "phase": {
+          "waiting": "Menunggu",
+          "started": "Memasang",
+          "installing": "Menyalakan",
+          "ready": "Terhubung",
+          "failed": "Berhenti",
+          "expired": "Kedaluwarsa"
+        },
+        "message": {
+          "waiting": "Menunggu perintah dijalankan di mesin.",
+          "started": "Installer sedang berjalan di mesin. Ini butuh beberapa menit.",
+          "installing": "{name} sudah terpasang dan sedang menyala. Menunggu sampai terhubung.",
+          "ready": "{name} sudah terhubung dan menerima job. Dialog ini boleh ditutup.",
+          "failed": "Pemasangan berhenti: {reason}. Perbaiki di mesin lalu jalankan perintah yang sama lagi, atau ambil yang baru jika sudah kedaluwarsa.",
+          "expired": "Perintah ini kedaluwarsa sebelum dipakai. Ambil yang baru dari daftar worker."
+        },
+        "guide": "Panduan VM worker dan pemecahan masalah",
+        "close": "Tutup",
+        "failed": "Perintah pemasangan tidak bisa dibuat. Coba lagi.",
+        "modalTitle": "Pasang {name}",
+        "modalDescription": "Pasang worker ini di sebuah mesin, atau pasang ulang. Saat perintah dijalankan, worker mendapat token baru dan token lama berhenti berlaku."
       }
     },
     "serviceAccounts": {

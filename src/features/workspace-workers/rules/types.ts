@@ -1,5 +1,7 @@
 import type { FlowAccent } from '@/shared/presentation/organisms/FlowHero';
 
+import type { WorkerInstallTicket } from '../lib/worker-install';
+
 /** Where the Workers card is shown and what the viewer may do there. */
 export interface WorkersCardProps {
   /** A team's group ID, or "personal" for the signed-in person's workspace. */
@@ -39,6 +41,8 @@ export interface WorkersView {
 /** What a create or rotate returns that must be shown once. */
 export interface WorkerSecretResult {
   worker: WorkerRow;
+  /** VM only: the one-line install command, when the API gave one. */
+  install: WorkerInstallTicket | null;
   /** VM only: the token, shown once. */
   token: string | null;
   /** VM only: KEY=value lines for the worker's environment. */

@@ -14,6 +14,8 @@ import type {
   WorkersView,
 } from '../rules/types';
 
+import { toWorkerInstallTicket } from './worker-install';
+
 /** The executor reads these first; the rest follow in name order. */
 const ENV_KEY_ORDER = [
   'DPANEL_EXECUTOR_TOKEN',
@@ -104,6 +106,7 @@ export function toWorkerSecretResult(
 ): WorkerSecretResult {
   return {
     worker: toWorkerRow(dto.worker),
+    install: toWorkerInstallTicket(dto.install),
     token: text(dto.token),
     envBlock: formatEnvBlock(dto.env) || null,
     workflowYaml: dto.workflow_yaml?.trim() ? dto.workflow_yaml : null,

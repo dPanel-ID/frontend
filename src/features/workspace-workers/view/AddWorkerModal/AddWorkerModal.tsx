@@ -21,6 +21,7 @@ import {
 } from '@/shared/presentation/atoms/Tabs';
 
 import SecretReveal from '../-presentation/SecretReveal';
+import WorkerInstallPanel from '../-presentation/WorkerInstallPanel';
 import WorkflowResult from '../-presentation/WorkflowResult';
 import { toWorkerSecretResult } from '../../lib/workers';
 import {
@@ -30,6 +31,7 @@ import {
 } from '../../rules/form';
 import type { WorkerFormErrors, WorkerFormValues } from '../../rules/form';
 import type { WorkerSecretResult } from '../../rules/types';
+import useWorkerInstallStatus from '../../usecase/use-worker-install-status';
 
 export interface AddWorkerModalProps {
   workspaceId: string;
@@ -94,23 +96,37 @@ export default function AddWorkerModal(props: AddWorkerModalProps) {
       return;
     }
 
-    // A VM token is never shown again, so only the button closes the dialog.
-    emitModal('%%modal/allow-trivial-close', values.type !== 'vm');
-    setCreated({ values, result: toWorkerSecretResult(response) });
+    const result = toWorkerSecretResult(response);
+    // A VM token shown instead of a command is never shown again, so only
+    // the button closes that dialog.
+    emitModal(
+      '%%modal/allow-trivial-close',
+      values.type !== 'vm' || result.install != null,
+    );
+    setCreated({ values, result });
     onSuccess?.();
   };
 
   if (created) {
     const { result, values } = created;
+    const install = values.type === 'vm' ? result.install : null;
 
     return (
       <ModalLayoutGeneral maxWidth="640px">
         <ModalLayoutGeneral.Title
-          canClickClose={values.type !== 'vm'}
+          canClickClose={values.type !== 'vm' || install != null}
           title={t('add.createdTitle', { name: result.worker.name })}
         />
         <ModalLayoutGeneral.Content>
-          {values.type === 'vm' ? (
+          {install ? (
+            <VmInstall
+              workspaceId={workspaceId}
+              workerId={result.worker.id}
+              name={result.worker.name}
+              ticket={install}
+              onConnected={onSuccess}
+            />
+          ) : values.type === 'vm' ? (
             <SecretReveal result={result} />
           ) : (
             <WorkflowResult
@@ -122,7 +138,7 @@ export default function AddWorkerModal(props: AddWorkerModalProps) {
 
           <div className="mt-5 flex justify-end">
             <Button onClick={() => emitModal('%%modal/close', null)}>
-              {t('secret.done')}
+              {install ? t('install.close') : t('secret.done')}
             </Button>
           </div>
         </ModalLayoutGeneral.Content>
@@ -299,6 +315,27 @@ export default function AddWorkerModal(props: AddWorkerModalProps) {
       </ModalLayoutGeneral.Content>
     </ModalLayoutGeneral>
   );
+}
+
+interface VmInstallProps {
+  workspaceId: string;
+  workerId: string;
+  name: string;
+  ticket: NonNullable<WorkerSecretResult['install']>;
+  onConnected?: () => void;
+}
+
+/** The new VM worker's install command, followed until it connects. */
+function VmInstall(props: VmInstallProps) {
+  const { name, onConnected, ticket, workerId, workspaceId } = props;
+  const progress = useWorkerInstallStatus({
+    workspaceId,
+    workerId,
+    ticket,
+    onConnected,
+  });
+
+  return <WorkerInstallPanel name={name} ticket={ticket} progress={progress} />;
 }
 
 interface FieldControlProps {

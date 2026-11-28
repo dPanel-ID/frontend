@@ -44,11 +44,43 @@ export const schemaWorkersConfigV1 = z.object({
 });
 
 /**
- * A newly added worker, or a VM worker with a new token. `token` and `env`
- * come once, for VM workers; `workflow_yaml` for GitHub workers.
+ * The one-line command that installs a VM worker. Its single-use code works
+ * for 2 hours.
+ */
+export const schemaWorkerInstallCommandV1 = z.object({
+  /** Runs the installer through sudo. */
+  command: z.string().optional(),
+  /** The same for a shell that is already root. */
+  root_command: z.string().optional(),
+  /** The same with wget, for a machine without curl. */
+  wget_command: z.string().optional(),
+  expires_at: z.string().optional(),
+});
+
+/** How far a VM worker's latest install command got. */
+export const schemaWorkerInstallStatusV1 = z.object({
+  expires_at: z.string().nullish(),
+  /** Set once the installer ran on a machine. */
+  script_downloaded_at: z.string().nullish(),
+  /** Set once the installer received the worker's settings. */
+  redeemed_at: z.string().nullish(),
+  /** True once the installed worker asked dPanel for jobs. */
+  connected: z.boolean().optional(),
+  last_seen_at: z.string().nullish(),
+  /** Stable reason the install stopped (for example no_systemd), or ''. */
+  install_reason: z.string().optional(),
+  install_reason_text: z.string().optional(),
+  install_reported_at: z.string().nullish(),
+});
+
+/**
+ * A newly added worker, or a VM worker with a new token. A VM worker comes
+ * with its install command; `token` and `env` come once, for an install by
+ * hand; `workflow_yaml` for GitHub workers.
  */
 export const schemaWorkerSecretV1 = z.object({
   worker: schemaWorkerV1,
+  install: schemaWorkerInstallCommandV1.nullish(),
   token: z.string().optional(),
   env: z.record(z.string(), z.string()).nullish(),
   workflow_yaml: z.string().optional(),
@@ -60,3 +92,7 @@ export type WorkerV1 = z.infer<typeof schemaWorkerV1>;
 export type WorkersScopeV1 = z.infer<typeof schemaWorkersScopeV1>;
 export type WorkersConfigV1 = z.infer<typeof schemaWorkersConfigV1>;
 export type WorkerSecretV1 = z.infer<typeof schemaWorkerSecretV1>;
+export type WorkerInstallCommandV1 = z.infer<
+  typeof schemaWorkerInstallCommandV1
+>;
+export type WorkerInstallStatusV1 = z.infer<typeof schemaWorkerInstallStatusV1>;
