@@ -20,6 +20,7 @@ export const KNOWN_PREFLIGHT_CHECKS = new Set([
   'frankenphp_extension_missing',
   'octane_listens_everywhere',
   'octane_admin_port_unavailable',
+  'frankenphp_outdated',
 ]);
 
 export function PreflightCheckRow(props: {
