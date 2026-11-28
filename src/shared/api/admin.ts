@@ -4,6 +4,8 @@ import * as ServerRemoved from './admin.server.removed';
 import * as Task$IdDelete from './admin.task.$id.delete';
 import * as Task$IdReclaim from './admin.task.$id.reclaim';
 import * as TaskFind from './admin.task.find';
+import * as WorkerSharedInstallCommand from './admin.worker.shared.install-command';
+import * as WorkerSharedInstallStatus from './admin.worker.shared.install-status';
 
 const Root = {
   Resource: {
@@ -19,6 +21,10 @@ const Root = {
       Delete: Task$IdDelete,
       Reclaim: Task$IdReclaim,
     },
+  },
+  SharedWorker: {
+    InstallCommand: WorkerSharedInstallCommand,
+    InstallStatus: WorkerSharedInstallStatus,
   },
 };
 

@@ -1,4 +1,9 @@
-import { KeyRoundIcon, RotateCwIcon, Trash2Icon } from 'lucide-react';
+import {
+  KeyRoundIcon,
+  RotateCwIcon,
+  TerminalSquareIcon,
+  Trash2Icon,
+} from 'lucide-react';
 
 import { useDevetekLocale, useDevetekTranslations } from '@/services/i18n';
 
@@ -13,12 +18,13 @@ interface WorkerListProps {
   workers: WorkerRow[];
   canManage: boolean;
   onRotate: (worker: WorkerRow) => void;
+  onInstall: (worker: WorkerRow) => void;
   onRemove: (worker: WorkerRow) => void;
 }
 
 /** One line per private worker: what it is, where it runs, when last seen. */
 export default function WorkerList(props: WorkerListProps) {
-  const { canManage, onRemove, onRotate, workers } = props;
+  const { canManage, onInstall, onRemove, onRotate, workers } = props;
   const t = useDevetekTranslations('widget.workers.list');
   const locale = useDevetekLocale();
 
@@ -72,17 +78,29 @@ export default function WorkerList(props: WorkerListProps) {
             {canManage && (
               <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
                 {worker.kind === 'vm' && (
-                  <Button
-                    size="sm"
-                    buttonStyle="outline"
-                    buttonColor="secondary"
-                    aria-label={t('rotateAria', { name: worker.name })}
-                    title={t('rotateAria', { name: worker.name })}
-                    onClick={() => onRotate(worker)}
-                  >
-                    <RotateCwIcon />
-                    {t('rotate')}
-                  </Button>
+                  <>
+                    <Button
+                      size="sm"
+                      buttonStyle="outline"
+                      buttonColor="secondary"
+                      aria-label={t('installAria', { name: worker.name })}
+                      title={t('installAria', { name: worker.name })}
+                      onClick={() => onInstall(worker)}
+                    >
+                      <TerminalSquareIcon />
+                      {t('install')}
+                    </Button>
+                    <Button
+                      size="icon-sm"
+                      buttonStyle="outline"
+                      buttonColor="secondary"
+                      aria-label={t('rotateAria', { name: worker.name })}
+                      title={t('rotateAria', { name: worker.name })}
+                      onClick={() => onRotate(worker)}
+                    >
+                      <RotateCwIcon />
+                    </Button>
+                  </>
                 )}
                 <Button
                   size="icon-sm"

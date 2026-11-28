@@ -1,4 +1,6 @@
 import * as Workers$Id from './workers.$id';
+import * as Workers$IdInstallCommand from './workers.$id.install-command';
+import * as Workers$IdInstallStatus from './workers.$id.install-status';
 import * as Workers$IdToken from './workers.$id.token';
 import * as WorkersCreate from './workers.create';
 import * as WorkersFind from './workers.find';
@@ -11,6 +13,8 @@ const Root = {
   $Id: {
     Remove: Workers$Id,
     Token: Workers$IdToken,
+    InstallCommand: Workers$IdInstallCommand,
+    InstallStatus: Workers$IdInstallStatus,
   },
 };
 
