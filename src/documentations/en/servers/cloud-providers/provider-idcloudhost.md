@@ -66,15 +66,35 @@ dPanel saves the account as **Ready** without testing it. The launch form is the
 IDCloudHost adds a step, **Access**:
 
 - **Default User**: the first Linux user. `dpanel` by default. When the server joins over SSH, dPanel signs in as this user.
-- **Bootstrap Password**: that user's initial password. IDCloudHost requires one. dPanel never signs in with it: with SSH it uses your SSH key, and with the dPanel agent it doesn't sign in at all.
+- **Bootstrap Password**: that user's password, only for logging in from the IDCloudHost web console. dPanel never signs in with it: with SSH it uses your SSH key, and with the dPanel agent it doesn't sign in at all. Press **Generate** to make a strong one, and keep it in your password manager if you might use the console. From the terminal or the AI assistant you can leave it out: dPanel then sets a strong random password that nobody sees.
 
 ## 4. Launch
 
 Follow [Create a cloud server](./create-a-cloud-server.md). Pick IDCloudHost in step 1, and fill in **Access** before you press **Launch server**.
 
+## Servers without a public IP
+
+A server that joins through the dPanel agent, the default, can go without a public IP. Turn **Give the VM a public IP** off in the form. A typical use is a Kubernetes cluster: the nodes stay private, and only the server with the load balancer has a public IP.
+
+IDCloudHost has no NAT service of its own, so dPanel makes one for you. The first time a server without a public IP needs it, dPanel creates a small **NAT gateway** VM named `dpanel-nat-<network>` in the same VPC network. It runs Ubuntu 24.04 with 2 vCPU, 2 GB RAM and a 20 GB disk, and it has a public IP.
+
+- **One per network.** All servers without a public IP in that network share it. Their internet traffic goes out through it: downloads, updates, container images and the agent's connection to dPanel.
+- **Private traffic stays private.** Servers in the same VPC network reach each other on their private IPs. If you pick no network, the region's default network is used.
+- **You pay for it.** IDCloudHost bills the NAT gateway like any VM, plus one public IP, while it exists.
+- **dPanel removes it.** When you delete the last server without a public IP in that network, dPanel deletes the NAT gateway and releases its public IP.
+- **Leave it alone.** The NAT gateway is not a dPanel server, so it does not appear in your server list. Don't stop or delete it in the IDCloudHost console while private servers use it: they would lose internet access, though not their private network.
+- **SSH needs a public IP.** A server that joins over SSH always gets one.
+
+From the terminal:
+
+```bash
+dnocs server create-cloud --cloud-project-id <id> --join agent --public-ip=false
+```
+
+For a script, add `--yes --vm-json '{...}'`. See [From the terminal](./create-a-cloud-server.md#from-the-terminal).
+
 ## IDCloudHost gotchas
 
-- **The public IP stays on.** A VM without a public IP cannot reach the internet on IDCloudHost, so its agent could not connect. dPanel always gives an IDCloudHost VM a public IP.
 - **Credit.** IDCloudHost charges the billing account. With no credit or payment method, creation fails at the provider.
 - **Creation is asynchronous.** dPanel waits up to 10 minutes for the VM to appear before it gives up. A busy location can be slow.
 - **No firewall from dPanel.** dPanel creates no firewall rules on IDCloudHost. Whatever the provider allows by default stays open, so check the VM's network settings in the console if you need to restrict ports.

@@ -43,25 +43,26 @@ Langkah ini menentukan cara server baru bergabung ke dPanel, dan apakah server m
 - **Agen dPanel** terpilih dan ditandai **Direkomendasikan**. VM memasang agen dPanel saat pertama kali menyala lalu terhubung keluar ke dPanel. Tidak ada SSH key dPanel yang dipasang di VM, dan tidak ada port yang perlu dibuka. Server tampil **Ready** begitu agennya terhubung, beberapa menit setelah VM dibuat.
 - **SSH** adalah alternatifnya: dPanel memasang **SSH key** yang Anda pilih di VM, masuk lewat SSH, lalu memasang agennya. **Create SSH key** membuat kunci baru di sini. SSH membutuhkan IP publik.
 
-| Penyedia                          | Cara bergabung              | IP publik                                         |
-| --------------------------------- | --------------------------- | ------------------------------------------------- |
-| AWS, Google Cloud, Tencent Cloud  | Agen dPanel atau SSH        | Anda yang memilih                                 |
-| DigitalOcean                      | Agen dPanel atau SSH        | Selalu (Droplet selalu mendapatkannya)            |
-| IDCloudHost                       | Agen dPanel atau SSH        | Selalu (VM tanpa IP publik tidak bisa ke internet) |
-| Biznet Gio, Alibaba Cloud         | Untuk saat ini hanya SSH    | Selalu (SSH membutuhkannya)                       |
+| Penyedia                         | Cara bergabung           | IP publik                              |
+| -------------------------------- | ------------------------ | -------------------------------------- |
+| AWS, Google Cloud, Tencent Cloud | Agen dPanel atau SSH     | Anda yang memilih                      |
+| DigitalOcean                     | Agen dPanel atau SSH     | Selalu (Droplet selalu mendapatkannya) |
+| IDCloudHost                      | Agen dPanel atau SSH     | Anda yang memilih                      |
+| Biznet Gio, Alibaba Cloud        | Untuk saat ini hanya SSH | Selalu (SSH membutuhkannya)            |
 
 Di penyedia yang hanya bisa bergabung lewat SSH, formulir memberi tahu hal itu dan meminta SSH key.
 
-![Langkah 3, How dPanel connects: dPanel agent terpilih, SSH sebagai alternatif, dan tombol Give the VM a public IP](../../../assets/servers/create-step-connect.webp 'Agen dPanel adalah pilihan bawaan: tidak ada kunci dPanel di VM, dan IP publik opsional di Google Cloud, AWS, dan Tencent Cloud.')
+![Langkah 3, How dPanel connects: dPanel agent terpilih, SSH sebagai alternatif, dan tombol Give the VM a public IP](../../../assets/servers/create-step-connect.webp 'Agen dPanel adalah pilihan bawaan: tidak ada kunci dPanel di VM, dan IP publik opsional di Google Cloud, AWS, Tencent Cloud, dan IDCloudHost.')
 
 ### IP publik
 
-**Beri VM IP publik** menyala secara bawaan. Biarkan menyala kalau VM akan melayani situs web: pengunjung dan sertifikat HTTPS load balancer membutuhkannya. Matikan di AWS, Google Cloud, atau Tencent Cloud untuk VM yang tidak boleh dijangkau dari internet. VM itu tetap bergabung ke dPanel lewat agen; SSH tidak tersedia tanpa IP publik.
+**Beri VM IP publik** menyala secara bawaan. Biarkan menyala kalau VM akan melayani situs web: pengunjung dan sertifikat HTTPS load balancer membutuhkannya. Matikan di AWS, Google Cloud, Tencent Cloud, atau IDCloudHost untuk VM yang tidak boleh dijangkau dari internet. VM itu tetap bergabung ke dPanel lewat agen; SSH tidak tersedia tanpa IP publik.
 
 VM tanpa IP publik tetap butuh akses internet keluar, agar agennya bisa terhubung:
 
 - **Di `dpanel-network`**, jaringan yang dibuat dPanel, dPanel menambahkan akses internet keluar (NAT) untuk Anda. Di Google Cloud berupa Cloud NAT, yang ditagih per VM yang memakainya. Di AWS dan Tencent Cloud berupa NAT gateway, yang ditagih penyedia untuk setiap jam keberadaannya; dPanel menghapusnya saat Anda menghapus VM tanpa IP publik terakhir di jaringan itu.
-- **Di jaringan atau subnet yang Anda pilih sendiri**, dPanel tidak menambahkan apa pun. Jaringan itu harus sudah memberi VM akses internet keluar, atau agen tidak bisa terhubung dan server tetap dalam proses.
+- **Di IDCloudHost**, yang tidak punya layanan NAT, dPanel membuat satu VM NAT gateway kecil di jaringan VPC, dipakai bersama oleh semua VM tanpa IP publik di sana. IDCloudHost menagihnya seperti VM lain, ditambah IP publiknya; dPanel menghapusnya bersama VM tanpa IP publik terakhir di jaringan itu. Lihat [Server tanpa IP publik](./provider-idcloudhost.md#server-tanpa-ip-publik).
+- **Di jaringan atau subnet yang Anda pilih sendiri** pada penyedia lain, dPanel tidak menambahkan apa pun. Jaringan itu harus sudah memberi VM akses internet keluar, atau agen tidak bisa terhubung dan server tetap dalam proses.
 
 ## Langkah 4: Size and image
 
@@ -123,15 +124,15 @@ Penyedia menagih mesin selama mesin itu ada, termasuk selama setup. [Hapus serve
 dnocs server create-cloud --cloud-project-id <id> --join agent --public-ip=false --yes --vm-json '{...}' --wait 30m
 ```
 
-| Flag                 | Artinya                                                        |
-| -------------------- | -------------------------------------------------------------- |
-| `--cloud-project-id` | Akun cloud tempat server diluncurkan                           |
-| `--join`             | `agent` (direkomendasikan) atau `ssh`                          |
-| `--secret-id`        | SSH key yang dipasang di VM, hanya dengan `--join ssh`         |
-| `--public-ip`        | `true` atau `false`                                            |
-| `--vm-json`          | Region, ukuran, image, dan nama VM, dalam JSON                 |
-| `--yes`              | Lewati pertanyaan konfirmasi                                   |
-| `--wait`             | Berapa lama menunggu server siap, misalnya `30m`               |
+| Flag                 | Artinya                                                |
+| -------------------- | ------------------------------------------------------ |
+| `--cloud-project-id` | Akun cloud tempat server diluncurkan                   |
+| `--join`             | `agent` (direkomendasikan) atau `ssh`                  |
+| `--secret-id`        | SSH key yang dipasang di VM, hanya dengan `--join ssh` |
+| `--public-ip`        | `true` atau `false`                                    |
+| `--vm-json`          | Region, ukuran, image, dan nama VM, dalam JSON         |
+| `--yes`              | Lewati pertanyaan konfirmasi                           |
+| `--wait`             | Berapa lama menunggu server siap, misalnya `30m`       |
 
 `dnocs server create` membuka menu berisi tiga cara menambah server: server cloud, agen dPanel (menampilkan perintah yang dijalankan di mesin Anda), dan SSH.
 
@@ -165,4 +166,4 @@ Tidak dengan agen dPanel, pilihan bawaan di AWS, Google Cloud, DigitalOcean, IDC
 
 ### Perlukah saya mematikan IP publik?
 
-Hanya untuk VM yang tidak boleh dijangkau dari internet, seperti database atau worker latar belakang. VM yang melayani situs web butuh IP publiknya. Di AWS dan Tencent Cloud, VM tanpa IP publik di `dpanel-network` juga berarti NAT gateway yang ditagih penyedia per jam.
+Hanya untuk VM yang tidak boleh dijangkau dari internet, seperti database atau worker latar belakang. VM yang melayani situs web butuh IP publiknya. Di AWS dan Tencent Cloud, VM tanpa IP publik di `dpanel-network` juga berarti NAT gateway yang ditagih penyedia per jam. Di IDCloudHost berarti satu VM NAT gateway kecil, yang ditagih seperti VM lain.

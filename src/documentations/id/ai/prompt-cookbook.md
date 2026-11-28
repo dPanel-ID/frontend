@@ -35,7 +35,7 @@ Asisten mencari akun cloud, region, dan tipe mesin Anda, lalu mengusulkan server
 
 Untuk menyiapkan ulang server setelah penyiapan gagal: `Jalankan ulang penyiapan server di server 145.`
 
-Server baru bergabung lewat agen dPanel, jadi tidak perlu kunci SSH. Di Google Cloud, AWS, dan Tencent Cloud Anda bisa menambahkan "tanpa IP publik": server tetap bisa mengakses internet lewat NAT milik penyedia. Server DigitalOcean dan IDCloudHost selalu mendapat IP publik. Server Biznet Gio dan Alibaba Cloud bergabung lewat SSH, jadi sebutkan kunci SSH-nya; kalau Anda belum punya, asisten mengusulkan pembuatannya untuk Anda setujui. Lihat [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md).
+Server baru bergabung lewat agen dPanel, jadi tidak perlu kunci SSH. Di Google Cloud, AWS, Tencent Cloud, dan IDCloudHost Anda bisa menambahkan "tanpa IP publik": server tetap bisa mengakses internet lewat NAT (di IDCloudHost, sebuah VM NAT gateway kecil yang dibuat dPanel dan ditagihkan ke akun Anda). Server DigitalOcean selalu mendapat IP publik. Server Biznet Gio dan Alibaba Cloud bergabung lewat SSH, jadi sebutkan kunci SSH-nya; kalau Anda belum punya, asisten mengusulkan pembuatannya untuk Anda setujui. Lihat [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md).
 
 Untuk menambahkan server yang sudah Anda punya, jalankan `sudo dnocs machine register` di server itu, atau ambil perintah pemasangan satu barisnya di **Server** → **Buat Server** → **Ambil perintah pemasangan**; lihat [Hubungkan server dengan agen dPanel](../servers/register-a-private-machine.md).
 
