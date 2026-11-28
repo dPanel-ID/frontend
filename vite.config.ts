@@ -1,4 +1,3 @@
-/// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import { devtools } from '@tanstack/devtools-vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
@@ -6,6 +5,7 @@ import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig, loadEnv } from 'vite';
 import viteTsConfigPaths from 'vite-tsconfig-paths';
+import { configDefaults } from 'vitest/config';
 
 const isEnabled = (value: string | undefined) =>
   value === 'true' || value === '1';
@@ -57,6 +57,9 @@ const config = defineConfig(({ mode }) => {
       outDir: BUILD_DIR,
     },
     test: {
+      // Agent worktrees under `.claude/` hold other checkouts of this repo,
+      // each with its own (often outdated) dependencies; never run them here.
+      exclude: [...configDefaults.exclude, '.claude/**'],
       server: {
         deps: {
           // Loaded outside Vite, the form library gets its own copy of React
