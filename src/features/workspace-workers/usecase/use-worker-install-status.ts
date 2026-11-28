@@ -24,8 +24,15 @@ interface Params {
  */
 export default function useWorkerInstallStatus(params: Params) {
   const { onConnected, ticket, workerId, workspaceId } = params;
-  const [status, setStatus] = useState<DTOs.WorkerInstallStatusV1>();
-  const [expired, setExpired] = useState(false);
+  // Both are kept with the ticket they belong to, so a new ticket starts
+  // from nothing without resetting state in an effect.
+  const [read, setRead] = useState<{
+    ticket: WorkerInstallTicket;
+    status: DTOs.WorkerInstallStatusV1;
+  }>();
+  const [expiredTicket, setExpiredTicket] = useState<WorkerInstallTicket>();
+  const status = ticket && read?.ticket === ticket ? read.status : undefined;
+  const expired = ticket != null && expiredTicket === ticket;
 
   const progress = workerInstallProgress(status, expired);
   const isFollowing =
@@ -33,11 +40,6 @@ export default function useWorkerInstallStatus(params: Params) {
     (progress.phase === 'waiting' ||
       progress.phase === 'started' ||
       progress.phase === 'installing');
-
-  useEffect(() => {
-    setStatus(undefined);
-    setExpired(false);
-  }, [ticket]);
 
   useEffect(() => {
     if (!isFollowing) return undefined;
@@ -52,7 +54,7 @@ export default function useWorkerInstallStatus(params: Params) {
       );
       if (controller.signal.aborted) return;
       // A failed read keeps the last known status and tries again.
-      if (response.$status === 'success') setStatus(response);
+      if (response.$status === 'success') setRead({ ticket, status: response });
       timer = window.setTimeout(poll, STATUS_POLL_MS);
     };
 
@@ -61,14 +63,14 @@ export default function useWorkerInstallStatus(params: Params) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [isFollowing, workerId, workspaceId]);
+  }, [isFollowing, ticket, workerId, workspaceId]);
 
   useEffect(() => {
     if (!ticket) return undefined;
     const remaining = msUntilExpiry(ticket.expiresAt, Date.now());
     if (remaining == null) return undefined;
 
-    const timer = window.setTimeout(() => setExpired(true), remaining);
+    const timer = window.setTimeout(() => setExpiredTicket(ticket), remaining);
     return () => window.clearTimeout(timer);
   }, [ticket]);
 
