@@ -1,3 +1,4 @@
+import * as PickupFind from './admin.pickup.find';
 import * as ResourceFind from './admin.resource.find';
 import * as ServerFind from './admin.server.find';
 import * as ServerRemoved from './admin.server.removed';
@@ -8,6 +9,9 @@ import * as WorkerSharedInstallCommand from './admin.worker.shared.install-comma
 import * as WorkerSharedInstallStatus from './admin.worker.shared.install-status';
 
 const Root = {
+  Pickup: {
+    Find: PickupFind,
+  },
   Resource: {
     Find: ResourceFind,
   },

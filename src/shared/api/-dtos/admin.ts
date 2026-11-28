@@ -121,3 +121,75 @@ export type AdminResourceWorkspaceV2 = z.infer<
 >;
 export type AdminResourceV2 = z.infer<typeof schemaAdminResourceV2>;
 export type AdminResourceListV2 = z.infer<typeof schemaAdminResourceListV2>;
+
+/**
+ * How long an execution waited for a worker, against the 3-minute pickup
+ * budget. Strings are read as strings so a new class cannot crash.
+ */
+export const schemaExecutionPickupV2 = z.object({
+  /** "shared", "private" or "agent". */
+  pool: z.string().optional(),
+  wait_ms: z.number().optional(),
+  waiting: z.boolean().optional(),
+  worker_id: z.string().optional(),
+  /** "abnormal", "no_free_worker" or "server_busy"; empty within budget. */
+  class: z.string().optional(),
+  free_workers: z.array(z.string()).nullish(),
+  /** "stalled_after_claim" or "long_step"; empty while it progresses. */
+  stall: z.string().optional(),
+  stall_step: z.string().optional(),
+  stalled_at: z.string().optional(),
+  message: z.string().optional(),
+  stall_message: z.string().optional(),
+});
+
+/** Pickup waits of one pool over one window. */
+export const schemaAdminPickupStatsV2 = z.object({
+  pool: z.string().optional(),
+  /** "1h" or "24h". */
+  window: z.string().optional(),
+  count: z.number().optional(),
+  p50_ms: z.number().optional(),
+  p95_ms: z.number().optional(),
+  max_ms: z.number().optional(),
+  over_budget: z.number().optional(),
+});
+
+/** One job that broke the pickup budget. */
+export const schemaAdminPickupItemV2 = z.object({
+  execution_id: z.string().optional(),
+  organization_id: z.string().optional(),
+  queued_at: z.string().optional(),
+  claimed_at: z.string().optional(),
+  crossed_at: z.string().optional(),
+  note: z.string().optional(),
+  stalled_worker_id: z.string().optional(),
+  status: z.string().optional(),
+  pickup: schemaExecutionPickupV2.nullish(),
+});
+
+/** A worker with a free slot right now. */
+export const schemaAdminPickupWorkerV2 = z.object({
+  worker_id: z.string().optional(),
+  pool: z.string().optional(),
+  scope: z.string().optional(),
+  free_since: z.string().optional(),
+});
+
+/** The pickup budget across every workspace. */
+export const schemaAdminPickupReportV2 = z.object({
+  budget_seconds: z.number().optional(),
+  long_step_seconds: z.number().optional(),
+  sweep_every_seconds: z.number().optional(),
+  /** False during the first poll after an API start. */
+  presence_ready: z.boolean().optional(),
+  stats: z.array(schemaAdminPickupStatsV2).nullish(),
+  items: z.array(schemaAdminPickupItemV2).nullish(),
+  free_workers: z.array(schemaAdminPickupWorkerV2).nullish(),
+});
+
+export type ExecutionPickupV2 = z.infer<typeof schemaExecutionPickupV2>;
+export type AdminPickupStatsV2 = z.infer<typeof schemaAdminPickupStatsV2>;
+export type AdminPickupItemV2 = z.infer<typeof schemaAdminPickupItemV2>;
+export type AdminPickupWorkerV2 = z.infer<typeof schemaAdminPickupWorkerV2>;
+export type AdminPickupReportV2 = z.infer<typeof schemaAdminPickupReportV2>;

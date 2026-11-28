@@ -777,7 +777,10 @@
         "tasksCta": "Buka tugas executor",
         "resourcesTitle": "Semua resource",
         "resourcesDescription": "Telusuri server, aplikasi, load balancer, domain dan SSH key milik semua pengguna dan tim, lengkap dengan pemilik dan workspace-nya.",
-        "resourcesCta": "Buka semua resource"
+        "resourcesCta": "Buka semua resource",
+        "pickupsTitle": "Batas waktu pengambilan",
+        "pickupsDescription": "Lihat job yang menunggu lebih dari 3 menit padahal ada worker bebas, atau berhenti berjalan setelah diambil worker, serta lama tunggu per kelompok.",
+        "pickupsCta": "Buka batas waktu pengambilan"
       },
       "tabs": {
         "profile": "Profil",
@@ -4457,6 +4460,64 @@
         "executorId": "ID worker",
         "get": "Ambil perintah pasang",
         "failed": "Perintah pemasangan tidak bisa dibuat"
+      }
+    },
+    "adminPickups": {
+      "breadcrumbProfile": "Profil",
+      "breadcrumbAdmin": "Administrator",
+      "badge": "Khusus administrator",
+      "headerTitle": "Batas waktu pengambilan",
+      "headerDesc": "Saat ada worker bebas yang boleh menjalankan sebuah job, job itu harus diambil dalam 3 menit, dan job yang sudah diambil harus terus melaporkan kemajuan. Halaman ini menampilkan semua job sehari terakhir yang melewati batas itu, serta lama tunggu per kelompok worker.",
+      "overview": {
+        "abnormal": "Pengambilan tidak normal",
+        "abnormalHint": "Ada worker bebas, tetapi job tidak diambil",
+        "stalled": "Macet setelah diambil",
+        "stalledHint": "Sudah diambil, tanpa kemajuan",
+        "capacity": "Tidak ada worker bebas",
+        "capacityHint": "Semua worker sibuk atau offline",
+        "freeNow": "Worker bebas sekarang",
+        "freeNowHint": "Sedang menunggu job",
+        "warmingUp": "Terisi lagi setelah API dimulai ulang"
+      },
+      "pools": {
+        "empty": "Tidak ada job yang diambil dalam sehari terakhir.",
+        "pool": "Kelompok",
+        "hourCount": "Job (1j)",
+        "hourP50": "p50 (1j)",
+        "hourP95": "p95 (1j)",
+        "dayCount": "Job (24j)",
+        "dayP50": "p50 (24j)",
+        "dayP95": "p95 (24j)",
+        "dayMax": "Maks (24j)",
+        "overBudget": "Lebih dari 3 menit (24j)"
+      },
+      "flagged": {
+        "title": "Job yang melewati batas",
+        "empty": "Tidak ada job yang melewati batas dalam sehari terakhir.",
+        "execution": "Eksekusi",
+        "flag": "Alasan",
+        "pool": "Kelompok",
+        "wait": "Menunggu",
+        "worker": "Worker",
+        "when": "Waktu",
+        "detail": "Detail",
+        "workspace": "Workspace {id}",
+        "stillWaiting": "masih menunggu",
+        "flags": {
+          "abnormal": "Tidak normal",
+          "no_free_worker": "Tidak ada worker bebas",
+          "server_busy": "Server sibuk",
+          "stalled_after_claim": "Macet setelah diambil",
+          "long_step": "Langkah lama",
+          "unknown": "Lainnya"
+        }
+      },
+      "free": {
+        "title": "Worker dengan slot bebas",
+        "none": "Tidak ada worker yang bebas saat ini.",
+        "warmingUp": "Daftar worker terisi pada putaran pertama setelah API dimulai ulang.",
+        "since": "bebas sejak {time}",
+        "footnote": "Batas: {budget} menit untuk diambil, dan {budget} menit antar laporan kemajuan ({longStep} menit selama satu langkah berjalan). Diperiksa setiap 30 detik."
       }
     }
   },

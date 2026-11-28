@@ -777,7 +777,10 @@
         "tasksCta": "Open executor tasks",
         "resourcesTitle": "All resources",
         "resourcesDescription": "Browse servers, applications, load balancers, domains and SSH keys of every user and team, with each one's owner and workspace.",
-        "resourcesCta": "Open all resources"
+        "resourcesCta": "Open all resources",
+        "pickupsTitle": "Pickup budget",
+        "pickupsDescription": "See jobs that waited more than 3 minutes while a worker was free, or stopped making progress after a worker took them, and pickup waits per pool.",
+        "pickupsCta": "Open pickup budget"
       },
       "tabs": {
         "profile": "Profile",
@@ -4456,6 +4459,64 @@
         "executorId": "Worker ID",
         "get": "Get install command",
         "failed": "Could not create the install command"
+      }
+    },
+    "adminPickups": {
+      "breadcrumbProfile": "Profile",
+      "breadcrumbAdmin": "Administrator",
+      "badge": "Administrator only",
+      "headerTitle": "Pickup budget",
+      "headerDesc": "When a worker that may run a job is free, the job must be picked up within 3 minutes, and a picked-up job must keep reporting progress. This page shows every job of the last day that broke that budget, and how long jobs wait per worker pool.",
+      "overview": {
+        "abnormal": "Abnormal pickups",
+        "abnormalHint": "A free worker did not take the job",
+        "stalled": "Stalled after claim",
+        "stalledHint": "Claimed, but no progress",
+        "capacity": "No free worker",
+        "capacityHint": "Every worker was busy or offline",
+        "freeNow": "Free workers now",
+        "freeNowHint": "Waiting in a claim right now",
+        "warmingUp": "Filling after an API restart"
+      },
+      "pools": {
+        "empty": "No job was picked up in the last day.",
+        "pool": "Pool",
+        "hourCount": "Jobs (1h)",
+        "hourP50": "p50 (1h)",
+        "hourP95": "p95 (1h)",
+        "dayCount": "Jobs (24h)",
+        "dayP50": "p50 (24h)",
+        "dayP95": "p95 (24h)",
+        "dayMax": "Max (24h)",
+        "overBudget": "Over 3 min (24h)"
+      },
+      "flagged": {
+        "title": "Jobs that broke the budget",
+        "empty": "No job broke the budget in the last day.",
+        "execution": "Execution",
+        "flag": "Why",
+        "pool": "Pool",
+        "wait": "Waited",
+        "worker": "Worker",
+        "when": "When",
+        "detail": "Detail",
+        "workspace": "Workspace {id}",
+        "stillWaiting": "still waiting",
+        "flags": {
+          "abnormal": "Abnormal",
+          "no_free_worker": "No free worker",
+          "server_busy": "Server busy",
+          "stalled_after_claim": "Stalled after claim",
+          "long_step": "Long step",
+          "unknown": "Other"
+        }
+      },
+      "free": {
+        "title": "Workers with a free slot",
+        "none": "No worker is free right now.",
+        "warmingUp": "Worker presence fills during the first poll after an API restart.",
+        "since": "free since {time}",
+        "footnote": "Budget: {budget} min to pick up, and {budget} min between progress reports ({longStep} min while one step runs). Checked every 30 s."
       }
     }
   },
