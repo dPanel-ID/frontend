@@ -110,7 +110,7 @@ Buka **Aplikasi** dan tekan **Buat Aplikasi**. Formulirnya punya lima langkah: *
 3. Di **Terinstal di server terpilih**, tekan **PostgreSQL** dan **Redis** agar aplikasi mencatatnya sebagai yang dipakai.
 4. Tekan **Lanjut**.
 
-![Server terpilih, PHP, Node.js, dan FrankenPHP terpilih, serta PostgreSQL dan Redis yang sudah terpasang](../../assets/tutorials/laravel-app-modules.webp)
+![Server terpilih, dengan PHP 8.5, Node.js 22, dan FrankenPHP terpilih](../../assets/tutorials/laravel-app-modules.webp)
 
 ### Setup aplikasi
 
@@ -119,7 +119,7 @@ Formulir sudah terisi. Periksa:
 1. **Nama aplikasi**: ketik `Laravel` (huruf, angka, dan spasi saja).
 2. **Binary yang dibutuhkan**: **PHP** dan **Node.js** sama-sama terpilih. **Dependency lainnya** berisi FrankenPHP, PostgreSQL, dan Redis.
 
-   ![Nama aplikasi, PHP dan Node.js terpilih, FrankenPHP, PostgreSQL, dan Redis ikut](../../assets/tutorials/laravel-app-setup.webp)
+   ![Nama aplikasi, dengan PHP 8.5 dan Node.js terpilih](../../assets/tutorials/laravel-app-setup.webp)
 
 3. **Langkah build**: `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist`, lalu `npm ci && npm run build`. Build tidak butuh database maupun `APP_KEY`.
 4. **Perintah runtime**: Laravel Octane di FrankenPHP, karena repositori ini memakai Octane. Aplikasi tanpa Octane mendapat mode klasik FrankenPHP (`frankenphp php-server`), yang tidak butuh perubahan pada kode Anda.
@@ -133,7 +133,7 @@ Formulir sudah terisi. Periksa:
    - **Pemeriksaan kesehatan**: `/up`. dPanel meminta halaman ini setelah setiap restart dan menandai rilis gagal jika jawabannya bukan `200`.
    - **Folder rilis**: menyala. `storage`, `.env`, dan `database/database.sqlite` dipertahankan antar-rilis, dan 3 rilis terakhir tetap ada di server.
 
-   ![Perintah rilis, setelah restart, pemeriksaan kesehatan, dan folder rilis](../../assets/tutorials/laravel-app-release.webp)
+   ![Perintah rilis dengan langkah Caddyfile Octane di awal, setelah restart, pemeriksaan kesehatan, dan folder rilis](../../assets/tutorials/laravel-app-release.webp)
 
 7. **Worker dan scheduler**: nyalakan **Queue worker** (menjalankan job di antrean, misalnya email) dan **Scheduler** (menjalankan `php artisan schedule:run` setiap menit). Aplikasi contoh punya demo untuk keduanya. Masing-masing memakai memori, jadi untuk aplikasi Anda sendiri nyalakan hanya yang dibutuhkan.
 

@@ -110,7 +110,7 @@ Open **Applications** and press **Create Application**. The form has five steps:
 3. Under **Installed on selected server**, press **PostgreSQL** and **Redis** so the app lists them as what it uses.
 4. Press **Continue**.
 
-![The server selected, PHP, Node.js and FrankenPHP selected, and the installed PostgreSQL and Redis](../../assets/tutorials/laravel-app-modules.webp)
+![The server selected, with PHP 8.5, Node.js 22 and FrankenPHP selected](../../assets/tutorials/laravel-app-modules.webp)
 
 ### App setup
 
@@ -119,7 +119,7 @@ The form is filled in. Check it:
 1. **Application name**: type `Laravel` (letters, numbers and spaces only).
 2. **Required binaries**: **PHP** and **Node.js** are both selected. **Other dependencies** lists FrankenPHP, PostgreSQL and Redis.
 
-   ![Application name, PHP and Node.js selected, FrankenPHP, PostgreSQL and Redis included](../../assets/tutorials/laravel-app-setup.webp)
+   ![Application name, with PHP 8.5 and Node.js selected](../../assets/tutorials/laravel-app-setup.webp)
 
 3. **Build steps**: `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist`, then `npm ci && npm run build`. The build needs no database and no `APP_KEY`.
 4. **Runtime command**: Laravel Octane on FrankenPHP, because this repository uses Octane. An app without Octane gets FrankenPHP's classic mode (`frankenphp php-server`), which needs no change to your code.
@@ -133,7 +133,7 @@ The form is filled in. Check it:
    - **Health check**: `/up`. dPanel asks the app for this page after each restart and marks the deploy failed if it does not answer `200`.
    - **Release folders**: on. `storage`, `.env` and `database/database.sqlite` are kept between releases, and the last 3 releases stay on the server.
 
-   ![Release commands, after the restart, health check and release folders](../../assets/tutorials/laravel-app-release.webp)
+   ![Release commands with the Octane Caddyfile step first, after the restart, health check and release folders](../../assets/tutorials/laravel-app-release.webp)
 
 7. **Worker and scheduler**: turn on **Queue worker** (it runs queued jobs, such as emails) and **Scheduler** (it runs `php artisan schedule:run` every minute). The example app has a demo for both. Each uses some memory, so for your own app turn on only what it needs.
 
