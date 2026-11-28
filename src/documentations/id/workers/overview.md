@@ -25,12 +25,14 @@ Setiap workspace memilih sendiri, di kartu **Workers** bagian **Where jobs run**
 
 ## Dua jenis worker pribadi
 
-|                       | Workflow GitHub                                                                               | VM                                                         |
-| --------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Cara berjalan         | dPanel memulai workflow Anda saat ada job menunggu. Satu run mengambil satu job lalu selesai. | Berjalan terus dan meminta job ke dPanel.                  |
-| Rahasia yang disimpan | Tidak ada. Run masuk dengan token identitas GitHub.                                           | Sebuah token, ditampilkan sekali saat Anda menambahkannya. |
-| Persiapan             | Satu file workflow pendek                                                                     | Pasang dan jalankan executor di mesin                      |
-| Panduan               | [Worker GitHub Actions](./github-actions.md)                                                  | [Worker VM](./vm.md)                                       |
+|                       | Workflow GitHub                                                                               | VM                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cara berjalan         | dPanel memulai workflow Anda saat ada job menunggu. Satu run mengambil satu job lalu selesai. | Berjalan terus dan meminta job ke dPanel.                                   |
+| Rahasia yang disimpan | Tidak ada. Run masuk dengan token identitas GitHub.                                           | Tidak ada yang perlu disalin: perintah pemasangan menyimpan token di mesin. |
+| Persiapan             | Satu file workflow pendek                                                                     | Satu perintah di mesin, yang memasang worker dan menunggu sampai terhubung  |
+| Panduan               | [Worker GitHub Actions](./github-actions.md)                                                  | [Worker VM](./vm.md)                                                        |
+
+Worker VM cukup satu perintah di server atau VM Linux; lihat [Worker VM](./vm.md), yang juga menjelaskan apa yang dilakukan jika pemasangan berhenti.
 
 :::tip[Cara termudah]
 Worker workflow GitHub selesai dalam sekitar lima menit, tanpa server dan tanpa rahasia. Mulai dari [Worker GitHub Actions](./github-actions.md).
@@ -44,14 +46,15 @@ Saat workspace memakai worker pribadi, job-nya **hanya** dikirim ke worker terse
 
 Alat baris perintah dnocs mengelola worker untuk workspace yang Anda pilih. Lihat [AI di terminal](../ai/ai-in-the-terminal.md) untuk memasangnya.
 
-| Perintah                                                                    | Fungsinya                                                           |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `dnocs worker list`                                                         | Menampilkan mode (shared atau private) dan worker pribadi Anda.     |
-| `dnocs worker add --type github --name ci --repository acme/dpanel-workers` | Mendaftarkan worker GitHub workflow dan mencetak file workflow-nya. |
-| `dnocs worker add --type vm --name office --executor-id office-01`          | Mendaftarkan worker VM dan mencetak token-nya satu kali.            |
-| `dnocs worker mode private` atau `dnocs worker mode shared`                 | Mengirim job hanya ke worker Anda, atau kembali ke worker dPanel.   |
-| `dnocs worker rotate-token --id <ID worker>`                                | Memberi worker VM token baru; token lama langsung berhenti berlaku. |
-| `dnocs worker remove --id <ID worker>`                                      | Menghapus worker pribadi.                                           |
+| Perintah                                                                    | Fungsinya                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `dnocs worker list`                                                         | Menampilkan mode (shared atau private) dan worker pribadi Anda.                 |
+| `dnocs worker add --type github --name ci --repository acme/dpanel-workers` | Mendaftarkan worker GitHub workflow dan mencetak file workflow-nya.             |
+| `dnocs worker add --type vm --name office --executor-id office-01`          | Mendaftarkan worker VM dan mencetak satu perintah untuk memasangnya.            |
+| `dnocs worker install-command --id <ID worker>`                             | Mencetak perintah pemasangan baru untuk worker VM (sekali pakai, selama 2 jam). |
+| `dnocs worker mode private` atau `dnocs worker mode shared`                 | Mengirim job hanya ke worker Anda, atau kembali ke worker dPanel.               |
+| `dnocs worker rotate-token --id <ID worker>`                                | Memberi worker VM token baru; token lama langsung berhenti berlaku.             |
+| `dnocs worker remove --id <ID worker>`                                      | Menghapus worker pribadi.                                                       |
 
 Anda juga bisa meminta **Ask dPanel** mengerjakannya untuk Anda; lihat [Kumpulan prompt](../ai/prompt-cookbook.md).
 

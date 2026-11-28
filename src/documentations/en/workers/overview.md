@@ -25,12 +25,14 @@ Each workspace chooses on its own, in the **Workers** card under **Where jobs ru
 
 ## Two kinds of private worker
 
-|                | GitHub workflow                                                                    | VM                                          |
-| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| How it runs    | dPanel starts your workflow when a job is waiting. One run takes one job and ends. | Runs all the time and asks dPanel for jobs. |
-| Secret to keep | None. The run signs in with GitHub's identity token.                               | A token, shown once when you add it.        |
-| Setup          | One short workflow file                                                            | Install and run the executor on the machine |
-| Guide          | [GitHub Actions worker](./github-actions.md)                                       | [VM worker](./vm.md)                        |
+|                | GitHub workflow                                                                    | VM                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| How it runs    | dPanel starts your workflow when a job is waiting. One run takes one job and ends. | Runs all the time and asks dPanel for jobs.                               |
+| Secret to keep | None. The run signs in with GitHub's identity token.                               | None to copy: the install command saves the token on the machine.         |
+| Setup          | One short workflow file                                                            | One command on the machine, which installs it and waits until it connects |
+| Guide          | [GitHub Actions worker](./github-actions.md)                                       | [VM worker](./vm.md)                                                      |
+
+A VM worker is one command on a Linux server or VM; see [VM worker](./vm.md), which also covers what to do when an install stops.
 
 :::tip[Easiest start]
 A GitHub workflow worker takes about five minutes and needs no server and no secret. Start with [GitHub Actions worker](./github-actions.md).
@@ -44,14 +46,15 @@ When a workspace uses private workers, its jobs go **only** to those workers. If
 
 The dnocs command-line tool manages the workers of the workspace you selected. See [AI in the terminal](../ai/ai-in-the-terminal.md) to install it.
 
-| Command                                                                     | What it does                                                      |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `dnocs worker list`                                                         | Shows the mode (shared or private) and your private workers.      |
-| `dnocs worker add --type github --name ci --repository acme/dpanel-workers` | Registers a GitHub workflow worker and prints the workflow file.  |
-| `dnocs worker add --type vm --name office --executor-id office-01`          | Registers a VM worker and prints its token once.                  |
-| `dnocs worker mode private` or `dnocs worker mode shared`                   | Sends jobs only to your workers, or back to dPanel's.             |
-| `dnocs worker rotate-token --id <worker ID>`                                | Gives a VM worker a new token; the old one stops working at once. |
-| `dnocs worker remove --id <worker ID>`                                      | Removes a private worker.                                         |
+| Command                                                                     | What it does                                                            |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `dnocs worker list`                                                         | Shows the mode (shared or private) and your private workers.            |
+| `dnocs worker add --type github --name ci --repository acme/dpanel-workers` | Registers a GitHub workflow worker and prints the workflow file.        |
+| `dnocs worker add --type vm --name office --executor-id office-01`          | Registers a VM worker and prints the one command that installs it.      |
+| `dnocs worker install-command --id <worker ID>`                             | Prints a new install command for a VM worker (works once, for 2 hours). |
+| `dnocs worker mode private` or `dnocs worker mode shared`                   | Sends jobs only to your workers, or back to dPanel's.                   |
+| `dnocs worker rotate-token --id <worker ID>`                                | Gives a VM worker a new token; the old one stops working at once.       |
+| `dnocs worker remove --id <worker ID>`                                      | Removes a private worker.                                               |
 
 You can also ask **Ask dPanel** to do this for you; see [Prompt cookbook](../ai/prompt-cookbook.md).
 
