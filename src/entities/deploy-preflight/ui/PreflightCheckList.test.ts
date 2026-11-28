@@ -29,5 +29,8 @@ describe('KNOWN_PREFLIGHT_CHECKS', () => {
     expect(checks.frankenphp_extension_missing).toContain('{extension}');
     expect(checks.octane_listens_everywhere).toContain('{caddyfile}');
     expect(checks.octane_admin_port_unavailable).toContain('{port}');
+    expect(checks.frankenphp_outdated).toContain('{installed}');
+    expect(checks.frankenphp_outdated).toContain('{required}');
+    expect(checks.frankenphp_outdated).toContain('{latest}');
   });
 });

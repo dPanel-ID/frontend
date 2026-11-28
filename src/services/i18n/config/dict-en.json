@@ -4894,7 +4894,8 @@
         "frankenphp_php_unsupported": "{package} needs PHP {required}, but FrankenPHP serves requests with its own PHP {served}.",
         "frankenphp_extension_missing": "{package} needs the PHP extension {extension}, which FrankenPHP's own PHP does not include. The PHP Extensions module only adds it to the app's PHP for Composer and Artisan.",
         "octane_listens_everywhere": "Octane listens on every network address with its own settings. Add --caddyfile={caddyfile} to the start command, with the release command that writes it, so only the load balancer reaches the app.",
-        "octane_admin_port_unavailable": "Octane needs port {port} for its admin API (the app's port plus 1000), but it is above 65535 or another app on this server uses it. Choose another port."
+        "octane_admin_port_unavailable": "Octane needs port {port} for its admin API (the app's port plus 1000), but it is above 65535 or another app on this server uses it. Choose another port.",
+        "frankenphp_outdated": "This server has FrankenPHP {installed}, but Laravel Octane 2.24 and newer need FrankenPHP {required} or newer. Install the FrankenPHP module on this server again to get FrankenPHP {latest}, then deploy."
       }
     }
   },
