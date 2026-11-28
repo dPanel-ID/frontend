@@ -4,6 +4,7 @@ import {
   BoxesIcon,
   ListChecksIcon,
   ShieldIcon,
+  TimerIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -59,6 +60,13 @@ export default function AdminAccess() {
           description={t('tasksDescription')}
           cta={t('tasksCta')}
         />
+        <AdminEntry
+          icon={TimerIcon}
+          to="/administrator/pickups"
+          title={t('pickupsTitle')}
+          description={t('pickupsDescription')}
+          cta={t('pickupsCta')}
+        />
       </div>
     </section>
   );
@@ -66,7 +74,10 @@ export default function AdminAccess() {
 
 interface AdminEntryProps {
   icon: LucideIcon;
-  to: '/administrator/resources' | '/administrator/tasks';
+  to:
+    | '/administrator/resources'
+    | '/administrator/tasks'
+    | '/administrator/pickups';
   title: string;
   description: string;
   cta: string;
