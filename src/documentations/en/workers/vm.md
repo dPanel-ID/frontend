@@ -1,6 +1,6 @@
 ---
 title: VM worker
-description: Run your dPanel jobs on a server or VM you control. Add a VM worker in dPanel, copy its token once, and run the dPanel executor on the machine as a service.
+description: Run your dPanel jobs on a server or VM you control. Add a VM worker in dPanel and run one command on the machine; it installs the worker and waits until it connects.
 sidebar_position: 3
 sidebar_icon: server
 ---
@@ -13,103 +13,143 @@ If your servers are at home or behind a router, the simpler way is to [connect t
 
 ## Before you start
 
-- A Linux server or VM (Ubuntu 22.04 or 24.04) that can reach your servers over SSH and `https://pawon.devetek.app` over HTTPS. You do not add SSH keys: dPanel gives the worker your servers' SSH access with each job.
-- Python 3 (Ubuntu includes it).
+- A Linux server or VM with systemd, 64-bit (x86_64 or arm64): Ubuntu 22.04 or 24.04, or Debian 12, are tested. At least 1 GB of memory and 3 GB of free disk.
+- It can reach your servers over SSH, and the internet over HTTPS (port 443): `https://pawon.devetek.app`, GitHub and the Python package index. Nothing needs to reach the machine: the worker connects out.
+- You can run commands as root on it (with `sudo`, or as the root user).
+
+You do not add SSH keys: dPanel gives the worker your servers' SSH access with each job.
 
 ## 1. Add the worker in dPanel
 
 1. Open **Profile** for your personal workspace, or your team's page.
 2. In **Workers**, press **Add worker** and choose **VM**.
 3. **Name**: for example "Office VM".
-4. **Executor ID**: 2 to 63 lowercase letters, digits or hyphens, for example `office-vm-01`.
+4. **Executor ID**: 2 to 63 lowercase letters, digits or hyphens, for example `office-vm-01`. It also names the service on the machine.
 5. Press **Add worker**.
 
 ![The Add worker dialog on the VM tab, with Name Office VM and Executor ID office-vm-01](../../assets/workers/add-vm-worker.webp 'Add worker → VM, filled in.')
 
-dPanel shows a **token** and the settings for the machine. **Save the token now**: it is shown only once.
-
-![The Office VM added dialog with a masked worker token and the environment for the executor: token, workspace ID, manager URL and worker ID](../../assets/workers/vm-worker-token.webp 'Copy the environment block now; the token is shown only once. (The token is hidden in this picture.)')
-
-## 2. Install the executor on the machine
+dPanel shows one command, for example:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y python3-venv
-sudo python3 -m venv /opt/dpanel-ansible
-sudo /opt/dpanel-ansible/bin/pip install "ansible-core>=2.16,<2.17" jmespath
-sudo ln -sf /opt/dpanel-ansible/bin/ansible* /usr/local/bin/
-base=https://raw.githubusercontent.com/dPanel-ID/artifacts/main/executor
-version=$(curl -fsSL "$base/LATEST")
-curl -fsSL -o dpanelprod-executor "$base/$version/dpanelprod-executor-linux-amd64"
-curl -fsSL "$base/$version/SHA256SUMS" | sed 's/dpanelprod-executor-linux-amd64/dpanelprod-executor/' | grep ' dpanelprod-executor$' | sha256sum -c -
-chmod +x dpanelprod-executor && sudo mv dpanelprod-executor /usr/local/bin/
+curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash -s -- --code dwe_...
 ```
 
-On an ARM machine, change `linux-amd64` to `linux-arm64` on both the `curl -o` line and the `sed` line.
+The command works **once, for 2 hours**. Keep the dialog open: it follows the install.
 
-## 3. Run it as a service
+## 2. Run the command on the machine
 
-Create `/etc/dpanel-worker.env` with the settings dPanel showed you (readable only by root):
+Paste the command into a terminal on the machine. It:
+
+1. checks the machine (Linux, systemd, 64-bit, HTTPS access) and installs the few system packages it needs;
+2. creates a system user, `dpanel-worker`, and a private Python environment with Ansible in `/opt/dpanel/worker`, so the system's own Python is left alone;
+3. downloads the worker and checks its checksum;
+4. saves the worker's settings, including its token, in `/etc/dpanel/worker/<executor ID>.env`, readable only by root. The token is never printed;
+5. starts the service `dpanel-worker@<executor ID>` and waits until it connects.
+
+It ends with **Done: the dPanel worker office-vm-01 is connected and takes jobs.** The dialog in dPanel turns **Connected** at the same time. A first install takes about 3 to 10 minutes, mostly for the Python packages.
+
+Other forms of the same command are under **Already root, or no curl?** in the dialog. Logged in as root, leave out `sudo`:
 
 ```bash
-DPANEL_EXECUTOR_MANAGER_URL=https://pawon.devetek.app
-DPANEL_EXECUTOR_TOKEN=dpw_your_token
-DPANEL_EXECUTOR_WORKSPACE_ID=group:1234567890
-DPANEL_EXECUTOR_WORKER_ID=office-vm-01
-ENV=production
+curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | bash -s -- --code dwe_...
 ```
 
-Then create `/etc/systemd/system/dpanel-worker.service`:
-
-```ini
-[Unit]
-Description=dPanel worker
-After=network-online.target
-
-[Service]
-EnvironmentFile=/etc/dpanel-worker.env
-WorkingDirectory=/var/lib/dpanel-worker
-ExecStart=/usr/local/bin/dpanelprod-executor
-Restart=always
-User=dpanel-worker
-
-[Install]
-WantedBy=multi-user.target
-```
+On a machine with wget but no curl, as root:
 
 ```bash
-sudo useradd --system --create-home --home-dir /var/lib/dpanel-worker dpanel-worker
-sudo chmod 600 /etc/dpanel-worker.env
-sudo systemctl daemon-reload && sudo systemctl enable --now dpanel-worker
+wget -qO- https://pawon.devetek.app/api/v2/worker/install.sh | bash -s -- --code dwe_...
 ```
 
-## 4. Switch to private workers
+:::tip[Run several jobs at once]
+Add `--slots 3` at the end of the command to let this worker run three jobs at the same time (1 to 16).
+:::
 
-In **Workers**, choose **Private workers** and confirm. The worker's **Last seen** time updates once it asks for jobs.
+## 3. Switch to private workers
+
+In **Workers**, choose **Private workers** and confirm. From the terminal: `dnocs worker mode private`.
 
 ![The Workers card listing a VM worker office-vm-01 and a GitHub workflow worker acme/dpanel-workers, with the Private workers option next to Shared workers](../../assets/workers/worker-list.webp 'Your workers are listed under the mode switch. Choose Private workers to send jobs to them.')
 
-:::tip[Run several jobs at once]
-Set `DPANEL_EXECUTOR_SLOTS=3` in the settings file to let one VM run three jobs at the same time.
-:::
+## Upgrade, change or remove
 
-## Lost the token?
+All of these run on the machine. Upgrade every worker on the machine to the latest version:
 
-Press **New token** on the worker. The old token stops working right away; put the new one in `/etc/dpanel-worker.env` and restart the service with `sudo systemctl restart dpanel-worker`.
+```bash
+curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash
+```
+
+Change how many jobs each worker runs at once:
+
+```bash
+curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash -s -- --slots 2
+```
+
+Remove one worker, or leave out `--name` to remove every worker and their files:
+
+```bash
+curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash -s -- --uninstall --name office-vm-01
+```
+
+An upgrade keeps each worker's settings and token and restarts it only when something changed. Restarting stops the job it is running, so upgrade when no job runs. After you remove a worker from the machine, remove it in dPanel too (**Workers** → the bin icon), which also stops its token from working.
+
+One machine can run several workers: add each one in dPanel and run its command on the same machine. Each gets its own service, `dpanel-worker@<executor ID>`.
+
+## Move or reinstall a worker
+
+Press **Install command** on the worker in the **Workers** list (or run `dnocs worker install-command --id <worker ID>`) and run the new command on the new machine. The worker gets a new token, so a copy still running elsewhere stops taking jobs; stop it there with `--uninstall`.
+
+## Check the worker
+
+| To see                | Run on the machine                                |
+| --------------------- | ------------------------------------------------- |
+| Whether it runs       | `systemctl status dpanel-worker@office-vm-01`     |
+| Its log               | `journalctl -u dpanel-worker@office-vm-01 -n 100` |
+| Its log as it happens | `journalctl -u dpanel-worker@office-vm-01 -f`     |
+
+In dPanel, the worker's **Last seen** time updates while it asks for jobs.
+
+## Troubleshooting
+
+When the command stops, it says why and what to do, and the dialog in dPanel shows the same reason. Fix it, then run the same command again; if 2 hours have passed, press **Install command** on the worker for a new one.
+
+| Message                                                                  | What to do                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The command was not run as root                                          | Run it with `sudo`, or become root with `sudo -i` or `su -` and use the root form.                                                                                                                             |
+| The machine does not run systemd                                         | Use a full server or VM. Containers without systemd are not supported. On Windows, use a Linux VM.                                                                                                             |
+| The machine is not 64-bit                                                | Use an x86_64 or arm64 system. On a Raspberry Pi, install the 64-bit Raspberry Pi OS.                                                                                                                          |
+| A required tool is missing and could not be installed                    | Install `curl`, `git`, `python3`, `python3-venv`, `openssh-client` and `libsodium23` with the system package manager (for example `sudo apt-get install -y curl git python3-venv openssh-client libsodium23`). |
+| The machine cannot reach dPanel or GitHub over HTTPS                     | Allow outbound HTTPS (port 443) to `pawon.devetek.app`, `raw.githubusercontent.com`, `github.com` and `pypi.org`. Check a proxy or firewall.                                                                   |
+| dPanel did not accept the install code                                   | The command was already used or is older than 2 hours. Press **Install command** on the worker for a new one.                                                                                                  |
+| Python 3.10 or newer with venv could not be installed                    | Use Ubuntu 22.04 or newer, or Debian 12 or newer. The pip messages above the error say which package failed.                                                                                                   |
+| The dPanel worker could not be downloaded, or failed its integrity check | A network problem cut the download. Run the command again.                                                                                                                                                     |
+| The worker service did not start                                         | Read `journalctl -u dpanel-worker@<executor ID> -n 100`. Then run the command again.                                                                                                                           |
+| The worker started but has not connected to dPanel                       | The machine reached dPanel during the install, so this is usually a proxy or firewall that drops long connections. Check the log; the worker keeps trying by itself.                                           |
+
+The first job on a new worker can take a few minutes longer than later ones: the worker prepares the Ansible collections it needs once and keeps them.
+
+## Install by hand
+
+If you prefer to set up the service yourself, run `dnocs worker add --type vm --name office --executor-id office-01 --show-token`. It prints the token and the settings for the executor; put them in a root-only environment file and run `dpanelprod-executor` from [dPanel-ID/artifacts](https://github.com/dPanel-ID/artifacts/tree/main/executor) as a service, with Ansible core 2.16 on its `PATH`. **New token** on the worker replaces the token; the old one stops working at once.
 
 ## Frequently asked questions
 
 ### Which machine can be a VM worker?
 
-Any Linux server or VM, Ubuntu 22.04 or 24.04, that can reach your servers over SSH and `https://pawon.devetek.app` over HTTPS. It can sit inside your private network.
+Any Linux server or VM with systemd, x86_64 or arm64, that can reach your servers over SSH and the internet over HTTPS. Ubuntu 22.04 or 24.04 and Debian 12 are tested. It can sit inside your private network.
 
-### How do I know the worker is connected?
+### Does the command open a port or add an SSH key?
 
-Its **Last seen** time in the **Workers** card updates once it asks dPanel for jobs. A worker that never connected reads **Not seen yet**.
+No. The worker connects out to dPanel over HTTPS. Nothing connects in, and no key is added to the machine.
+
+### Where is the token?
+
+In `/etc/dpanel/worker/<executor ID>.env`, readable only by root. The command never prints it, and dPanel keeps only a fingerprint of it.
 
 ### Can I add a VM worker from the terminal?
 
-Yes. `dnocs worker add --type vm --name office --executor-id office-01` prints the token once. `dnocs worker rotate-token --id <worker ID>` gives it a new one.
+Yes. `dnocs worker add --type vm --name office --executor-id office-01` prints the install command. `dnocs worker install-command --id <worker ID>` prints a new one.
 
 ### What happens when I remove a VM worker?
 
-It stops taking jobs and its token stops working. Stop the executor service on the machine too, with `sudo systemctl disable --now dpanel-worker`.
+It stops taking jobs and its token stops working. Remove it from the machine too, with `--uninstall` (see [Upgrade, change or remove](#upgrade-change-or-remove)).
