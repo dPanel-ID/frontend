@@ -50,7 +50,9 @@ export default function Servers() {
                 tone={server.checked ? 'success' : 'warning'}
                 label={
                   server.checked
-                    ? t('checked')
+                    ? server.units_only
+                      ? t('checkedUnits')
+                      : t('checked')
                     : t(`problems.${problem ?? 'check_failed'}`)
                 }
               />

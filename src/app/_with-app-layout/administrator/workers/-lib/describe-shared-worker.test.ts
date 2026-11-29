@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   anyRemovalRunning,
+  personName,
   summarizeSharedWorkers,
   toSharedWorkerRow,
   toSharedWorkerRows,
@@ -20,7 +21,14 @@ describe('toSharedWorkerRow', () => {
       free_slots: 1,
       running_jobs: 2,
       jobs_last_hour: { claimed: 5, finished: 3 },
-      install: { action: 'install_on_server', by: '42' },
+      install: {
+        action: 'install_on_server',
+        by_user: {
+          id: '7897268911411869309',
+          fullname: 'Prakasa',
+          username: 'prakasa',
+        },
+      },
       actions: { restart: true, upgrade: true, remove: true },
     });
     expect(row).toMatchObject({
@@ -39,6 +47,8 @@ describe('toSharedWorkerRow', () => {
       removeRefusal: null,
     });
     expect(row.install.action).toBe('install_on_server');
+    expect(row.install.byName).toBe('Prakasa');
+    expect(row.install.byKnown).toBe(true);
   });
 
   it('keeps the reasons an action is refused', () => {
@@ -97,6 +107,30 @@ describe('toSharedWorkerRow', () => {
     });
     expect(row.status).toBe('removed');
     expect(row.removal?.active).toBe(false);
+  });
+});
+
+describe('personName', () => {
+  it('shows a display name, never an ID or an email', () => {
+    expect(personName({ fullname: 'Prakasa', username: 'prakasa' })).toBe(
+      'Prakasa',
+    );
+    expect(personName({ fullname: ' ', username: 'prakasa' })).toBe('prakasa');
+    expect(
+      personName({ fullname: 'a@b.example', username: 'c@d.example' }),
+    ).toBe('');
+    expect(personName({})).toBe('');
+    expect(personName(null)).toBe('');
+  });
+
+  it('marks an issuer whose name is unknown', () => {
+    const row = toSharedWorkerRow({
+      executor_id: 'w',
+      install: { by_user: {} },
+    });
+    expect(row.install).toMatchObject({ byKnown: true, byName: '' });
+    const none = toSharedWorkerRow({ executor_id: 'w', install: {} });
+    expect(none.install.byKnown).toBe(false);
   });
 });
 

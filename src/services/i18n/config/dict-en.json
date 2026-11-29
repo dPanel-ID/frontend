@@ -4575,7 +4575,8 @@
         "versionUnknown": "Unknown",
         "installedAt": "Settings written {time}",
         "codeIssued": "Last install code {time}",
-        "by": "by user {id}",
+        "by": "by {name}",
+        "byUnknown": "by a dPanel user",
         "installReason": "Last install stopped: {reason}",
         "sources": {
           "server": "On server",
@@ -4605,6 +4606,7 @@
       "servers": {
         "title": "Servers checked",
         "checked": "Checked",
+        "checkedUnits": "Checked from its units (agent not root)",
         "problems": {
           "agent_offline": "Agent not connected",
           "agent_too_old": "Agent older than v0.1.33",
@@ -4630,6 +4632,7 @@
         "removing": "It is being removed.",
         "presence_unknown": "dPanel restarted a moment ago and does not know yet which workers are connected.",
         "last_connected": "It is the last connected shared worker: the pool must never be empty.",
+        "agent_not_root": "The server's dPanel Agent does not run as root, so it cannot manage workers there.",
         "unknown": "Not available now."
       },
       "restartDialog": {

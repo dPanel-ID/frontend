@@ -3,11 +3,7 @@ import type { StatusTone } from '@/shared/presentation/molecules/StatusPill';
 
 /** The worker's state, for its status badge. */
 export type SharedWorkerStatus =
-  | 'connected'
-  | 'offline'
-  | 'unitFailed'
-  | 'removing'
-  | 'removed';
+  'connected' | 'offline' | 'unitFailed' | 'removing' | 'removed';
 
 /** Why an action is not allowed; keys of page.adminWorkers.refusals. */
 export type SharedWorkerRefusal =
@@ -19,6 +15,7 @@ export type SharedWorkerRefusal =
   | 'removing'
   | 'presence_unknown'
   | 'last_connected'
+  | 'agent_not_root'
   | 'unknown';
 
 const REFUSALS: readonly SharedWorkerRefusal[] = [
@@ -30,6 +27,7 @@ const REFUSALS: readonly SharedWorkerRefusal[] = [
   'removing',
   'presence_unknown',
   'last_connected',
+  'agent_not_root',
 ];
 
 /** Where the row came from; keys of page.adminWorkers.list.sources. */
@@ -68,7 +66,10 @@ export interface SharedWorkerRow {
     settingsWrittenAt: string | null;
     codeIssuedAt: string | null;
     action: 'install_on_server' | 'install_command' | null;
-    by: string;
+    /** The issuer's display name; '' when unknown. */
+    byName: string;
+    /** True when someone issued it, even if their name is unknown. */
+    byKnown: boolean;
     reasonText: string;
   };
   removal: {
@@ -81,6 +82,20 @@ export interface SharedWorkerRow {
   canRemove: boolean;
   refusal: SharedWorkerRefusal | null;
   removeRefusal: SharedWorkerRefusal | null;
+}
+
+/**
+ * A person's public name: display name, else username. Never an ID, and
+ * never something that looks like an email address.
+ */
+export function personName(
+  user: { fullname?: string; username?: string } | null | undefined,
+): string {
+  for (const value of [user?.fullname, user?.username]) {
+    const text = value?.trim() ?? '';
+    if (text && !text.includes('@')) return text;
+  }
+  return '';
 }
 
 function refusalOf(value: string | undefined): SharedWorkerRefusal | null {
@@ -153,7 +168,8 @@ export function toSharedWorkerRow(
         action === 'install_on_server' || action === 'install_command'
           ? action
           : null,
-      by: dto.install?.by?.trim() ?? '',
+      byName: personName(dto.install?.by_user),
+      byKnown: dto.install?.by_user != null,
       reasonText: dto.install?.reason_text?.trim() ?? '',
     },
     removal,

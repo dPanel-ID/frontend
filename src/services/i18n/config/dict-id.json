@@ -4576,7 +4576,8 @@
         "versionUnknown": "Tidak diketahui",
         "installedAt": "Pengaturan ditulis {time}",
         "codeIssued": "Kode instalasi terakhir {time}",
-        "by": "oleh pengguna {id}",
+        "by": "oleh {name}",
+        "byUnknown": "oleh pengguna dPanel",
         "installReason": "Instalasi terakhir berhenti: {reason}",
         "sources": {
           "server": "Di server",
@@ -4606,6 +4607,7 @@
       "servers": {
         "title": "Server yang diperiksa",
         "checked": "Diperiksa",
+        "checkedUnits": "Diperiksa dari unitnya (agent bukan root)",
         "problems": {
           "agent_offline": "Agent tidak terhubung",
           "agent_too_old": "Agent lebih lama dari v0.1.33",
@@ -4631,6 +4633,7 @@
         "removing": "Worker sedang dihapus.",
         "presence_unknown": "dPanel baru saja dimulai ulang dan belum tahu worker mana yang terhubung.",
         "last_connected": "Ini worker bersama terakhir yang terhubung: kumpulan worker tidak boleh kosong.",
+        "agent_not_root": "dPanel Agent di server tidak berjalan sebagai root, jadi tidak dapat mengelola worker di sana.",
         "unknown": "Tidak tersedia saat ini."
       },
       "restartDialog": {

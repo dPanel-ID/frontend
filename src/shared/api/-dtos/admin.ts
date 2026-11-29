@@ -209,8 +209,10 @@ export const schemaAdminSharedWorkerHostV2 = z.object({
   /** True when its agent listed the workers on it. */
   checked: z.boolean().optional(),
   checked_at: z.string().nullish(),
-  /** agent_offline, agent_too_old or check_failed; read as a string. */
+  /** agent_offline, agent_too_old, check_failed or check_pending. */
   problem: z.string().optional(),
+  /** The agent is not root: workers were found from their units only. */
+  units_only: z.boolean().optional(),
 });
 
 /** The latest removal of a shared worker. */
@@ -257,7 +259,8 @@ export const schemaAdminSharedWorkerV2 = z.object({
       code_issued_at: z.string().nullish(),
       /** install_on_server or install_command. */
       action: z.string().optional(),
-      by: z.string().optional(),
+      /** Who issued the code: public profile only, {} when unknown. */
+      by_user: schemaPublicUser.nullish(),
       connected_at: z.string().nullish(),
       reason: z.string().optional(),
       reason_text: z.string().optional(),
