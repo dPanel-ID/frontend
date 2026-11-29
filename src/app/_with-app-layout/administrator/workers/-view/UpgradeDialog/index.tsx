@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 import { useToaster } from '@/services/toaster';
@@ -41,6 +41,9 @@ function parseSlots(value: string): number | null {
 }
 
 /**
+ * Each opening must start from the confirmation, so the list mounts it with
+ * a key per worker: a new worker (or closing it) starts with fresh state.
+ *
  * Confirms an upgrade, then reruns Install on server for the same worker
  * and server and follows it until the worker connects again, like the
  * install dialog does.
@@ -54,15 +57,6 @@ export default function UpgradeDialog(props: UpgradeDialogProps) {
   const [slots, setSlots] = useState('');
   const [requesting, setRequesting] = useState(false);
   const { ticket, setTicket, progress } = useSharedInstallFollow();
-
-  // Each opening starts from the confirmation.
-  useEffect(() => {
-    if (row) {
-      setSlots('');
-      setTicket(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row]);
 
   const parsed = parseSlots(slots);
   const name = row?.executorId ?? '';

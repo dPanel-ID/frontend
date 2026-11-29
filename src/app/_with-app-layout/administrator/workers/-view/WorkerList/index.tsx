@@ -67,6 +67,7 @@ export default buildResponseView({
           onUpgrade={setUpgrading}
         />
         <UpgradeDialog
+          key={upgrading?.key ?? 'closed'}
           row={upgrading}
           onClose={() => setUpgrading(null)}
           onStarted={refresh}

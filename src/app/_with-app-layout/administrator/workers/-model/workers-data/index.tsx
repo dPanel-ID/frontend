@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { ApiAdmin } from '@/shared/api';
 import { useAdapter } from '@/shared/libs/api-client';
@@ -45,8 +45,10 @@ export const [AdminWorkersDataModelProvider, useAdminWorkersDataModel] =
         removing: anyRemovalRunning(rows),
       };
     });
+    // Adjusted while rendering (no effect), so the next render polls at
+    // the matching interval.
     const running = pool.$status === 'success' && pool.removing;
-    useEffect(() => setRemoving(running), [running]);
+    if (running !== removing) setRemoving(running);
 
     return { pool, refresh };
   });
