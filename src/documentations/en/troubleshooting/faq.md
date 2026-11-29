@@ -145,9 +145,9 @@ With a **Managed** domain, dPanel will not overwrite an existing DNS record. Pic
 
 ## Workers and jobs
 
-### Jobs wait and never start
+### Jobs wait, or stop with "No worker reported on this job in time"
 
-A job such as a deployment, a server setup or a module install sits waiting. If your workspace uses **Private workers**, its jobs go only to your own workers, and wait until one of them is running. Start your worker, or switch the workspace back to **Shared workers (dPanel)** on your profile or team page. See [Workers](../workers/overview.md).
+A job such as a deployment, a server setup or a module install sits waiting. If your workspace uses **Private workers**, its jobs go only to your own workers, and wait until one of them is running. A job that no worker takes within about 25 minutes stops with that message. Start your worker and retry the job, or switch the workspace back to **Shared workers (dPanel)** in the **Workers** tab of your profile or team page. See [Workers](../workers/overview.md).
 
 ### An install says "Waiting for the server to start this install"
 

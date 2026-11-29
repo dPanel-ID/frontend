@@ -21,7 +21,7 @@ Anda tidak perlu menyiapkan apa pun. **Worker bersama dPanel** menjalankan setia
 | Siapa yang menjalankan job | dPanel                            | Hanya worker yang Anda tambahkan                                                 |
 | Cocok untuk                | Memulai, sebagian besar workspace | Server yang hanya bisa dijangkau dari jaringan Anda, menit CI sendiri, kepatuhan |
 
-Setiap workspace memilih sendiri, di kartu **Workers** bagian **Where jobs run**: workspace pribadi di **Profile**, tim di halaman timnya. Hanya owner dan admin tim yang dapat mengubah worker tim; anggota lain hanya bisa melihat kartunya. Pilihan bertanda **Current** adalah yang sedang dipakai.
+Setiap workspace memilih sendiri, di kartu **Worker** bagian **Tempat pekerjaan berjalan**: workspace pribadi di **Profil**, tim di halaman timnya. Hanya owner dan admin tim yang dapat mengubah worker tim; anggota lain hanya bisa melihat kartunya. Pilihan bertanda **Saat ini** adalah yang sedang dipakai.
 
 ## Dua jenis worker pribadi
 
@@ -40,7 +40,7 @@ Worker workflow GitHub selesai dalam sekitar lima menit, tanpa server dan tanpa 
 
 ## Di mana job menunggu
 
-Saat workspace memakai worker pribadi, job-nya **hanya** dikirim ke worker tersebut. Jika tidak ada yang berjalan, job menunggu sampai ada. Kembali ke **Shared workers (dPanel)** mengirim job baru ke dPanel lagi; worker Anda tetap terdaftar sehingga bisa dipakai lagi nanti.
+Saat workspace memakai worker pribadi, job-nya **hanya** dikirim ke worker tersebut. Jika tidak ada yang berjalan, job menunggu. Job yang tidak diambil worker dalam sekitar 25 menit berhenti dengan pesan **No worker reported on this job in time**; nyalakan worker, lalu ulangi job itu. Kembali ke **Worker bersama (dPanel)** mengirim job baru ke dPanel lagi; worker Anda tetap terdaftar sehingga bisa dipakai lagi nanti.
 
 ## Dari terminal
 
@@ -68,11 +68,11 @@ Tidak. Worker bersama dPanel menjalankan semua job secara bawaan. Tambahkan work
 
 ### Apa yang terjadi pada job yang menunggu jika worker pribadi saya mati?
 
-Job itu menunggu. Job workspace yang memakai **Private workers** hanya dikirim ke worker miliknya. Nyalakan lagi worker-nya, atau kembali ke **Shared workers (dPanel)**.
+Job itu menunggu, sekitar 25 menit. Job workspace yang memakai **Worker privat** hanya dikirim ke worker miliknya; job yang tidak diambil dalam waktu itu berhenti dan bisa diulangi. Nyalakan lagi worker-nya, atau kembali ke **Worker bersama (dPanel)**.
 
 ### Apakah worker saya hilang jika kembali ke shared?
 
-Tidak. Worker tetap terdaftar. Beralih lagi ke **Private workers** kapan saja.
+Tidak. Worker tetap terdaftar. Beralih lagi ke **Worker privat** kapan saja.
 
 ### Bisakah tim dan workspace pribadi saya memakai worker berbeda?
 

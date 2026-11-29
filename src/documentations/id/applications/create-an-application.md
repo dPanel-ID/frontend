@@ -11,7 +11,7 @@ Panduan ini merilis [dPanel-ID/go-example](https://github.com/dPanel-ID/go-examp
 
 ## Yang perlu disiapkan
 
-- Server berstatus **Ready** di workspace ini.
+- Server berstatus **Siap** di workspace ini.
 - GitHub sudah terhubung. Tombol GitHub di atas halaman menampilkan login Anda dengan tanda centang.
 - Perintah untuk membangun dan menjalankan kode Anda. Untuk go-example, perintahnya `./scripts/build.sh` dan `./scripts/start.sh`.
 
@@ -29,7 +29,7 @@ Buka **Aplikasi**, lalu tekan **Buat Aplikasi**. Formulirnya punya lima langkah.
 
 ## Langkah 2: Server & modul
 
-1. Di **Pilih Server**, pilih server yang akan menjalankan aplikasi. Hanya server berstatus **Ready** yang ditampilkan; pakai **Cari server...** jika server Anda banyak. Jika belum ada yang siap, daftarnya bertuliskan **Tidak ada server yang siap**: tambahkan server, atau tunggu sampai salah satunya selesai disiapkan.
+1. Di **Pilih Server**, pilih server yang akan menjalankan aplikasi. Hanya server berstatus **Siap** yang ditampilkan; pakai **Cari server...** jika server Anda banyak. Jika belum ada yang siap, daftarnya bertuliskan **Tidak ada server yang siap**: tambahkan server, atau tunggu sampai salah satunya selesai disiapkan.
 2. Di **Pilih dependency**, tambahkan apa yang dibutuhkan aplikasi untuk dibangun dan dijalankan. Ketik di **Cari modul**, lalu tekan **Tambah** pada modulnya. Untuk go-example, modulnya **Go**.
 3. Opsi modul terbuka di samping daftar. Kolom wajib diberi tanda. Periksa, lalu tekan **Simpan opsi**.
 4. Tekan **Lanjut**.
@@ -74,7 +74,7 @@ Periksa ringkasannya: aplikasi, repositori, branch, server, perintah, port, dan 
 dPanel menampilkan **Aplikasi Anda sudah dibuat** dan membuka halaman aplikasi baru itu. Lalu dPanel:
 
 1. Membuat playbook untuk aplikasi ini (daftar langkah penyiapan yang dijalankan worker-nya) dan memasang modul yang Anda pilih.
-2. Meng-clone branch di server dan menjalankan langkah build.
+2. Membuat user Linux aplikasi di server kalau belum ada (tanpa sudo, tanpa kata sandi; user yang sudah ada dibiarkan), lalu meng-clone branch pada commit terbarunya dan menjalankan langkah build.
 3. Memasang hasilnya dan menjalankannya sebagai layanan.
 
 Aplikasi berstatus **Sedang dibangun** sampai rilis selesai, lalu **Berjalan**. Buka aplikasinya untuk mengikuti build, dan baca [Rilis dan rollback](./deployments-and-rollback.md).
@@ -101,7 +101,7 @@ Nama hanya boleh berisi huruf, angka, dan spasi. `my-app` atau `my_app` ditolak;
 
 ### Mengapa server saya tidak ada di daftar?
 
-Hanya server berstatus **Ready** yang bisa menjalankan aplikasi. Server yang masih disiapkan, gagal disiapkan, atau sudah dihapus tidak ditampilkan. Lihat [Halaman server Anda](../servers/your-server-page.md).
+Hanya server berstatus **Siap** yang bisa menjalankan aplikasi. Server yang masih disiapkan, gagal disiapkan, atau sudah dihapus tidak ditampilkan. Lihat [Halaman server Anda](../servers/your-server-page.md).
 
 ### Bisakah saya men-deploy dari organisasi GitHub?
 

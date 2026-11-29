@@ -28,7 +28,7 @@ Switch to the new workspace (see [Workspaces](../getting-started/workspaces.md))
 
 On the **Teams** page, select a team's row, or press **Details** (the eye icon) on it. The team page shows its member count, **Your role**, its status and when it was created, then the **Members** table with each member's name, `@username`, roles and when they joined.
 
-Below the members, the **Workers** card shows **Where jobs run** for this team: **Shared workers (dPanel)** or **Private workers**. Only team owners and admins can change it; everyone else sees it read-only. See [Workers overview](../workers/overview.md).
+The **Workers** tab shows **Where jobs run** for this team: **Shared workers (dPanel)** or **Private workers**. Only team owners and admins can change it; everyone else sees it read-only. See [Workers overview](../workers/overview.md).
 
 ## Rename a team
 

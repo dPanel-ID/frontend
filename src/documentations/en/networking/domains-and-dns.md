@@ -52,7 +52,7 @@ Select a domain in the list, or press **Details** on its row, to open its own pa
 
 ## Use the domain on a load balancer
 
-On a load balancer, choose **Managed** under **Domain Name**, type a **Subdomain** and pick the domain. dPanel creates an `A` record from that name to the gateway server's public address. It refuses a name that already has a record, so existing records stay untouched. See [Load balancers and HTTPS](./load-balancers.md).
+On a load balancer, choose **Managed** under **Domain Name**, type a **Subdomain** and pick the domain. dPanel creates an `A` record from that name to the gateway server's public address. It refuses a name that already has a record that cannot share it, such as a `CNAME`, so existing records stay untouched; `MX` and `TXT` records do not get in the way. See [Load balancers and HTTPS](./load-balancers.md).
 
 ## Share or delete a domain
 

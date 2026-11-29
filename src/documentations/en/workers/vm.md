@@ -46,7 +46,7 @@ dPanel then asks where to install the worker, with two tabs: **Install on a serv
 3. Optional: **Jobs at once**, from 1 to 16, to let the worker run several jobs at the same time. Leave it empty for one at a time.
 4. Press **Install on this server**.
 
-The server's dPanel Agent downloads the installer and runs it for you. The dialog follows it: **Installing**, then **Starting**, then **Connected**. A first install takes about 3 to 10 minutes. You can close the dialog; the worker's **Last seen** time in the **Workers** list shows when it is up.
+The server's dPanel Agent downloads the installer and runs it for you. The dialog follows it: **Installing**, then **Starting**, then **Connected**. A first install takes about 3 minutes. You can close the dialog; the worker's **Last seen** time in the **Workers** list shows when it is up.
 
 From the terminal, the same install is one command, which waits until the worker connects:
 
@@ -70,11 +70,11 @@ Paste the command into a terminal on the machine. It:
 
 1. checks the machine (Linux, systemd, 64-bit, HTTPS access) and installs the few system packages it needs;
 2. creates a system user, `dpanel-worker`, and a private Python environment with Ansible in `/opt/dpanel/vm-worker`, so the system's own Python is left alone;
-3. downloads the worker and checks its checksum;
+3. downloads the worker and checks its checksum, then prepares the Ansible collections dPanel's modules need;
 4. saves the worker's settings, including its token, in `/etc/dpanel/worker/<executor ID>.env`, readable only by root. The token is never printed;
 5. starts the service `dpanel-worker@<executor ID>` and waits until it connects.
 
-It ends with **Done: the dPanel worker office-vm-01 is connected and takes jobs.** The dialog in dPanel turns **Connected** at the same time. A first install takes about 3 to 10 minutes, mostly for the Python packages.
+It ends with **Done: the dPanel worker office-vm-01 is connected and takes jobs.** The dialog in dPanel turns **Connected** at the same time. A first install takes about 3 minutes, mostly for the Python packages.
 
 Other forms of the same command are under **Already root, or no curl?** in the dialog. Logged in as root, leave out `sudo`:
 
@@ -144,12 +144,13 @@ In dPanel, the worker's **Last seen** time updates while it asks for jobs.
 
 When the install stops, the dialog in dPanel shows why (the command also prints it). Fix it, then press **Try again** for an install on a server, or run the same command again; if 2 hours have passed, press **Install** on the worker for a new one. From the terminal, `dnocs worker install-status --id <worker ID>` shows how far the latest install got.
 
-| When you install on a server                  | What to do                                                                                        |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| The server's dPanel Agent is not connected    | Wait until the server shows **Agent online**, or restart the agent on the server, then try again. |
-| The server's dPanel Agent is too old          | Upgrade the agent from the server's page, then try again.                                         |
-| The agent on this server does not run as root | Install with **Copy the command** instead, as root on the machine.                                |
-| The server was not found in this workspace    | Pick a server of the workspace the worker belongs to.                                             |
+| When you install on a server                     | What to do                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| The server's dPanel Agent is not connected       | Wait until the server shows **Agent online**, or restart the agent on the server, then try again. |
+| The server's dPanel Agent is too old             | Upgrade the agent from the server's page, then try again.                                         |
+| The agent on this server does not run as root    | Install with **Copy the command** instead, as root on the machine.                                |
+| The server was not found in this workspace       | Pick a server of the workspace the worker belongs to.                                             |
+| Another worker is being installed on this server | Wait until that install finishes, then try again.                                                 |
 
 | Message                                                                  | What to do                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -164,7 +165,7 @@ When the install stops, the dialog in dPanel shows why (the command also prints 
 | The worker service did not start                                         | Read `journalctl -u dpanel-worker@<executor ID> -n 100`. Then run the command again.                                                                                                                           |
 | The worker started but has not connected to dPanel                       | The machine reached dPanel during the install, so this is usually a proxy or firewall that drops long connections. Check the log; the worker keeps trying by itself.                                           |
 
-The first job on a new worker can take a few minutes longer than later ones: the worker prepares the Ansible collections it needs once and keeps them.
+The installer prepares the Ansible collections dPanel's modules need, so the first job starts right away. If it could not prepare them, the first job does it once and keeps them, and takes a few minutes longer.
 
 ## Install by hand
 

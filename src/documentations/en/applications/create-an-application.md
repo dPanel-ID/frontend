@@ -74,7 +74,7 @@ Check the summary: application, repository, branch, server, commands, port, and 
 dPanel confirms **Your app is created** and opens the new application's page. dPanel then:
 
 1. Creates a playbook for this application (the list of setup steps its worker runs), and installs the modules you picked.
-2. Clones the branch on the server and runs the build steps.
+2. Creates the application's Linux user on the server if it is missing (no sudo, no password; an existing user is left as it is), then clones the branch at its latest commit and runs the build steps.
 3. Installs the result and starts it as a service.
 
 The application shows **Building** until the release finishes, then **Running**. Open it to follow the build, and see [Deployments and rollback](./deployments-and-rollback.md).

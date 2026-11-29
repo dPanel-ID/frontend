@@ -41,7 +41,6 @@ At the bottom of the sidebar, press the settings icon on the card with your name
 - **Personal information**: your name, username, email and the workspace you are working in now.
 - **Account security**: your password, and the **GitHub account** dPanel uses to read repositories. It reads **Connected** once you have linked GitHub.
 - **Workspace access**: every workspace you belong to, with your role in each.
-- **Workers**: where the jobs of the workspace you are in run. See [Workers on your profile](#workers-on-your-profile).
 - **Current session** and **Account controls**, on the right: the workspace and role this browser uses, and whether your password and GitHub access can be changed.
 
 ![The profile page with personal information, account security, workspace access and the Workers card](../../assets/getting-started/profile.webp 'Profile: who you are, how you sign in, which workspaces you can reach, and where their jobs run.')
@@ -55,12 +54,12 @@ At the bottom of the sidebar, press the settings icon on the card with your name
 
 ### Workers on your profile
 
-A worker is the program that runs a workspace's jobs: deployments, server setup and module installs. The **Workers** card shows the choice for the workspace you are in:
+A worker is the program that runs a workspace's jobs: deployments, server setup and module installs. The **Workers** tab, next to **Profile**, shows the choice for your personal workspace, whichever workspace you are in:
 
 - **Shared workers (dPanel)**: dPanel runs your jobs. Nothing to set up. This is the default.
 - **Private workers**: only workers you run yourself, on a VM or as a GitHub Actions workflow, take this workspace's jobs. Press **Add worker** to add one first.
 
-In a team workspace, only team owners and admins can change it. See [Workers](../workers/overview.md).
+A team's workers are chosen in the **Workers** tab of the team's page, by its owners and admins. See [Workers](../workers/overview.md).
 
 ## Your public profile
 

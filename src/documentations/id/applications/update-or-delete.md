@@ -78,7 +78,7 @@ Keluarkan dulu aplikasi dari servernya, lalu hapus aplikasinya.
 2. Tekan **Hapus** pada setiap rilis lalu konfirmasi. dPanel menghentikan layanannya dan menghapusnya dari server itu. Tunggu sampai rilis tersebut berstatus terhapus.
 3. Buka **Pengaturan**. **Zona berbahaya** ada di bagian bawah.
 4. Tekan **Hapus aplikasi ini**.
-5. Konfirmasi di dialog **Delete Application**.
+5. Konfirmasi di dialog **Hapus aplikasi**.
 
 Anda tidak perlu menekan **Hapus permanen** pada rilisnya lebih dulu: menghapus aplikasi ikut menghapusnya. Selama masih ada rilis di server, dPanel menolak menghapus aplikasi dan meminta Anda menghapus rilisnya dulu.
 

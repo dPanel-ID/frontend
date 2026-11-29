@@ -80,10 +80,11 @@ Ask in steps, approving each card and waiting for its job before the next:
 3. Create the application:
 
 ```text
-Create an application named Shop from https://github.com/dPanel-ID/laravel-example, branch main. Language PHP 8.5 with Node.js as an extra runtime, build command ./scripts/build.sh, start command ./scripts/start.sh. Runtime variables: APP_ENV=production, APP_DEBUG=false, APP_URL=https://shop.example.com, DB_CONNECTION=pgsql, DB_HOST=127.0.0.1, DB_PORT=5432, DB_DATABASE=laravel, DB_USERNAME=laravel, OCTANE_SERVER=frankenphp, and DB_PASSWORD as a secret I type when approving.
+Create an application named Shop from https://github.com/dPanel-ID/laravel-example, branch main, with dPanel's Laravel preset. Runtime variables: APP_URL=https://shop.example.com, DB_CONNECTION=pgsql, DB_HOST=127.0.0.1, DB_PORT=5432, DB_DATABASE=laravel, DB_USERNAME=laravel, and DB_PASSWORD as a secret I type when approving.
 ```
 
-- If the repository has no `.devetek` definition, the assistant asks for the language, version, build commands and start command rather than guessing. It may suggest values from your `composer.json`, `package.json` or `.env.example`; confirm them.
+- For a Laravel repository, the assistant reads dPanel's Laravel preset: the PHP and Node.js runtimes, the Composer and front-end build, the release commands, the health check and the start command. Don't set `APP_KEY`: dPanel creates it.
+- For other repositories with no `.devetek` definition, the assistant asks for the language, version, build commands and start command rather than guessing. It may suggest values from your `composer.json`, `package.json` or `.env.example`; confirm them.
 - **Don't choose a port.** dPanel picks a free port on the server when it deploys, and tells you which.
 - If the build also uses Node.js (for example `npm` to build front-end assets), say so, as above. dPanel puts only the runtimes declared on the application on the build's path; the assistant installs Node.js and declares it for you.
 

@@ -96,7 +96,7 @@ These commands never print a token. dnocs saves it to a new private file (permis
 
 ## What a service account cannot do
 
-A token can never create, change or delete service accounts or tokens, change a profile or password, open a terminal, use the database manager, or reach platform administration. Those always need a person. A user or a team can have up to 20 service accounts.
+A token can never create, change or delete service accounts or tokens, change a profile or password, open a terminal, or use the database manager. Those always need a person. A user or a team can have up to 20 service accounts.
 
 ## Frequently asked questions
 

@@ -40,7 +40,7 @@ A GitHub workflow worker takes about five minutes and needs no server and no sec
 
 ## Where jobs wait
 
-When a workspace uses private workers, its jobs go **only** to those workers. If none of them is running, jobs wait until one is. Switching back to **Shared workers (dPanel)** sends new jobs to dPanel again; your workers stay registered so you can switch back later.
+When a workspace uses private workers, its jobs go **only** to those workers. If none of them is running, jobs wait for one. A job that no worker takes within about 25 minutes stops with **No worker reported on this job in time**; start a worker, then retry it. Switching back to **Shared workers (dPanel)** sends new jobs to dPanel again; your workers stay registered so you can switch back later.
 
 ## From the terminal
 
@@ -68,7 +68,7 @@ No. dPanel's shared workers run every job by default. Add your own only if your 
 
 ### What happens to waiting jobs if my private worker is down?
 
-They wait. Jobs of a workspace on **Private workers** go only to its own workers. Start the worker again, or switch back to **Shared workers (dPanel)**.
+They wait, for about 25 minutes. Jobs of a workspace on **Private workers** go only to its own workers; a job that no worker takes in that time stops and can be retried. Start the worker again, or switch back to **Shared workers (dPanel)**.
 
 ### Do I lose my workers when I switch back to shared?
 

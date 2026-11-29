@@ -9,7 +9,7 @@ Untuk meluncurkan server atas nama Anda, dPanel memegang kredensial terenkripsi 
 
 ## Risikonya, dalam satu paragraf
 
-Kredensial cloud memungkinkan siapa pun yang memegangnya menghabiskan uang Anda dan menyentuh infrastruktur Anda. Saat Anda menghubungkannya, Anda memercayakan kredensial itu kepada operator dPanel, server dPanel, dan kode dPanel. Kalau basis data dPanel dan kunci enkripsinya sama-sama dicuri, atau dPanel punya bug atau perubahan berbahaya, penyerang bisa memakai kredensial Anda untuk meluncurkan mesin atas tagihan Anda, atau menghapus mesin yang bisa dijangkau dPanel. dPanel tidak bisa menghilangkan risiko itu untuk Anda. Anda bisa memperkecilnya: beri dPanel kredensial yang hanya bisa mengelola VM, di akun atau project yang tidak berisi apa-apa lagi, dengan batas pengeluaran.
+Kredensial cloud memungkinkan siapa pun yang memegangnya menghabiskan uang Anda dan menyentuh infrastruktur Anda. Saat Anda menghubungkannya, Anda memercayakan kredensial itu kepada operator dPanel, server dPanel, dan kode dPanel. Kalau basis data dPanel dan kunci enkripsinya sama-sama dicuri, atau kode dPanel diubah oleh pihak berniat jahat, penyerang bisa memakai kredensial Anda untuk meluncurkan mesin atas tagihan Anda, atau menghapus mesin yang bisa dijangkau dPanel. dPanel tidak bisa menghilangkan risiko itu untuk Anda. Anda bisa memperkecilnya: beri dPanel kredensial yang hanya bisa mengelola VM, di akun atau project yang tidak berisi apa-apa lagi, dengan batas pengeluaran.
 
 ## Apa yang disimpan dPanel
 

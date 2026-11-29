@@ -94,7 +94,7 @@ Login dan pilih ruang kerja sebagai pengguna biasa; `sudo dnocs machine register
 
 Untuk mendapatkan perintah satu baris seperti di situs web dari komputer tempat Anda memakai dnocs, jalankan `dnocs server agent-install --name home-server`. Perintah ini mencetak perintah yang sama, berlaku sekali selama 2 jam, untuk dijalankan di mesin itu.
 
-Mesin itu kini muncul di halaman **Server** dengan status **Ready** dan lencana **Privat**, yang berarti dPanel menjangkaunya lewat agennya. Alamatnya adalah alamat mesin di jaringan Anda sendiri.
+Mesin itu kini muncul di halaman **Server** dengan status **Siap** dan lencana **Privat**, yang berarti dPanel menjangkaunya lewat agennya. Alamatnya adalah alamat mesin di jaringan Anda sendiri.
 
 ![Halaman server yang menampilkan home-server dengan lencana Private, status Ready, penyedia Private server, no public IP, dan alamat lokalnya](../../assets/servers/private-servers-list.webp)
 
@@ -266,7 +266,7 @@ sudo systemctl status dpanel-agent
 sudo journalctl -u dpanel-agent -n 50
 ```
 
-Mesin harus bisa menjangkau dPanel dan `github.com` lewat HTTPS (port 443). Jaringan kantor, proxy, atau firewall yang memblokir HTTPS keluar membuat agen tidak bisa terhubung. Begitu agen terhubung, server menjadi **Ready** dengan sendirinya, meskipun sebelumnya menampilkan **Failed**.
+Mesin harus bisa menjangkau dPanel dan `github.com` lewat HTTPS (port 443). Jaringan kantor, proxy, atau firewall yang memblokir HTTPS keluar membuat agen tidak bisa terhubung. Begitu agen terhubung, server menjadi **Siap** dengan sendirinya, meskipun sebelumnya menampilkan **Failed**.
 
 ### Apa arti pesan galat di server?
 

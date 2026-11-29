@@ -30,7 +30,7 @@ Jalankan perintah yang sama kapan saja untuk memperbarui ke versi terbaru.
 Untuk memasang versi tertentu, atau ke folder lain, atur nilainya sebelum `sh`:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://dnocs.devetek.app/installer.sh | DNOCS_VERSION=v0.1.20 DNOCS_INSTALL_DIR="$HOME/bin" sh
+curl --proto '=https' --tlsv1.2 -sSf https://dnocs.devetek.app/installer.sh | DNOCS_VERSION=v0.1.41 DNOCS_INSTALL_DIR="$HOME/bin" sh
 ```
 
 Anda bisa [membaca pemasangnya](https://dnocs.devetek.app/installer.sh) sebelum menjalankannya. Setiap versi diterbitkan di [github.com/dPanel-ID/artifacts](https://github.com/dPanel-ID/artifacts/tree/main/cli).

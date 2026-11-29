@@ -40,7 +40,7 @@ Formulirnya satu halaman dengan empat langkah bernomor. Panel **Review** di kana
 
 Langkah ini menentukan cara server baru bergabung ke dPanel, dan apakah server mendapat IP publik. Ragu? Biarkan pilihan bawaannya. [Agen dPanel atau SSH: pilih yang mana?](../register-a-private-machine.md#agen-dpanel-atau-ssh-pilih-yang-mana) membandingkan keduanya.
 
-- **Agen dPanel** terpilih dan ditandai **Direkomendasikan**. VM memasang agen dPanel saat pertama kali menyala lalu terhubung keluar ke dPanel. Tidak ada SSH key dPanel yang dipasang di VM, dan tidak ada port yang perlu dibuka. Server tampil **Ready** begitu agennya terhubung, beberapa menit setelah VM dibuat.
+- **Agen dPanel** terpilih dan ditandai **Direkomendasikan**. VM memasang agen dPanel saat pertama kali menyala lalu terhubung keluar ke dPanel. Tidak ada SSH key dPanel yang dipasang di VM, dan tidak ada port yang perlu dibuka. Server tampil **Siap** begitu agennya terhubung, beberapa menit setelah VM dibuat.
 - **SSH** adalah alternatifnya: dPanel memasang **SSH key** yang Anda pilih di VM, masuk lewat SSH, lalu memasang agennya. **Create SSH key** membuat kunci baru di sini. SSH membutuhkan IP publik.
 
 | Penyedia                         | Cara bergabung           | IP publik                              |
@@ -103,10 +103,10 @@ Saat panel Review bertuliskan **Ready to launch**, semua jawaban sudah lengkap.
 Banner biru memberi tahu bahwa dPanel sedang menyiapkan server. Biasanya 10 sampai 20 menit:
 
 1. Penyedia membuat mesinnya.
-2. Dengan agen dPanel, mesin memasang agen saat pertama kali menyala, dan server menjadi **Ready** begitu agen terhubung, biasanya 1 sampai 5 menit setelah mesin aktif. Di AWS, alamatnya bisa baru muncul beberapa menit setelah **Ready**. Dengan SSH, dPanel masuk, memasang agennya, dan membaca isi mesin.
+2. Dengan agen dPanel, mesin memasang agen saat pertama kali menyala, dan server menjadi **Siap** begitu agen terhubung, biasanya 1 sampai 5 menit setelah mesin aktif. Di AWS, alamatnya bisa baru muncul beberapa menit setelah **Siap**. Dengan SSH, dPanel masuk, memasang agennya, dan membaca isi mesin.
 3. dPanel membuka port yang dibutuhkan.
 
-Begitu banner hilang dan lencananya bertuliskan **Ready**, server siap dipakai. Selanjutnya, [pasang perangkat lunak](../install-software.md) di server itu atau [buat aplikasi](../../applications/create-an-application.md).
+Begitu banner hilang dan lencananya bertuliskan **Siap**, server siap dipakai. Selanjutnya, [pasang perangkat lunak](../install-software.md) di server itu atau [buat aplikasi](../../applications/create-an-application.md).
 
 :::warning[Kalau setup gagal]
 Banner merah muncul dengan tombol **Lihat penyebabnya**, berisi alasan dari penyedia atau dari proses setup. Penyebab yang paling sering: kuota akun cloud tidak cukup, atau kredensialnya sudah kedaluwarsa. Kalau penyedia tidak pernah membuat mesinnya, **Instal ulang** tidak bisa membantu: perbaiki penyebab yang ditampilkan, hapus server di dPanel, lalu luncurkan lagi. Kalau mesinnya ada dan hanya setup yang gagal, pakai **Instal ulang** di tab **Pengaturan** server. Lihat [Masalah yang sering muncul](../../troubleshooting/faq.md#server).
@@ -142,7 +142,7 @@ Untuk menemukan VM buatan dPanel yang tidak lagi terkait dengan server, misalnya
 
 ### Berapa lama waktu yang dibutuhkan untuk meluncurkan server?
 
-Sekitar 10 sampai 20 menit dari **Launch server** sampai **Ready**, sering kali lebih cepat dengan agen dPanel. Sebagian besar waktunya dipakai penyedia untuk membuat VM dan untuk memasang agen dPanel.
+Sekitar 10 sampai 20 menit dari **Launch server** sampai **Siap**, sering kali lebih cepat dengan agen dPanel. Sebagian besar waktunya dipakai penyedia untuk membuat VM dan untuk memasang agen dPanel.
 
 ### Versi Ubuntu apa saja yang bisa diluncurkan?
 

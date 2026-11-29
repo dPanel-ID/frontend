@@ -29,7 +29,7 @@ Untuk server yang diluncurkan dPanel, penghapusan menghancurkan mesinnya di peny
 
 ## Setelah itu
 
-Server berstatus **Deleting** selama penyedia membongkar mesinnya, lalu menjadi **Deleted**.
+Server berstatus **Menghapus** selama penyedia membongkar mesinnya, lalu menjadi **Terhapus**. Job server itu yang belum selesai dihentikan, dengan pesan _The server was deleted while this job was running, so the job was stopped._
 
 Periksa dua tempat:
 

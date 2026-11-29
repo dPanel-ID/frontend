@@ -10,15 +10,15 @@ When you ask **Ask dPanel**, the dPanel AI assistant, for a change, it never mak
 
 ## What needs approval
 
-| Runs right away (read only)                                   | Waits on a card (changes something)                                                             |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Listing and explaining servers, apps, domains, load balancers | Launching a cloud server, running server setup again                                            |
-| Reading logs, certificates, jobs and audit history            | Installing software (modules), creating databases                                               |
-| Searching the documentation                                   | Creating, updating or deploying an application, setting environment variables                   |
-| Checking what a firewall apply would change                   | Creating or re-routing load balancers, adding or removing firewall rules, applying the firewall |
-| Refreshing a server's module list from its agent              | Creating server groups and clusters, switching between shared and private workers               |
-| Checking which services run on a server                       | Creating an SSH key                                                                             |
-|                                                               | Every delete                                                                                    |
+| Runs right away (read only)                                   | Waits on a card (changes something)                                                                                    |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Listing and explaining servers, apps, domains, load balancers | Launching a cloud server, running server setup again                                                                   |
+| Reading logs, certificates, jobs and audit history            | Installing software (modules), creating databases                                                                      |
+| Searching the documentation                                   | Creating, updating or deploying an application, setting or copying environment variables, moving it to the new runtime |
+| Checking what a firewall apply would change                   | Creating or re-routing load balancers, adding or removing firewall rules, applying the firewall                        |
+| Refreshing a server's module list from its agent              | Creating server groups and clusters, uninstalling a cluster, switching between shared and private workers              |
+| Checking which services run on a server                       | Creating an SSH key, starting, stopping or restarting a service, backing up an app's files to Git                      |
+|                                                               | Every delete                                                                                                           |
 
 ## Read the card
 

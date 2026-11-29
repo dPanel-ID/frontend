@@ -38,7 +38,7 @@ Jika kode Anda membaca port dari variabel, seperti go-example membaca `PORT`, is
 
 Kedua daftar juga bisa diubah lewat **Ubah pengaturan**, yaitu formulir lengkapnya. Lihat [Mengubah atau menghapus aplikasi](./update-or-delete.md).
 
-Anda juga bisa meminta **Ask dPanel** mengerjakannya untuk Anda; lihat [Kumpulan prompt](../ai/prompt-cookbook.md). Nilai rahasia tidak pernah diketik di chat: kartu persetujuan yang memintanya, dan asisten hanya melihat namanya.
+Anda juga bisa meminta **Ask dPanel** mengerjakannya untuk Anda; lihat [Kumpulan prompt](../ai/prompt-cookbook.md). Nilai rahasia tidak pernah diketik di chat: kartu persetujuan yang memintanya, dan asisten hanya melihat namanya. Asisten juga bisa menyalin variabel runtime atau build dari aplikasi lain, misalnya "Salin variabel runtime Shop ke Shop Staging": kartu persetujuan hanya menampilkan nama, nilainya disalin di dalam dPanel, dan variabel yang hanya ada di aplikasi tujuan tetap dipertahankan.
 
 :::note[Restart saja tidak cukup]
 **Restart** pada sebuah rilis menjalankan ulang layanan dengan nilai yang sudah ada di server. Hanya rilis (**Bangun dan rilis**, **Rilis ulang**, atau rollback) yang menulis nilai baru ke server.
