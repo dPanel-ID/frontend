@@ -42,7 +42,7 @@ The command works **once, for 2 hours**. Keep the dialog open: it follows the in
 Paste the command into a terminal on the machine. It:
 
 1. checks the machine (Linux, systemd, 64-bit, HTTPS access) and installs the few system packages it needs;
-2. creates a system user, `dpanel-worker`, and a private Python environment with Ansible in `/opt/dpanel/worker`, so the system's own Python is left alone;
+2. creates a system user, `dpanel-worker`, and a private Python environment with Ansible in `/opt/dpanel/vm-worker`, so the system's own Python is left alone;
 3. downloads the worker and checks its checksum;
 4. saves the worker's settings, including its token, in `/etc/dpanel/worker/<executor ID>.env`, readable only by root. The token is never printed;
 5. starts the service `dpanel-worker@<executor ID>` and waits until it connects.

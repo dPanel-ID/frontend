@@ -42,7 +42,7 @@ Perintah ini hanya bisa dipakai **sekali, selama 2 jam**. Biarkan dialognya terb
 Tempel perintah itu di terminal mesin. Perintah ini:
 
 1. memeriksa mesin (Linux, systemd, 64-bit, akses HTTPS) dan memasang beberapa paket sistem yang dibutuhkan;
-2. membuat user sistem `dpanel-worker` dan lingkungan Python tersendiri berisi Ansible di `/opt/dpanel/worker`, sehingga Python bawaan sistem tidak diubah;
+2. membuat user sistem `dpanel-worker` dan lingkungan Python tersendiri berisi Ansible di `/opt/dpanel/vm-worker`, sehingga Python bawaan sistem tidak diubah;
 3. mengunduh worker dan memeriksa checksum-nya;
 4. menyimpan pengaturan worker, termasuk tokennya, di `/etc/dpanel/worker/<executor ID>.env`, yang hanya bisa dibaca root. Token tidak pernah ditampilkan;
 5. menyalakan service `dpanel-worker@<executor ID>` dan menunggu sampai terhubung.
