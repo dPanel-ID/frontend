@@ -3,25 +3,13 @@ import { ArrowRightIcon, ChevronDownIcon, ClockIcon } from 'lucide-react';
 
 import { useDevetekLocale, useDevetekTranslations } from '@/services/i18n';
 
-import { StatusPill } from '@/shared/presentation/molecules/StatusPill';
-import type { StatusTone } from '@/shared/presentation/molecules/StatusPill';
-
 import type {
-  WorkerInstallPhase,
   WorkerInstallProgress,
   WorkerInstallTicket,
 } from '../../lib/worker-install';
 
 import CopyBlock from './CopyBlock';
-
-const PHASE_TONES: Record<WorkerInstallPhase, StatusTone> = {
-  waiting: 'info',
-  started: 'info',
-  installing: 'info',
-  ready: 'success',
-  failed: 'danger',
-  expired: 'warning',
-};
+import InstallProgressStatus from './InstallProgressStatus';
 
 interface WorkerInstallPanelProps {
   name: string;
@@ -93,27 +81,7 @@ export default function WorkerInstallPanel(props: WorkerInstallPanelProps) {
         </>
       )}
 
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex items-start gap-2 rounded-lg border bg-background/60 p-3"
-      >
-        <StatusPill
-          tone={PHASE_TONES[phase]}
-          label={t(`phase.${phase}`)}
-          pulse={
-            phase === 'waiting' || phase === 'started' || phase === 'installing'
-          }
-          className="shrink-0"
-        />
-        <span className="min-w-0 text-sm leading-relaxed text-muted-foreground">
-          {phase === 'failed'
-            ? t('message.failed', {
-                reason: progress.reasonText || progress.reason,
-              })
-            : t(`message.${phase}`, { name })}
-        </span>
-      </div>
+      <InstallProgressStatus name={name} progress={progress} mode="command" />
 
       <Link
         to="/docs/$section/$page"

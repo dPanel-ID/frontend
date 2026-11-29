@@ -1,18 +1,24 @@
 import type { FormEvent } from 'react';
 import { useEffect, useId, useState } from 'react';
 
-import { ChevronDownIcon, TerminalSquareIcon } from 'lucide-react';
+import { ChevronDownIcon, ServerIcon, TerminalSquareIcon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 import { useToaster } from '@/services/toaster';
 
 import {
+  InstallProgressStatus,
+  ServerInstallForm,
   WorkerInstallPanel,
   msUntilExpiry,
+  toServerInstallTicket,
   toWorkerInstallTicket,
   workerInstallProgress,
 } from '@/features/workspace-workers';
-import type { WorkerInstallTicket } from '@/features/workspace-workers';
+import type {
+  ServerInstallChoice,
+  WorkerInstallTicket,
+} from '@/features/workspace-workers';
 
 import { ApiAdmin } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
@@ -21,15 +27,25 @@ import { getApiErrorDetail } from '@/shared/libs/api-client/lib/error';
 import { Button } from '@/shared/presentation/atoms/ButtonV2';
 import { Input } from '@/shared/presentation/atoms/Input';
 import { Spinner } from '@/shared/presentation/atoms/Spinner';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/shared/presentation/atoms/Tabs';
 
 const EXECUTOR_ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const STATUS_POLL_MS = 4000;
 
+type InstallPath = 'server' | 'command';
+
 /**
- * Installs one of dPanel's shared workers on a machine: an administrator
- * names it (for example worker-01), gets the one-line command and follows
- * the install until the worker connects. The command hands the machine the
- * platform executor token, so it is for dPanel's own servers only.
+ * Installs one of dPanel's shared workers: an administrator names it (for
+ * example worker-01) and either picks one of the selected workspace's
+ * servers, whose dPanel Agent runs the installer, or gets the one-line
+ * command for a machine without the agent. It follows the install until the
+ * worker connects. The install hands the machine the platform executor
+ * token, so it is for dPanel's own servers only.
  */
 export default function SharedWorkerInstall() {
   const t = useDevetekTranslations('page.adminTasks.sharedWorker');
@@ -37,9 +53,12 @@ export default function SharedWorkerInstall() {
   const inputId = useId();
   const [executorId, setExecutorId] = useState('');
   const [isRequesting, setIsRequesting] = useState(false);
+  const [path, setPath] = useState<InstallPath>('server');
   const [ticket, setTicket] = useState<{
     executorId: string;
     install: WorkerInstallTicket;
+    /** The server whose agent runs it; empty for a copied command. */
+    server: string;
   } | null>(null);
   const [status, setStatus] = useState<DTOs.WorkerInstallStatusV1>();
   const [expired, setExpired] = useState(false);
@@ -105,8 +124,54 @@ export default function SharedWorkerInstall() {
     }
     setStatus(undefined);
     setExpired(false);
-    setTicket({ executorId, install });
+    setTicket({ executorId, install, server: '' });
   };
+
+  const handleServerInstall = async (choice: ServerInstallChoice) => {
+    if (!valid || isRequesting) return;
+    setIsRequesting(true);
+    const response = await ApiAdmin.SharedWorker.InstallOnServer.doPost({
+      executorId,
+      serverId: choice.server.id,
+      slots: choice.slots,
+    });
+    setIsRequesting(false);
+    if (response.$status === 'failed') {
+      openToaster({
+        variant: 'error',
+        title: t('serverFailed'),
+        message: getApiErrorDetail(response.error),
+      });
+      return;
+    }
+    setStatus(undefined);
+    setExpired(false);
+    setTicket({
+      executorId,
+      install: toServerInstallTicket(response),
+      server: choice.server.hostname,
+    });
+  };
+
+  const executorField = (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <label htmlFor={inputId} className="text-sm font-semibold">
+        {t('executorId')}
+      </label>
+      <Input
+        id={inputId}
+        value={executorId}
+        placeholder="worker-01"
+        autoCapitalize="none"
+        spellCheck={false}
+        className="font-mono"
+        maxLength={63}
+        onChange={(event) =>
+          setExecutorId(event.target.value.trim().toLowerCase())
+        }
+      />
+    </div>
+  );
 
   return (
     <details className="group rounded-2xl border bg-card">
@@ -121,37 +186,76 @@ export default function SharedWorkerInstall() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t('description')}
         </p>
-        <form
-          onSubmit={(event) => void handleSubmit(event)}
-          className="flex flex-col gap-2 sm:flex-row sm:items-end"
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <label htmlFor={inputId} className="text-sm font-semibold">
-              {t('executorId')}
-            </label>
-            <Input
-              id={inputId}
-              value={executorId}
-              placeholder="worker-01"
-              autoCapitalize="none"
-              spellCheck={false}
-              className="font-mono"
-              maxLength={63}
-              onChange={(event) =>
-                setExecutorId(event.target.value.trim().toLowerCase())
-              }
-            />
+        {ticket ? (
+          <div className="flex flex-col gap-4">
+            {ticket.server ? (
+              <>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t('serverRunning', {
+                    name: ticket.executorId,
+                    server: ticket.server,
+                  })}
+                </p>
+                <InstallProgressStatus
+                  name={ticket.executorId}
+                  progress={progress}
+                  mode="server"
+                />
+              </>
+            ) : (
+              <WorkerInstallPanel
+                name={ticket.executorId}
+                ticket={ticket.install}
+                progress={progress}
+              />
+            )}
+            <Button
+              buttonStyle="outline"
+              className="self-start"
+              onClick={() => setTicket(null)}
+            >
+              {t('another')}
+            </Button>
           </div>
-          <Button type="submit" disabled={!valid || isRequesting}>
-            {isRequesting ? <Spinner className="size-4" /> : t('get')}
-          </Button>
-        </form>
-        {ticket && (
-          <WorkerInstallPanel
-            name={ticket.executorId}
-            ticket={ticket.install}
-            progress={progress}
-          />
+        ) : (
+          <Tabs
+            value={path}
+            onValueChange={(next) => setPath(next as InstallPath)}
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="server" className="gap-1.5">
+                <ServerIcon className="size-4" aria-hidden />
+                {t('tabs.server')}
+              </TabsTrigger>
+              <TabsTrigger value="command" className="gap-1.5">
+                <TerminalSquareIcon className="size-4" aria-hidden />
+                {t('tabs.command')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="server" className="mt-4">
+              <ServerInstallForm
+                ready={valid}
+                submitting={isRequesting}
+                onSubmit={(choice) => void handleServerInstall(choice)}
+              >
+                {executorField}
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {t('serverScope')}
+                </p>
+              </ServerInstallForm>
+            </TabsContent>
+            <TabsContent value="command" className="mt-4">
+              <form
+                onSubmit={(event) => void handleSubmit(event)}
+                className="flex flex-col gap-2 sm:flex-row sm:items-end"
+              >
+                {executorField}
+                <Button type="submit" disabled={!valid || isRequesting}>
+                  {isRequesting ? <Spinner className="size-4" /> : t('get')}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
         )}
       </div>
     </details>
