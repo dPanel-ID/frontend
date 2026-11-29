@@ -9,7 +9,8 @@ export const STICK_THRESHOLD_PX = 80;
  * - `send`: the user sent a message.
  * - `reset`: the user started a new conversation.
  * - `jump`: the user asked to jump to the latest message.
- * - `action`: the user acted on something inside the chat (approve, reject).
+ * - `action`: the user acted on something inside the chat (approve, reject,
+ *   retry); the chat follows the report that answers it.
  * - `new-content`: a new message arrived or the last one grew.
  * - `update`: anything else, such as a card's status changing.
  */
@@ -33,9 +34,11 @@ export function distanceFromBottom(metrics: ScrollMetrics): number {
 
 /**
  * Decides whether the chat follows the newest message after an update.
- * Only the user's own navigation (open, send, reset, jump) always moves the
- * view; new content follows only a reader who was already at the bottom just
- * before it arrived. Acting on a card and any other update keep the view.
+ * The user's own navigation (open, send, reset, jump) and acting on a card
+ * always move the view to the latest message, so the report on an approval
+ * is in sight; the next pending action already waits in the approval dock.
+ * New content follows only a reader who was already at the bottom just
+ * before it arrived, and any other update keeps the view.
  */
 export function shouldStickToBottom(
   prevDistanceFromBottom: number,
@@ -46,10 +49,10 @@ export function shouldStickToBottom(
     case 'send':
     case 'reset':
     case 'jump':
+    case 'action':
       return true;
     case 'new-content':
       return prevDistanceFromBottom <= STICK_THRESHOLD_PX;
-    case 'action':
     case 'update':
       return false;
   }

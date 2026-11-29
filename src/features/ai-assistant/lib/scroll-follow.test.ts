@@ -47,8 +47,8 @@ describe('shouldStickToBottom', () => {
     ['new-content', 0, true],
     ['new-content', STICK_THRESHOLD_PX, true],
     ['new-content', STICK_THRESHOLD_PX + 1, false],
-    ['action', 0, false],
-    ['action', 5000, false],
+    ['action', 0, true],
+    ['action', 5000, true],
     ['update', 0, false],
     ['update', 5000, false],
   ])('%s at %ipx from the bottom follows: %s', (reason, distance, expected) => {
