@@ -5414,6 +5414,7 @@
       "emptyAnswer": "Asisten tidak mengembalikan teks.",
       "toolsUsed": "Diperiksa: {tools}",
       "newConversation": "Percakapan baru",
+      "jumpToLatest": "Ke pesan terbaru",
       "inputLabel": "Pesan untuk asisten",
       "inputPlaceholder": "Tanyakan tentang server, aplikasi, domain…",
       "inputHint": "Enter untuk mengirim, Shift+Enter untuk baris baru",

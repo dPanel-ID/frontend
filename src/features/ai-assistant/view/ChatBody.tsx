@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
-import { MessageSquarePlusIcon, SendHorizontalIcon } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  MessageSquarePlusIcon,
+  SendHorizontalIcon,
+} from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 import Layout from '@/services/sidepanel/ui/presentation/Layout/General';
@@ -10,7 +14,14 @@ import { Button } from '@/shared/presentation/atoms/ButtonV2';
 import Shimmer from '@/shared/presentation/atoms/Shimmer';
 import { TextArea } from '@/shared/presentation/atoms/TextArea';
 
-import type { ChatEntry } from '../rules/types';
+import {
+  STICK_THRESHOLD_PX,
+  classifyEntriesChange,
+  distanceFromBottom,
+  shouldStickToBottom,
+} from '../lib/scroll-follow';
+import type { ScrollReason } from '../lib/scroll-follow';
+import type { ChatAction, ChatEntry } from '../rules/types';
 import useAssistantChat from '../usecase/useAssistantChat';
 
 import EmptyIntro from './-presentation/EmptyIntro';
@@ -19,6 +30,43 @@ import MessageBubble from './-presentation/MessageBubble';
 const MAX_LENGTH = 8000;
 const COUNTER_FROM = 7000;
 
+/** The first message still visible, and where it sits in the viewport. */
+type ScrollAnchor = { id: string; offset: number };
+
+function findAnchor(container: HTMLElement): ScrollAnchor | null {
+  const top = container.getBoundingClientRect().top;
+  const items = container.querySelectorAll<HTMLElement>('[data-entry-id]');
+  for (const item of items) {
+    const rect = item.getBoundingClientRect();
+    if (rect.bottom > top) {
+      return { id: item.dataset.entryId ?? '', offset: rect.top - top };
+    }
+  }
+  return null;
+}
+
+/**
+ * Moves the view so the anchor message stays where the reader saw it, even
+ * when something above it grew or shrank. Returns whether it scrolled.
+ */
+function restoreAnchor(
+  container: HTMLElement,
+  anchor: ScrollAnchor | null,
+): boolean {
+  if (!anchor) return false;
+  const items = container.querySelectorAll<HTMLElement>('[data-entry-id]');
+  const item = Array.from(items).find(
+    (candidate) => candidate.dataset.entryId === anchor.id,
+  );
+  if (!item) return false;
+  const offset =
+    item.getBoundingClientRect().top - container.getBoundingClientRect().top;
+  const delta = offset - anchor.offset;
+  if (delta === 0) return false;
+  container.scrollTop += delta;
+  return true;
+}
+
 /** The conversation itself; mounted only for a signed-in user when the assistant is reachable. */
 export default function ChatBody() {
   const t = useDevetekTranslations();
@@ -26,12 +74,47 @@ export default function ChatBody() {
   const [draft, setDraft] = useState('');
   const refScroll = useRef<HTMLDivElement>(null);
   const refInput = useRef<HTMLTextAreaElement>(null);
+  // Stick-to-bottom bookkeeping, measured before each update lands.
+  const refReason = useRef<ScrollReason | null>('open');
+  const refPinned = useRef(false);
+  const refDistance = useRef(0);
+  const refAnchor = useRef<ScrollAnchor | null>(null);
+  const refPrevEntries = useRef<ChatEntry[]>([]);
+  // Set when the chat itself scrolled to keep the anchor, so that scroll
+  // event is not mistaken for the reader returning to the bottom.
+  const refSelfScrolled = useRef(false);
+  const [isAwayFromBottom, setIsAwayFromBottom] = useState(false);
 
-  useEffect(() => {
-    refScroll.current?.scrollTo({
-      top: refScroll.current.scrollHeight,
-      behavior: 'smooth',
-    });
+  const remember = (container: HTMLElement) => {
+    refDistance.current = distanceFromBottom(container);
+    refAnchor.current = findAnchor(container);
+  };
+
+  // Follows the newest message only when the reader asked for it or was
+  // already at the bottom; acting on a card never moves the view.
+  useLayoutEffect(() => {
+    const container = refScroll.current;
+    if (!container) return;
+    const reason =
+      refReason.current ??
+      (refPinned.current
+        ? 'action'
+        : classifyEntriesChange(refPrevEntries.current, chat.entries));
+    refReason.current = null;
+    refPrevEntries.current = chat.entries;
+
+    if (shouldStickToBottom(refDistance.current, reason)) {
+      container.scrollTop = container.scrollHeight;
+    } else if (restoreAnchor(container, refAnchor.current)) {
+      refSelfScrolled.current = true;
+    }
+    refDistance.current = distanceFromBottom(container);
+    refAnchor.current = findAnchor(container);
+
+    const frame = requestAnimationFrame(() =>
+      setIsAwayFromBottom(distanceFromBottom(container) > STICK_THRESHOLD_PX),
+    );
+    return () => cancelAnimationFrame(frame);
   }, [chat.entries]);
 
   useEffect(() => {
@@ -41,8 +124,42 @@ export default function ChatBody() {
   const canSend =
     draft.trim().length > 0 && draft.length <= MAX_LENGTH && !chat.isSending;
 
+  const handleScroll = () => {
+    const container = refScroll.current;
+    if (!container) return;
+    remember(container);
+    const isAway = refDistance.current > STICK_THRESHOLD_PX;
+    // Reaching the bottom again lets new answers follow once more.
+    if (!isAway && !refSelfScrolled.current) refPinned.current = false;
+    refSelfScrolled.current = false;
+    setIsAwayFromBottom(isAway);
+  };
+
+  /** Keeps the view still while the chat reacts to a button press. */
+  const holdPosition = () => {
+    refReason.current = 'action';
+    refPinned.current = true;
+  };
+
+  const jumpToLatest = () => {
+    const container = refScroll.current;
+    if (!container) return;
+    refPinned.current = false;
+    container.scrollTop = container.scrollHeight;
+    remember(container);
+    setIsAwayFromBottom(false);
+  };
+
+  const startNewConversation = () => {
+    refReason.current = 'reset';
+    refPinned.current = false;
+    chat.startNewConversation();
+  };
+
   const submit = async (text: string) => {
     if (chat.isSending) return;
+    refReason.current = 'send';
+    refPinned.current = false;
     setDraft('');
     const sent = await chat.send(text);
     if (!sent) refInput.current?.focus();
@@ -60,7 +177,17 @@ export default function ChatBody() {
   };
 
   const handleRetry = (entry: ChatEntry) => {
+    holdPosition();
     void chat.retry(entry);
+  };
+
+  const handleDecide = (
+    action: ChatAction,
+    approve: boolean,
+    secrets?: Record<string, string>,
+  ) => {
+    holdPosition();
+    void chat.decide(action, approve, secrets);
   };
 
   return (
@@ -71,7 +198,7 @@ export default function ChatBody() {
             size="xs"
             buttonColor="secondary"
             disabled={chat.isSending}
-            onClick={chat.startNewConversation}
+            onClick={startNewConversation}
             aria-label={t('sidepanel.aiAssistant.newConversation')}
             title={t('sidepanel.aiAssistant.newConversation')}
           >
@@ -86,6 +213,8 @@ export default function ChatBody() {
           ref={refScroll}
           className="flex h-full flex-col gap-4 overflow-y-auto pb-2"
           aria-live="polite"
+          onScroll={handleScroll}
+          data-testid="ai-assistant-scroll"
         >
           {chat.isLoadingHistory && (
             <div className="flex flex-col gap-3" aria-busy>
@@ -102,18 +231,29 @@ export default function ChatBody() {
           )}
 
           {chat.entries.map((entry) => (
-            <MessageBubble
-              key={entry.id}
-              entry={entry}
-              onRetry={handleRetry}
-              retryDisabled={chat.isSending}
-              onDecide={(action, approve, secrets) =>
-                void chat.decide(action, approve, secrets)
-              }
-              decideDisabled={chat.isSending}
-            />
+            <div key={entry.id} data-entry-id={entry.id}>
+              <MessageBubble
+                entry={entry}
+                onRetry={handleRetry}
+                retryDisabled={chat.isSending}
+                onDecide={handleDecide}
+                decideDisabled={chat.isSending}
+              />
+            </div>
           ))}
         </div>
+
+        {isAwayFromBottom && chat.entries.length > 0 && (
+          <Button
+            size="xs"
+            buttonColor="secondary"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-md"
+            onClick={jumpToLatest}
+          >
+            <ArrowDownIcon aria-hidden />
+            {t('sidepanel.aiAssistant.jumpToLatest')}
+          </Button>
+        )}
       </Layout.Content>
 
       <Layout.Cta className="gap-2 border-t pt-3">
