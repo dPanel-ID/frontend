@@ -1,3 +1,5 @@
+import { stripTerminalEscapes } from '@/shared/libs/browser/ansi';
+
 import { parseLogEntryTime } from './log-entries';
 import type { LogEntryInput } from './log-entries';
 
@@ -54,13 +56,16 @@ export function canDownloadAllLogs(
   return totalLines === undefined || totalLines <= maxLines;
 }
 
-/** One line of a downloaded file: ISO time, level, then the line as logged. */
+/**
+ * One line of a downloaded file: ISO time, level, then the line as logged,
+ * without terminal colour codes.
+ */
 export function formatLogFileLine(entry: LogEntryInput) {
   const timeMs = parseLogEntryTime(entry.time);
   const time = timeMs === undefined ? '-' : new Date(timeMs).toISOString();
   const severity = (entry.severity?.trim() || '-').toUpperCase();
 
-  return `${time}\t${severity}\t${entry.line}`;
+  return `${time}\t${severity}\t${stripTerminalEscapes(entry.line)}`;
 }
 
 /** Lines of one page, oldest first, ready to save. */
