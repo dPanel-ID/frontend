@@ -27,11 +27,11 @@ Anda tidak perlu menambahkan kunci SSH: dPanel memberi worker akses SSH ke serve
 
 ## 1. Tambahkan worker di dPanel
 
-1. Buka **Profile** untuk workspace pribadi, atau halaman tim Anda.
-2. Di **Workers**, tekan **Add worker** dan pilih **VM**.
-3. **Name**: misalnya "VM Kantor".
-4. **Executor ID**: 2 sampai 63 huruf kecil, angka atau tanda hubung, misalnya `office-vm-01`. ID ini juga menjadi nama service di mesin.
-5. Tekan **Add worker**.
+1. Buka **Profil** untuk workspace pribadi, atau halaman tim Anda.
+2. Di **Worker**, tekan **Tambah worker** dan pilih **VM**.
+3. **Nama**: misalnya "VM Kantor".
+4. **ID executor**: 2 sampai 63 huruf kecil, angka atau tanda hubung, misalnya `office-vm-01`. ID ini juga menjadi nama service di mesin.
+5. Tekan **Tambah worker**.
 
 ![Dialog Add worker pada tab VM, dengan Name Office VM dan Executor ID office-vm-01](../../assets/workers/add-vm-worker.webp 'Add worker → VM, sudah diisi.')
 
@@ -46,7 +46,7 @@ Lalu dPanel menanyakan di mana worker dipasang, dengan dua tab: **Pasang di serv
 3. Opsional: **Job sekaligus**, dari 1 sampai 16, agar worker menjalankan beberapa job bersamaan. Kosongkan untuk satu per satu.
 4. Tekan **Pasang di server ini**.
 
-dPanel Agent di server mengunduh installer dan menjalankannya untuk Anda. Dialog mengikuti prosesnya: **Memasang**, lalu **Menyalakan**, lalu **Terhubung**. Pemasangan pertama butuh sekitar 3 sampai 10 menit. Dialog boleh ditutup; waktu **Last seen** worker di daftar **Workers** menunjukkan kapan worker sudah berjalan.
+dPanel Agent di server mengunduh installer dan menjalankannya untuk Anda. Dialog mengikuti prosesnya: **Memasang**, lalu **Menyalakan**, lalu **Terhubung**. Pemasangan pertama butuh sekitar 3 menit. Dialog boleh ditutup; waktu **Terakhir terlihat** worker di daftar **Worker** menunjukkan kapan worker sudah berjalan.
 
 Dari terminal, pemasangan yang sama cukup satu perintah, yang menunggu sampai worker terhubung:
 
@@ -70,11 +70,11 @@ Tempel perintah itu di terminal mesin. Perintah ini:
 
 1. memeriksa mesin (Linux, systemd, 64-bit, akses HTTPS) dan memasang beberapa paket sistem yang dibutuhkan;
 2. membuat user sistem `dpanel-worker` dan lingkungan Python tersendiri berisi Ansible di `/opt/dpanel/vm-worker`, sehingga Python bawaan sistem tidak diubah;
-3. mengunduh worker dan memeriksa checksum-nya;
+3. mengunduh worker dan memeriksa checksum-nya, lalu menyiapkan koleksi Ansible yang dibutuhkan modul dPanel;
 4. menyimpan pengaturan worker, termasuk tokennya, di `/etc/dpanel/worker/<executor ID>.env`, yang hanya bisa dibaca root. Token tidak pernah ditampilkan;
 5. menyalakan service `dpanel-worker@<executor ID>` dan menunggu sampai terhubung.
 
-Perintah selesai dengan **Done: the dPanel worker office-vm-01 is connected and takes jobs.** Pada saat yang sama dialog di dPanel berubah menjadi **Terhubung**. Pemasangan pertama butuh sekitar 3 sampai 10 menit, sebagian besar untuk paket Python.
+Perintah selesai dengan **Done: the dPanel worker office-vm-01 is connected and takes jobs.** Pada saat yang sama dialog di dPanel berubah menjadi **Terhubung**. Pemasangan pertama butuh sekitar 3 menit, sebagian besar untuk paket Python.
 
 Bentuk lain dari perintah yang sama ada di **Sudah root, atau tidak ada curl?** di dialog. Jika login sebagai root, hilangkan `sudo`:
 
@@ -98,7 +98,7 @@ Kedua cara menjalankan installer yang sama. Di server, agent yang menjalankannya
 
 ## 3. Beralih ke private workers
 
-Di **Workers**, pilih **Private workers** dan konfirmasi. Dari terminal: `dnocs worker mode private`.
+Di **Worker**, pilih **Worker privat** dan konfirmasi. Dari terminal: `dnocs worker mode private`.
 
 ![Kartu Workers yang menampilkan worker VM office-vm-01 dan worker workflow GitHub acme/dpanel-workers, dengan opsi Private workers di sebelah Shared workers](../../assets/workers/worker-list.webp 'Worker Anda tampil di bawah pilihan mode. Pilih Private workers agar job dikirim ke worker tersebut.')
 
@@ -122,13 +122,13 @@ Hapus satu worker, atau tanpa `--name` untuk menghapus semua worker beserta berk
 curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash -s -- --uninstall --name office-vm-01
 ```
 
-Upgrade mempertahankan pengaturan dan token tiap worker, dan hanya me-restart worker jika ada yang berubah. Restart menghentikan job yang sedang berjalan, jadi lakukan upgrade saat tidak ada job. Setelah menghapus worker dari mesin, hapus juga di dPanel (**Workers** → ikon tempat sampah), yang sekaligus membuat tokennya tidak berlaku.
+Upgrade mempertahankan pengaturan dan token tiap worker, dan hanya me-restart worker jika ada yang berubah. Restart menghentikan job yang sedang berjalan, jadi lakukan upgrade saat tidak ada job. Setelah menghapus worker dari mesin, hapus juga di dPanel (**Worker** → ikon tempat sampah), yang sekaligus membuat tokennya tidak berlaku.
 
 Satu mesin bisa menjalankan beberapa worker: tambahkan masing-masing di dPanel lalu jalankan perintahnya di mesin yang sama. Masing-masing mendapat service sendiri, `dpanel-worker@<executor ID>`.
 
 ## Memindahkan atau memasang ulang worker
 
-Tekan **Pasang** pada worker di daftar **Workers**. Pilih **Pasang di server** lalu pilih servernya (atau jalankan `dnocs worker install --id <worker ID> --server-id <server ID>`), atau pilih **Salin perintah** lalu jalankan perintah baru itu di mesin (atau `dnocs worker install-command --id <worker ID>`). Worker mendapat token baru, sehingga salinan yang masih berjalan di tempat lain berhenti menerima job; hentikan di sana dengan `--uninstall`.
+Tekan **Pasang** pada worker di daftar **Worker**. Pilih **Pasang di server** lalu pilih servernya (atau jalankan `dnocs worker install --id <worker ID> --server-id <server ID>`), atau pilih **Salin perintah** lalu jalankan perintah baru itu di mesin (atau `dnocs worker install-command --id <worker ID>`). Worker mendapat token baru, sehingga salinan yang masih berjalan di tempat lain berhenti menerima job; hentikan di sana dengan `--uninstall`.
 
 ## Memeriksa worker
 
@@ -138,18 +138,19 @@ Tekan **Pasang** pada worker di daftar **Workers**. Pilih **Pasang di server** l
 | Log-nya                 | `journalctl -u dpanel-worker@office-vm-01 -n 100` |
 | Log-nya secara langsung | `journalctl -u dpanel-worker@office-vm-01 -f`     |
 
-Di dPanel, waktu **Last seen** worker diperbarui selama worker meminta job.
+Di dPanel, waktu **Terakhir terlihat** worker diperbarui selama worker meminta job.
 
 ## Pemecahan masalah
 
 Saat pemasangan berhenti, dialog di dPanel menampilkan alasannya (perintahnya juga mencetaknya). Perbaiki, lalu tekan **Coba lagi** untuk pemasangan di server, atau jalankan perintah yang sama lagi; jika sudah lewat 2 jam, tekan **Pasang** pada worker untuk mendapat yang baru. Dari terminal, `dnocs worker install-status --id <worker ID>` menampilkan sejauh mana pemasangan terakhir.
 
-| Saat memasang di server                       | Yang harus dilakukan                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| The server's dPanel Agent is not connected    | Tunggu sampai server menampilkan **Agent online**, atau restart agent di server, lalu coba lagi. |
-| The server's dPanel Agent is too old          | Perbarui agent dari halaman server, lalu coba lagi.                                              |
-| The agent on this server does not run as root | Pasang dengan **Salin perintah**, sebagai root di mesin.                                         |
-| The server was not found in this workspace    | Pilih server dari workspace tempat worker itu berada.                                            |
+| Saat memasang di server                          | Yang harus dilakukan                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| The server's dPanel Agent is not connected       | Tunggu sampai server menampilkan **Agent online**, atau restart agent di server, lalu coba lagi. |
+| The server's dPanel Agent is too old             | Perbarui agent dari halaman server, lalu coba lagi.                                              |
+| The agent on this server does not run as root    | Pasang dengan **Salin perintah**, sebagai root di mesin.                                         |
+| The server was not found in this workspace       | Pilih server dari workspace tempat worker itu berada.                                            |
+| Another worker is being installed on this server | Tunggu sampai pemasangan itu selesai, lalu coba lagi.                                            |
 
 | Pesan                                                                    | Yang harus dilakukan                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -164,11 +165,11 @@ Saat pemasangan berhenti, dialog di dPanel menampilkan alasannya (perintahnya ju
 | The worker service did not start                                         | Baca `journalctl -u dpanel-worker@<executor ID> -n 100`. Lalu jalankan perintahnya lagi.                                                                                                                 |
 | The worker started but has not connected to dPanel                       | Mesin sempat menjangkau dPanel saat pemasangan, jadi biasanya ini proxy atau firewall yang memutus koneksi panjang. Periksa log-nya; worker terus mencoba sendiri.                                       |
 
-Job pertama di worker baru bisa beberapa menit lebih lama dari job berikutnya: worker menyiapkan koleksi Ansible yang dibutuhkan sekali, lalu menyimpannya.
+Installer menyiapkan koleksi Ansible yang dibutuhkan modul dPanel, sehingga job pertama langsung mulai. Jika installer tidak sempat menyiapkannya, job pertama menyiapkannya sekali lalu menyimpannya, dan butuh beberapa menit lebih lama.
 
 ## Memasang secara manual
 
-Jika Anda ingin menyiapkan service sendiri, jalankan `dnocs worker add --type vm --name office --executor-id office-01 --show-token`. Perintah ini menampilkan token dan pengaturan executor; simpan di berkas environment yang hanya bisa dibaca root, lalu jalankan `dpanelprod-executor` dari [dPanel-ID/artifacts](https://github.com/dPanel-ID/artifacts/tree/main/executor) sebagai service, dengan Ansible core 2.16 di `PATH`-nya. **New token** pada worker mengganti tokennya; token lama langsung berhenti berlaku.
+Jika Anda ingin menyiapkan service sendiri, jalankan `dnocs worker add --type vm --name office --executor-id office-01 --show-token`. Perintah ini menampilkan token dan pengaturan executor; simpan di berkas environment yang hanya bisa dibaca root, lalu jalankan `dpanelprod-executor` dari [dPanel-ID/artifacts](https://github.com/dPanel-ID/artifacts/tree/main/executor) sebagai service, dengan Ansible core 2.16 di `PATH`-nya. **Token baru** pada worker mengganti tokennya; token lama langsung berhenti berlaku.
 
 ## Pertanyaan yang sering diajukan
 

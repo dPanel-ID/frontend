@@ -52,9 +52,9 @@ Inilah kode yang dipasang dPanel di server Anda. Isinya instalasi WordPress bias
 5. Beberapa provider, seperti IDCloudHost, juga meminta kata sandi awal untuk server. Tekan **Buat** di sebelahnya, lalu **Salin** dan simpan di pengelola kata sandi Anda: Anda hanya membutuhkannya untuk masuk dari konsol provider.
 6. Saat panel review bertuliskan **Ready to launch**, tekan **Launch server**.
 
-Server muncul di daftar. Tunggu sampai statusnya **Ready**, biasanya 5 sampai 15 menit. Formulir lengkapnya dijelaskan di [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md). Sudah punya mesin sendiri? [Hubungkan dengan agen dPanel](../servers/register-a-private-machine.md) saja, lalu lewati langkah ini.
+Server muncul di daftar. Tunggu sampai statusnya **Siap**, biasanya 5 sampai 15 menit. Formulir lengkapnya dijelaskan di [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md). Sudah punya mesin sendiri? [Hubungkan dengan agen dPanel](../servers/register-a-private-machine.md) saja, lalu lewati langkah ini.
 
-**Yang seharusnya Anda lihat:** server muncul di **Server** dengan status **Ready**.
+**Yang seharusnya Anda lihat:** server muncul di **Server** dengan status **Siap**.
 
 ## Langkah 2: Pasang MariaDB, PHP, dan FrankenPHP
 

@@ -63,11 +63,21 @@ dPanel merilis ulang build itu di server-server tersebut. Rollback hanya memulih
 
 ### Mengelola rilis di server
 
-Di **Di server**, setiap rilis punya tombol **Mulai**, **Restart**, dan **Hentikan** untuk layanannya, serta **Hapus**. Rilis yang sudah dihapus bisa dikembalikan dengan **Pulihkan**, atau dihapus selamanya dengan **Hapus permanen**.
+Di **Di server**, setiap rilis punya tombol **Mulai**, **Restart**, dan **Hentikan** untuk layanannya, **Cadangkan ke Git**, serta **Hapus**. Rilis yang sudah dihapus bisa dikembalikan dengan **Pulihkan**, atau dihapus selamanya dengan **Hapus permanen**.
 
 ![Tampilan Di server sebuah aplikasi: satu rilis di home-server yang berstatus Running, dengan build, versi bahasa, serta tombol Start, Restart, Stop, Runtime, dan Delete](../../assets/applications/app-releases-on-servers.webp 'Setiap rilis menampilkan server, layanan, dan siapa yang merilisnya. Nama disamarkan di sini.')
 
 **Restart** tetap memakai variabel environment yang sudah dimiliki layanan. Setelah mengubah variabel, rilis lagi; lihat [Variabel environment](./environment-variables.md).
+
+### Cadangkan file server ke Git
+
+Situs web sering berubah di server setelah di-deploy: unggahan, plugin, tema. **Cadangkan ke Git** menyimpan file itu dengan meng-commit folder aplikasi, apa adanya di server itu, ke sebuah branch di repositori GitHub-nya. Tidak ada yang berubah di server, dan push tidak pernah menimpa riwayat.
+
+- Rahasia (`.env`, `wp-config.php`, kunci), folder dependensi, log, dan file di atas 50 MB tidak ikut.
+- Secara bawaan dPanel mendorong ke branch baru `dpanel-backup/<server>-<tanggal>`. Mendorong ke branch yang dipakai aplikasi untuk deploy butuh konfirmasi tambahan.
+- Akun GitHub Anda sendiri harus bisa push ke repositori itu.
+
+Dari terminal: `dnocs application detail --id <ID aplikasi> deployment backup-to-git --deployment-id <ID rilis>`. Tambahkan `--dry-run` untuk melihat branch-nya lebih dulu.
 
 ### Pindah ke runtime baru
 

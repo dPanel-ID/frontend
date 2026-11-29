@@ -28,7 +28,7 @@ Pindah ke ruang kerja baru itu (lihat [Ruang kerja](../getting-started/workspace
 
 Di halaman **Tim**, pilih baris sebuah tim, atau tekan **Detil** (ikon mata) di baris itu. Halaman tim menampilkan jumlah anggota, **Peran Anda**, status tim, dan kapan tim dibuat, lalu tabel **Anggota** berisi nama, `@username`, peran setiap anggota, dan kapan mereka bergabung.
 
-Di bawah daftar anggota, kartu **Worker** menampilkan **Tempat pekerjaan berjalan** untuk tim ini: **Worker bersama (dPanel)** atau **Worker privat**. Hanya owner dan admin tim yang bisa mengubahnya; anggota lain hanya bisa melihat. Lihat [Ringkasan worker](../workers/overview.md).
+Tab **Worker** menampilkan **Tempat pekerjaan berjalan** untuk tim ini: **Worker bersama (dPanel)** atau **Worker privat**. Hanya owner dan admin tim yang bisa mengubahnya; anggota lain hanya bisa melihat. Lihat [Ringkasan worker](../workers/overview.md).
 
 ## Mengganti nama tim
 

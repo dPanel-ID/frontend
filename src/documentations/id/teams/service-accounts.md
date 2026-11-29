@@ -96,7 +96,7 @@ Perintah ini tidak pernah mencetak token. dnocs menyimpannya ke berkas privat ba
 
 ## Yang tidak bisa dilakukan akun layanan
 
-Token tidak pernah bisa membuat, mengubah, atau menghapus akun layanan atau token, mengubah profil atau kata sandi, membuka terminal, memakai pengelola database, atau menjangkau administrasi platform. Semua itu selalu butuh orang. Satu pengguna atau tim bisa punya hingga 20 akun layanan.
+Token tidak pernah bisa membuat, mengubah, atau menghapus akun layanan atau token, mengubah profil atau kata sandi, membuka terminal, atau memakai pengelola database. Semua itu selalu butuh orang. Satu pengguna atau tim bisa punya hingga 20 akun layanan.
 
 ## Pertanyaan yang sering diajukan
 

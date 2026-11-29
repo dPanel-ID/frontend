@@ -80,10 +80,11 @@ Mintalah bertahap, setujui setiap kartu dan tunggu job-nya selesai sebelum langk
 3. Buat aplikasinya:
 
 ```text
-Buat aplikasi bernama Shop dari https://github.com/dPanel-ID/laravel-example, branch main. Bahasa PHP 8.5 dengan Node.js sebagai runtime tambahan, perintah build ./scripts/build.sh, perintah start ./scripts/start.sh. Variabel runtime: APP_ENV=production, APP_DEBUG=false, APP_URL=https://shop.example.com, DB_CONNECTION=pgsql, DB_HOST=127.0.0.1, DB_PORT=5432, DB_DATABASE=laravel, DB_USERNAME=laravel, OCTANE_SERVER=frankenphp, dan DB_PASSWORD sebagai rahasia yang saya ketik saat menyetujui.
+Buat aplikasi bernama Shop dari https://github.com/dPanel-ID/laravel-example, branch main, dengan preset Laravel dari dPanel. Variabel runtime: APP_URL=https://shop.example.com, DB_CONNECTION=pgsql, DB_HOST=127.0.0.1, DB_PORT=5432, DB_DATABASE=laravel, DB_USERNAME=laravel, dan DB_PASSWORD sebagai rahasia yang saya ketik saat menyetujui.
 ```
 
-- Kalau repositori tidak punya definisi `.devetek`, asisten menanyakan bahasa, versi, perintah build, dan perintah start alih-alih menebak. Asisten mungkin menyarankan nilai dari `composer.json`, `package.json`, atau `.env.example` Anda; pastikan nilainya benar.
+- Untuk repositori Laravel, asisten membaca preset Laravel dari dPanel: runtime PHP dan Node.js, build Composer dan front-end, perintah rilis, health check, dan perintah start. Jangan mengatur `APP_KEY`: dPanel yang membuatnya.
+- Untuk repositori lain yang tidak punya definisi `.devetek`, asisten menanyakan bahasa, versi, perintah build, dan perintah start alih-alih menebak. Asisten mungkin menyarankan nilai dari `composer.json`, `package.json`, atau `.env.example` Anda; pastikan nilainya benar.
 - **Jangan memilih port.** dPanel memilih port yang kosong di server saat rilis, lalu memberi tahu port mana yang dipakai.
 - Kalau build juga memakai Node.js (misalnya `npm` untuk membuild aset front-end), sebutkan seperti contoh di atas. dPanel hanya menaruh runtime yang dideklarasikan di aplikasi pada path build; asisten memasang Node.js dan mendeklarasikannya untuk Anda.
 

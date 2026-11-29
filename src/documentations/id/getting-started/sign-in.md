@@ -41,7 +41,6 @@ Di bagian bawah sidebar, tekan ikon pengaturan pada kartu bernama Anda, lalu **V
 - **Informasi personal**: nama, username, email, dan ruang kerja yang sedang Anda pakai.
 - **Keamanan akun**: password Anda, dan **Akun GitHub** yang dipakai dPanel untuk membaca repositori. Statusnya menjadi **Terhubung** setelah GitHub dihubungkan.
 - **Akses workspace**: semua ruang kerja yang Anda ikuti, beserta peran Anda di masing-masing.
-- **Worker**: tempat pekerjaan ruang kerja yang sedang Anda pakai dijalankan. Lihat [Worker di profil Anda](#worker-di-profil-anda).
 - **Sesi saat ini** dan **Kontrol akun**, di sebelah kanan: ruang kerja dan peran yang dipakai browser ini, serta apakah password dan akses GitHub bisa diubah.
 
 ![Halaman profil berisi informasi personal, keamanan akun, akses workspace, dan kartu Worker](../../assets/getting-started/profile.webp 'Profil: siapa Anda, cara Anda masuk, ruang kerja mana saja yang bisa Anda buka, dan di mana pekerjaannya berjalan.')
@@ -55,12 +54,12 @@ Di bagian bawah sidebar, tekan ikon pengaturan pada kartu bernama Anda, lalu **V
 
 ### Worker di profil Anda
 
-Worker adalah program yang menjalankan pekerjaan sebuah ruang kerja: deployment, setup server, dan instalasi modul. Kartu **Worker** menampilkan pilihan untuk ruang kerja yang sedang Anda pakai:
+Worker adalah program yang menjalankan pekerjaan sebuah ruang kerja: deployment, setup server, dan instalasi modul. Tab **Worker**, di sebelah **Profil**, menampilkan pilihan untuk ruang kerja pribadi Anda, apa pun ruang kerja yang sedang Anda pakai:
 
 - **Worker bersama (dPanel)**: dPanel yang menjalankan pekerjaan Anda. Tidak ada yang perlu disiapkan. Ini pilihan bawaannya.
 - **Worker privat**: hanya worker yang Anda jalankan sendiri, di VM atau sebagai workflow GitHub Actions, yang mengambil pekerjaan ruang kerja ini. Tambahkan dulu lewat **Tambah worker**.
 
-Di ruang kerja tim, hanya owner dan admin tim yang bisa mengubahnya. Lihat [Worker](../workers/overview.md).
+Worker tim dipilih di tab **Worker** pada halaman tim, oleh owner dan admin tim. Lihat [Worker](../workers/overview.md).
 
 ## Profil publik Anda
 

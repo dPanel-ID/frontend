@@ -51,6 +51,6 @@ At the top of **Select workspace**, named **Personal workspace**, or under the *
 
 Mostly no. A server can move once, from your personal workspace to a team, with `dnocs transfer server --id <server ID> --to "<team name>"`. Add `--include-dependencies` to move its SSH key and cloud project too. Everything else stays where it was created, so create it again in the right workspace and delete the old one.
 
-### Why does switching workspace change the Workers card on my profile?
+### Where do I choose a team's workers?
 
-Each workspace chooses where its jobs run, on dPanel's shared workers or on private workers. The profile shows the choice for the workspace you are in. See [Workers](../workers/overview.md).
+Each workspace chooses where its jobs run, on dPanel's shared workers or on private workers. For a team, use the **Workers** tab on the team's page. The **Workers** tab on your profile is always for your personal workspace. See [Workers](../workers/overview.md).

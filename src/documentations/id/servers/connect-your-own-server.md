@@ -37,7 +37,7 @@ Jalankan perintahnya sebagai user yang sama dengan yang Anda isi di kolom user L
 
 dPanel menyimpan server, lalu memasang agen lewat SSH. Pantau progresnya di halaman server. Biasanya sekitar 5 menit.
 
-Begitu lencananya bertuliskan **Ready**, server ini bisa dipakai seperti server lain. Lihat [Halaman server Anda](./your-server-page.md).
+Begitu lencananya bertuliskan **Siap**, server ini bisa dipakai seperti server lain. Lihat [Halaman server Anda](./your-server-page.md).
 
 :::info[Menghapus server yang Anda hubungkan sendiri]
 Untuk server yang Anda hubungkan sendiri, dPanel mencopot agennya dan melupakan server itu. Mesin, aplikasi, dan datanya tetap ada. Lihat [Menghapus server](./delete-a-server.md).

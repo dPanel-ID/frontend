@@ -145,9 +145,9 @@ Untuk domain **Terkelola**, dPanel tidak akan menimpa record DNS yang sudah ada.
 
 ## Worker dan job
 
-### Job menunggu dan tidak pernah mulai
+### Job menunggu, atau berhenti dengan "No worker reported on this job in time"
 
-Sebuah job, misalnya deployment, setup server, atau pemasangan modul, terus menunggu. Kalau ruang kerja Anda memakai **Worker privat**, job-nya hanya dikirim ke worker milik Anda sendiri dan menunggu sampai salah satunya berjalan. Jalankan worker Anda, atau kembalikan ruang kerja ke **Worker bersama (dPanel)** di halaman profil atau halaman tim. Lihat [Worker](../workers/overview.md).
+Sebuah job, misalnya deployment, setup server, atau pemasangan modul, terus menunggu. Kalau ruang kerja Anda memakai **Worker privat**, job-nya hanya dikirim ke worker milik Anda sendiri dan menunggu sampai salah satunya berjalan. Job yang tidak diambil worker dalam sekitar 25 menit berhenti dengan pesan itu. Jalankan worker Anda lalu ulangi job-nya, atau kembalikan ruang kerja ke **Worker bersama (dPanel)** di tab **Worker** pada profil atau halaman tim. Lihat [Worker](../workers/overview.md).
 
 ### Pemasangan menampilkan "Menunggu server memulai pemasangan ini"
 

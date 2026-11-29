@@ -10,15 +10,15 @@ Saat Anda meminta perubahan ke **Tanya dPanel** (**Ask dPanel** di tampilan baha
 
 ## Apa yang butuh persetujuan
 
-| Langsung dijalankan (hanya membaca)                                 | Menunggu di kartu (mengubah sesuatu)                                                                   |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Menampilkan dan menjelaskan server, aplikasi, domain, load balancer | Meluncurkan server cloud, menjalankan ulang penyiapan server                                           |
-| Membaca log, sertifikat, job, dan riwayat audit                     | Memasang perangkat lunak (modul), membuat basis data                                                   |
-| Mencari di dokumentasi                                              | Membuat, mengubah, atau merilis aplikasi, mengatur variabel lingkungan                                 |
-| Memeriksa apa yang akan berubah kalau firewall diterapkan           | Membuat atau mengubah rute load balancer, menambah atau menghapus aturan firewall, menerapkan firewall |
-| Menyegarkan daftar modul server dari agent-nya                      | Membuat grup server dan cluster, beralih antara worker bersama dan privat                              |
-| Memeriksa layanan apa saja yang berjalan di server                  | Membuat kunci SSH                                                                                      |
-|                                                                     | Setiap penghapusan                                                                                     |
+| Langsung dijalankan (hanya membaca)                                 | Menunggu di kartu (mengubah sesuatu)                                                                                 |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Menampilkan dan menjelaskan server, aplikasi, domain, load balancer | Meluncurkan server cloud, menjalankan ulang penyiapan server                                                         |
+| Membaca log, sertifikat, job, dan riwayat audit                     | Memasang perangkat lunak (modul), membuat basis data                                                                 |
+| Mencari di dokumentasi                                              | Membuat, mengubah, atau merilis aplikasi, mengatur atau menyalin variabel lingkungan, memindahkannya ke runtime baru |
+| Memeriksa apa yang akan berubah kalau firewall diterapkan           | Membuat atau mengubah rute load balancer, menambah atau menghapus aturan firewall, menerapkan firewall               |
+| Menyegarkan daftar modul server dari agent-nya                      | Membuat grup server dan cluster, mencopot pemasangan cluster, beralih antara worker bersama dan privat               |
+| Memeriksa layanan apa saja yang berjalan di server                  | Membuat kunci SSH, menyalakan, menghentikan, atau memulai ulang layanan, mencadangkan berkas aplikasi ke Git         |
+|                                                                     | Setiap penghapusan                                                                                                   |
 
 ## Membaca kartu
 

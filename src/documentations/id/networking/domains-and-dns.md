@@ -52,7 +52,7 @@ Pilih domain di daftar, atau tekan **Detil** di barisnya, untuk membuka halamann
 
 ## Memakai domain di load balancer
 
-Di load balancer, pilih **Terkelola** pada **Nama Domain**, ketik **Subdomain**, lalu pilih domainnya. dPanel membuat record `A` dari nama itu ke alamat publik server gateway. dPanel menolak nama yang sudah punya record, jadi record yang ada tetap aman. Lihat [Load balancer dan HTTPS](./load-balancers.md).
+Di load balancer, pilih **Terkelola** pada **Nama Domain**, ketik **Subdomain**, lalu pilih domainnya. dPanel membuat record `A` dari nama itu ke alamat publik server gateway. dPanel menolak nama yang sudah punya record yang tidak bisa berbagi nama, seperti `CNAME`, jadi record yang ada tetap aman; record `MX` dan `TXT` tidak menghalangi. Lihat [Load balancer dan HTTPS](./load-balancers.md).
 
 ## Membagikan atau menghapus domain
 

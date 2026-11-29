@@ -78,7 +78,7 @@ First take the application off its servers, then delete it.
 2. Press **Delete** on each release and confirm. dPanel stops the service and removes it from that server. Wait until the release shows as deleted.
 3. Open **Settings**. The **Danger zone** sits at the bottom.
 4. Press **Delete this application**.
-5. Confirm in the **Delete Application** dialog.
+5. Confirm in the **Delete application** dialog.
 
 You do not need **Delete permanently** on the releases first: deleting the application removes them too. While a release is still on a server, dPanel refuses to delete the application and tells you to delete its releases first.
 

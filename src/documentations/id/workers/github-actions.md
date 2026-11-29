@@ -20,12 +20,12 @@ Satu-satunya yang perlu dicek: jika firewall di server Anda hanya mengizinkan SS
 
 ## 1. Daftarkan repositori di dPanel
 
-1. Buka **Profile** untuk workspace pribadi Anda, atau halaman tim untuk sebuah tim.
-2. Di **Workers**, tekan **Add worker** dan pilih **GitHub workflow**.
-3. **Name**: nama apa saja untuk membedakan worker, misalnya "GitHub CI".
-4. **Repository**: `owner/name`, atau tempel tautan GitHub.
-5. Biarkan **Workflow file** `dpanel-worker.yml` dan **Branch or tag** `main` kecuali Anda butuh yang lain.
-6. Tekan **Add worker**.
+1. Buka **Profil** untuk workspace pribadi Anda, atau halaman tim untuk sebuah tim.
+2. Di **Worker**, tekan **Tambah worker** dan pilih **Workflow GitHub**.
+3. **Nama**: nama apa saja untuk membedakan worker, misalnya "GitHub CI".
+4. **Repositori**: `owner/name`, atau tempel tautan GitHub.
+5. Biarkan **File workflow** `dpanel-worker.yml` dan **Branch atau tag** `main` kecuali Anda butuh yang lain.
+6. Tekan **Tambah worker**.
 
 ![Dialog Add worker pada tab GitHub workflow, dengan Name GitHub CI, Repository acme/dpanel-workers, Workflow file dpanel-worker.yml dan Branch or tag main](../../assets/workers/add-github-worker.webp 'Add worker → GitHub workflow, sudah diisi.')
 
@@ -73,7 +73,7 @@ Pasang aplikasi GitHub dPanel (**dnocs-id**) di repositori tersebut. dPanel mema
 
 ## 4. Beralih ke worker pribadi
 
-Kembali ke **Workers**, pilih **Private workers** dan konfirmasi **Switch to private workers**. Mulai sekarang setiap job workspace ini berjalan di workflow Anda.
+Kembali ke **Worker**, pilih **Worker privat** dan konfirmasi **Beralih ke worker privat**. Mulai sekarang setiap job workspace ini berjalan di workflow Anda.
 
 ![Kartu Workers yang menampilkan worker VM office-vm-01 dan worker GitHub workflow acme/dpanel-workers, dengan pilihan Private workers di samping Shared workers](../../assets/workers/worker-list.webp 'Worker Anda tampil di bawah pilihan mode. Pilih Private workers agar job dikirim ke worker tersebut.')
 
@@ -92,11 +92,11 @@ Setiap job mendapat run sendiri, jadi beberapa job berjalan bersamaan, hingga 10
 | Yang Anda lihat                                       | Perbaikan                                                                                                                                                                                                |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Run gagal dengan "Add 'permissions: id-token: write'" | Tambahkan blok `permissions` dari file di atas.                                                                                                                                                          |
-| Tidak ada run saat job menunggu                       | Pasang aplikasi **dnocs-id** di repositori, dan pastikan workspace memakai **Private workers**.                                                                                                          |
+| Tidak ada run saat job menunggu                       | Pasang aplikasi **dnocs-id** di repositori, dan pastikan workspace memakai **Worker privat**.                                                                                                            |
 | Run berjalan tetapi tidak mengambil job               | Nilai `workspace`, repositori, file workflow atau branch berbeda dari yang didaftarkan di dPanel.                                                                                                        |
 | Job gagal terhubung ke server                         | Firewall memblokir SSH (port 22) dari runner GitHub. Buka port 22 di server tersebut, atau gunakan [worker VM](./vm.md) di dalam jaringan Anda. Tidak ada kunci yang kurang: dPanel yang menyediakannya. |
 
-Untuk berhenti, pilih lagi **Shared workers (dPanel)**, atau hapus worker. File workflow tetap ada di repositori; hapus di sana jika tidak diperlukan lagi.
+Untuk berhenti, pilih lagi **Worker bersama (dPanel)**, atau hapus worker. File workflow tetap ada di repositori; hapus di sana jika tidak diperlukan lagi.
 
 ## Pertanyaan yang sering diajukan
 

@@ -95,7 +95,7 @@ Setelah beberapa detik, `docker exec homelab-nas systemctl is-system-running` (a
 
   Mendaftar dengan Google? Lihat [Memakai dnocs dengan akun Google](#memakai-dnocs-dengan-akun-google).
 
-Dalam satu menit server tampil **Ready** di dPanel. Jalankan kontainer lain dengan nama lain (`homelab-pi`, …) atau image lain untuk mendapat server tambahan.
+Dalam satu menit server tampil **Siap** di dPanel. Jalankan kontainer lain dengan nama lain (`homelab-pi`, …) atau image lain untuk mendapat server tambahan.
 
 :::tip[Jalankan dnocs machine register dengan sudo, dari pengguna yang sudah masuk]
 `dnocs machine register` memasang layanan sistem, jadi harus berjalan sebagai root, dan membaca sesi masuk milik pengguna yang mengetik `sudo`. Masuklah sebagai `dpanel` lalu jalankan `sudo dnocs machine register`. Shell root (`sudo su -`, `sudo -s`, atau `docker exec` tanpa `-u dpanel`) tidak punya sesi masuk sendiri, jadi dnocs menjawab `please login first using 'dnocs auth login'`; jalankan `dnocs auth login` dulu di shell itu, atau kembali ke pengguna `dpanel`.
@@ -169,12 +169,12 @@ Pilih **Add Member**, pilih orangnya dan peran yang ia dapat. Peran menentukan a
 
 ![Dialog Add New People: pemilih pengguna dan peran ruang kerja Owner, Admin, DevOps, Developer, Viewer, dan Billing](../../assets/tutorials/homelab-add-member.webp)
 
-| Peran | Terhadap server homelab |
-| --- | --- |
-| Owner, Admin | Semuanya, termasuk menambah dan menghapus server serta anggota |
-| DevOps | Menambah dan mengelola server, memasang modul, membuka terminal dan database; tidak bisa menghapus |
-| Developer | Men-deploy dan mengelola aplikasi di server; melihat server tetapi tidak bisa mengubahnya atau membuka terminalnya; tidak bisa menghapus |
-| Viewer | Hanya melihat: server, pemakaian, log, dan pekerjaan |
+| Peran        | Terhadap server homelab                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner, Admin | Semuanya, termasuk menambah dan menghapus server serta anggota                                                                           |
+| DevOps       | Menambah dan mengelola server, memasang modul, membuka terminal dan database; tidak bisa menghapus                                       |
+| Developer    | Men-deploy dan mengelola aplikasi di server; melihat server tetapi tidak bisa mengubahnya atau membuka terminalnya; tidak bisa menghapus |
+| Viewer       | Hanya melihat: server, pemakaian, log, dan pekerjaan                                                                                     |
 
 Lihat [Anggota dan peran](../teams/members-and-roles.md) untuk rincian setiap peran.
 

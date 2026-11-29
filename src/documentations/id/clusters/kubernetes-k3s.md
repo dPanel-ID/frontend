@@ -12,7 +12,7 @@ k3s adalah engine yang ringan: satu program kecil, cukup dengan memori 2 GB dan 
 
 ## Sebelum mulai
 
-Anda butuh server yang sudah dikelola dPanel dan berstatus **Ready**. Panduan ini memakai dua:
+Anda butuh server yang sudah dikelola dPanel dan berstatus **Siap**. Panduan ini memakai dua:
 
 | Server     | Peran di klaster | Ukuran                    |
 | ---------- | ---------------- | ------------------------- |
@@ -71,7 +71,7 @@ Wizard boleh ditutup; pemasangan tetap berjalan. Lamanya sekitar 10 menit.
 
 ## 5. Periksa klasternya
 
-Buka grupnya (**Open group page**, atau pilih di **Server groups**). Tab **Cluster** menampilkan engine dan versi, **API endpoint**, eksekusi terakhir, dan setiap node dengan perannya. Saat pemasangan selesai, status dan kedua node bertuliskan **Ready**.
+Buka grupnya (**Open group page**, atau pilih di **Server groups**). Tab **Cluster** menampilkan engine dan versi, **API endpoint**, eksekusi terakhir, dan setiap node dengan perannya. Saat pemasangan selesai, status dan kedua node bertuliskan **Siap**.
 
 ![Grup kube-k3s di tab Cluster: Kubernetes, k3s v1.37.1+k3s1, status Ready, API endpoint di port 6443, cluster_install Succeeded, dan dua node, Server dan Agent, keduanya ready](../../assets/clusters/cluster-detail.webp 'Klaster k3s yang siap: kedua node sudah bergabung dan pemasangan berhasil.')
 
@@ -153,7 +153,7 @@ Kubernetes menaruh satu salinan di setiap node, dan `curl` menjawab dengan halam
 4. **Routing mode**: **L7**. **Routes**: **Type** **Proxy Pass**, **Matching Path** `/*`, alamat `127.0.0.1` dan port `30080`.
 5. Tekan **Create load balancer**.
 
-Di server baru, load balancer pertama juga memasang Caddy, yang bisa memakan waktu sekitar 10 menit; berikutnya sekitar satu menit. Saat statusnya **Ready**, buka `https://kube-k3s.domain-anda`. Halamannya bertuliskan `Hello from kube-k3s, a k3s cluster on dPanel`, dengan sertifikat HTTPS yang sah.
+Di server baru, load balancer pertama juga memasang Caddy, yang bisa memakan waktu sekitar 10 menit; berikutnya sekitar satu menit. Saat statusnya **Siap**, buka `https://kube-k3s.domain-anda`. Halamannya bertuliskan `Hello from kube-k3s, a k3s cluster on dPanel`, dengan sertifikat HTTPS yang sah.
 
 :::tip[Kenapa 127.0.0.1 bisa]
 NodePort terbuka di **setiap** node, dan Kubernetes meneruskannya ke salinan yang berjalan, bahkan yang ada di node lain. Jadi gateway cukup mengirim trafik ke dirinya sendiri di port 30080 dan tetap menjangkau kedua salinan.

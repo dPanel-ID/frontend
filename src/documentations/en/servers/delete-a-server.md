@@ -29,7 +29,7 @@ For a server dPanel launched, deleting destroys the machine at your cloud provid
 
 ## What happens next
 
-The server shows **Deleting** while the provider tears the machine down, then reads **Deleted**.
+The server shows **Deleting** while the provider tears the machine down, then reads **Deleted**. Any of its jobs that have not finished stop, with the message _The server was deleted while this job was running, so the job was stopped._
 
 Check two places:
 

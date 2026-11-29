@@ -21,7 +21,7 @@ Build tidak dibagikan antar mesin. Setiap server membangun dan memasang aplikasi
 
 ## Yang perlu disiapkan
 
-- Server berstatus **Ready**. Lihat [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md).
+- Server berstatus **Siap**. Lihat [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md).
 - Akun GitHub yang sudah terhubung ke dPanel. Lihat [Menghubungkan GitHub](../getting-started/connect-github.md).
 - Repositori dengan perintah build dan perintah jalan. Satu skrip untuk masing-masing sudah cukup.
 
@@ -78,4 +78,4 @@ Build atau rilis terakhir gagal. Buka aplikasinya, masuk ke **Rilis**, lalu teka
 
 ### Bisakah saya mengelola aplikasi dari terminal?
 
-Bisa. Alat baris perintah dnocs punya `dnocs application list`, `detail`, `create`, `deploy`, dan `delete`, ditambah `status`, `logs`, `service`, `env` untuk variabel runtime, dan `runtime` untuk pindah ke runtime baru. Lihat [AI di terminal](../ai/ai-in-the-terminal.md) untuk memasangnya.
+Bisa. Alat baris perintah dnocs punya `dnocs application list`, `detail`, `create`, `deploy`, dan `delete`, ditambah `status`, `logs`, `service`, `env` untuk variabel runtime, `runtime` untuk pindah ke runtime baru, dan `rollback` untuk kembali ke folder rilis sebelumnya. Lihat [AI di terminal](../ai/ai-in-the-terminal.md) untuk memasangnya.

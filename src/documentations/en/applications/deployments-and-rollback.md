@@ -63,11 +63,21 @@ dPanel releases that build again on those servers. A rollback restores your code
 
 ### Manage releases on a server
 
-In **On servers**, each release has **Start**, **Restart** and **Stop** for its service, and **Delete**. A deleted release can be brought back with **Restore**, or removed for good with **Delete permanently**.
+In **On servers**, each release has **Start**, **Restart** and **Stop** for its service, **Back up to Git**, and **Delete**. A deleted release can be brought back with **Restore**, or removed for good with **Delete permanently**.
 
 ![The On servers view of an application: one release on home-server, Running, with its build, language version and the Start, Restart, Stop, Runtime and Delete buttons](../../assets/applications/app-releases-on-servers.webp 'Each release shows its server, service and who released it. Names are blurred here.')
 
 **Restart** keeps the environment variables the service already had. After changing a variable, release again instead; see [Environment variables](./environment-variables.md).
+
+### Back up a server's files to Git
+
+A website often changes on the server after it is deployed: uploads, plugins, themes. **Back up to Git** saves those files by committing the application's folder, as it is on that server, to a branch of its GitHub repository. Nothing on the server changes, and the push never overwrites history.
+
+- Secrets (`.env`, `wp-config.php`, keys), dependency folders, logs and files over 50 MB are left out.
+- By default dPanel pushes to a new `dpanel-backup/<server>-<date>` branch. Pushing to the branch the application deploys from needs an extra confirmation.
+- Your own GitHub account must be able to push to the repository.
+
+From the terminal: `dnocs application detail --id <application ID> deployment backup-to-git --deployment-id <release ID>`. Add `--dry-run` to see the branch first.
 
 ### Move to the new runtime
 
@@ -122,6 +132,7 @@ With release folders, each server in **On servers** shows **Releases on this ser
 dPanel switches the live app on that server to the older release and restarts the website and any worker or scheduler. Commands set to run after the restart run, and so does the health check. This takes seconds, because nothing is built.
 
 :::danger[What a rollback does not undo]
+
 - **Database changes stay.** If a newer release ran a migration, the older code runs against the newer database. Write migrations that the previous version can live with, or roll the database back yourself.
 - **Variables and settings stay.** Only the code switches; the app's current environment variables and settings are kept.
 - **Release commands do not run.**

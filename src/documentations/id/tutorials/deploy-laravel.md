@@ -54,11 +54,11 @@ dPanel mengenali repositori Laravel dari file `artisan` di dalamnya dan mengisi 
 
    ![Server Anda sedang menyala, dengan tombol Buka server](../../assets/tutorials/laravel-server-booting.webp)
 
-Server berstatus **Ready** begitu agennya terhubung, biasanya dalam 5 menit. Halamannya menampilkan pemakaian CPU, memori, dan disk secara langsung.
+Server berstatus **Siap** begitu agennya terhubung, biasanya dalam 5 menit. Halamannya menampilkan pemakaian CPU, memori, dan disk secara langsung.
 
 ![Halaman server dengan status Ready dan pemakaian langsung](../../assets/tutorials/laravel-server-ready.webp)
 
-**Yang seharusnya Anda lihat:** server dengan lencana hijau **Ready**.
+**Yang seharusnya Anda lihat:** server dengan lencana hijau **Siap**.
 
 :::note[Lebih suka baris perintah?]
 `dnocs server create-cloud` meluncurkan server yang sama dari terminal. Perintah ini menanyakan cloud project, region, dan ukuran, atau menerimanya lewat flag. Lihat [Membuat server cloud](../servers/cloud-providers/create-a-cloud-server.md).

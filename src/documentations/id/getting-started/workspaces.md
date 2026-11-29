@@ -51,6 +51,6 @@ Di baris paling atas **Pilih ruang kerja**, atau di tab **Personal**. Setiap aku
 
 Umumnya tidak. Server bisa dipindahkan satu kali, dari ruang kerja pribadi ke tim, dengan `dnocs transfer server --id <ID server> --to "<nama tim>"`. Tambahkan `--include-dependencies` untuk ikut memindahkan kunci SSH dan proyek cloud-nya. Selain itu tetap berada di tempat ia dibuat, jadi buat ulang di ruang kerja yang benar, lalu hapus yang lama.
 
-### Mengapa kartu Worker di profil berubah saat saya berpindah ruang kerja?
+### Di mana memilih worker untuk tim?
 
-Setiap ruang kerja memilih tempat pekerjaannya dijalankan: di worker bersama milik dPanel atau di worker privat. Profil menampilkan pilihan untuk ruang kerja yang sedang Anda pakai. Lihat [Worker](../workers/overview.md).
+Setiap ruang kerja memilih tempat pekerjaannya dijalankan: di worker bersama milik dPanel atau di worker privat. Untuk tim, pakai tab **Worker** di halaman tim. Tab **Worker** di profil Anda selalu untuk ruang kerja pribadi Anda. Lihat [Worker](../workers/overview.md).

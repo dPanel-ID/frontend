@@ -38,7 +38,7 @@ If your code reads its port from a variable, as go-example reads `PORT`, set it 
 
 You can also change both lists in **Edit settings**, the full form. See [Update or delete an application](./update-or-delete.md).
 
-You can also ask **Ask dPanel** to do this for you; see [Prompt cookbook](../ai/prompt-cookbook.md). Secret values are never typed in the chat: the approval card asks for them, and the assistant only sees the names.
+You can also ask **Ask dPanel** to do this for you; see [Prompt cookbook](../ai/prompt-cookbook.md). Secret values are never typed in the chat: the approval card asks for them, and the assistant only sees the names. It can also copy runtime or build variables from another application, for example "Copy the runtime variables of Shop to Shop Staging": the approval card lists the names only, the values are copied inside dPanel, and variables only the target has are kept.
 
 :::note[Restart is not enough]
 **Restart** on a release starts the service again with the values it already had on the server. Only a release (**Build and release**, **Redeploy** or a rollback) writes the new values to the server.

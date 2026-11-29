@@ -5,7 +5,7 @@
 #   curl --proto '=https' --tlsv1.2 -sSf https://dnocs.devetek.app/installer.sh | sh
 #
 # Optional settings:
-#   DNOCS_VERSION      A release to install, such as v0.1.20. Default: the newest.
+#   DNOCS_VERSION      A release to install, such as v0.1.41. Default: the newest.
 #   DNOCS_INSTALL_DIR  Where to put dnocs. Default: /usr/local/bin, or
 #                      ~/.local/bin when that cannot be written.
 #
@@ -58,10 +58,10 @@ resolve_version() {
 	fi
 	case "$version" in
 	v[0-9]*) ;;
-	*) fail "'$version' is not a dnocs version; expected something like v0.1.20" ;;
+	*) fail "'$version' is not a dnocs version; expected something like v0.1.41" ;;
 	esac
 	case "$version" in
-	*[!a-zA-Z0-9.-]*) fail "'$version' is not a dnocs version; expected something like v0.1.20" ;;
+	*[!a-zA-Z0-9.-]*) fail "'$version' is not a dnocs version; expected something like v0.1.41" ;;
 	esac
 	echo "$version"
 }
