@@ -4693,7 +4693,7 @@
         "delete": {
           "menuItem": "Hapus percakapan",
           "confirmTitle": "Hapus percakapan ini?",
-          "confirmDescription": "“{title}” beserta pesannya dihapus dari riwayat Anda. Tindakan di dalamnya yang masih menunggu persetujuan Anda dibatalkan.",
+          "confirmDescription": "“{title}” beserta pesannya dihapus dari riwayat Anda. Tindakan di dalamnya yang masih menunggu persetujuan Anda dibatalkan. Tindakan ini tidak bisa dibatalkan.",
           "confirm": "Hapus percakapan",
           "cancel": "Batal",
           "deleted": "“{title}” dihapus.",

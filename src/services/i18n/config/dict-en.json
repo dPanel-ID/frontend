@@ -4692,7 +4692,7 @@
         "delete": {
           "menuItem": "Delete conversation",
           "confirmTitle": "Delete this conversation?",
-          "confirmDescription": "“{title}” and its messages are removed from your history. Any actions in it still waiting for your approval are cancelled.",
+          "confirmDescription": "“{title}” and its messages are removed from your history. Any actions in it still waiting for your approval are cancelled. This can’t be undone.",
           "confirm": "Delete conversation",
           "cancel": "Cancel",
           "deleted": "Deleted “{title}”.",
