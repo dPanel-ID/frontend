@@ -294,12 +294,6 @@ export const schemaAdminSharedWorkerActionV2 = z.object({
   execution_id: z.string().optional(),
 });
 
-/** How far the latest removal of a shared worker got. */
-export const schemaAdminSharedWorkerRemoveStatusV2 = z.object({
-  removal: schemaAdminSharedWorkerRemovalV2.nullish(),
-  reason_text: z.string().optional(),
-});
-
 export type AdminSharedWorkerHostV2 = z.infer<
   typeof schemaAdminSharedWorkerHostV2
 >;
@@ -312,7 +306,4 @@ export type AdminSharedWorkerListV2 = z.infer<
 >;
 export type AdminSharedWorkerActionV2 = z.infer<
   typeof schemaAdminSharedWorkerActionV2
->;
-export type AdminSharedWorkerRemoveStatusV2 = z.infer<
-  typeof schemaAdminSharedWorkerRemoveStatusV2
 >;

@@ -4608,7 +4608,8 @@
         "problems": {
           "agent_offline": "Agent not connected",
           "agent_too_old": "Agent older than v0.1.33",
-          "check_failed": "The agent could not list its workers"
+          "check_failed": "The agent could not list its workers",
+          "check_pending": "Still being checked; check again in a moment"
         }
       },
       "actions": {

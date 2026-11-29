@@ -6,7 +6,12 @@ import { StatusPill } from '@/shared/presentation/molecules/StatusPill';
 
 import { useAdminWorkersDataModel } from '../../-model/workers-data';
 
-const PROBLEMS = ['agent_offline', 'agent_too_old', 'check_failed'] as const;
+const PROBLEMS = [
+  'agent_offline',
+  'agent_too_old',
+  'check_failed',
+  'check_pending',
+] as const;
 
 /**
  * The selected workspace's servers and whether each was checked, so a

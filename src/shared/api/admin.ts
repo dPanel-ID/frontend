@@ -6,7 +6,6 @@ import * as Task$IdDelete from './admin.task.$id.delete';
 import * as Task$IdReclaim from './admin.task.$id.reclaim';
 import * as TaskFind from './admin.task.find';
 import * as WorkerShared$IdRemove from './admin.worker.shared.$id.remove';
-import * as WorkerShared$IdRemoveStatus from './admin.worker.shared.$id.remove-status';
 import * as WorkerShared$IdRestart from './admin.worker.shared.$id.restart';
 import * as WorkerSharedFind from './admin.worker.shared.find';
 import * as WorkerSharedInstallCommand from './admin.worker.shared.install-command';
@@ -36,7 +35,6 @@ const Root = {
     $Id: {
       Restart: WorkerShared$IdRestart,
       Remove: WorkerShared$IdRemove,
-      RemoveStatus: WorkerShared$IdRemoveStatus,
     },
     InstallCommand: WorkerSharedInstallCommand,
     InstallOnServer: WorkerSharedInstallOnServer,

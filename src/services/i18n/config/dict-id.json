@@ -4609,7 +4609,8 @@
         "problems": {
           "agent_offline": "Agent tidak terhubung",
           "agent_too_old": "Agent lebih lama dari v0.1.33",
-          "check_failed": "Agent tidak dapat menampilkan worker-nya"
+          "check_failed": "Agent tidak dapat menampilkan worker-nya",
+          "check_pending": "Masih diperiksa; periksa lagi sebentar lagi"
         }
       },
       "actions": {
