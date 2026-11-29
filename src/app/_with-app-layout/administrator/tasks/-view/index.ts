@@ -4,4 +4,4 @@ export { default as Header } from './Header';
 export { default as MainList } from './MainList';
 export { default as MainToolbar } from './MainToolbar';
 export { default as Overview } from './Overview';
-export { default as SharedWorkerInstall } from './SharedWorkerInstall';
+export { default as SharedWorkerInstall } from '../../-view/SharedWorkerInstall';

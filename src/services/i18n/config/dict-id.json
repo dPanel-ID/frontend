@@ -780,7 +780,10 @@
         "resourcesCta": "Buka semua resource",
         "pickupsTitle": "Batas waktu pengambilan",
         "pickupsDescription": "Lihat job yang menunggu lebih dari 3 menit padahal ada worker bebas, atau berhenti berjalan setelah diambil worker, serta lama tunggu per kelompok.",
-        "pickupsCta": "Buka batas waktu pengambilan"
+        "pickupsCta": "Buka batas waktu pengambilan",
+        "workersTitle": "Worker bersama",
+        "workersDescription": "Lihat di mana tiap worker bersama dPanel berjalan dan apakah mengambil job, lalu mulai ulang, perbarui, hapus, atau tambah worker.",
+        "workersCta": "Buka worker bersama"
       },
       "tabs": {
         "profile": "Profil",
@@ -4526,6 +4529,141 @@
         "warmingUp": "Daftar worker terisi pada putaran pertama setelah API dimulai ulang.",
         "since": "bebas sejak {time}",
         "footnote": "Batas: {budget} menit untuk diambil, dan {budget} menit antar laporan kemajuan ({longStep} menit selama satu langkah berjalan). Diperiksa setiap 30 detik."
+      }
+    },
+    "adminWorkers": {
+      "breadcrumbProfile": "Profil",
+      "breadcrumbAdmin": "Administrator",
+      "badge": "Khusus administrator",
+      "headerTitle": "Worker bersama",
+      "headerDesc": "Kumpulan worker bersama dPanel: di server mana tiap worker berjalan, apakah terhubung dan mengambil job, serta mulai ulang, perbarui, atau hapus lewat dPanel Agent di servernya. Pilih workspace dPanel sendiri: hanya server di workspace itu yang diperiksa.",
+      "toolbar": {
+        "refresh": "Periksa server lagi",
+        "add": "Tambah worker",
+        "checkedAt": "Diperiksa {time}"
+      },
+      "overview": {
+        "connected": "Terhubung",
+        "connectedHint": "Meminta job dalam 90 detik terakhir",
+        "workers": "Worker terdaftar",
+        "workersHint": "Di server, instalasi terbaru, dan yang terlihat meminta job",
+        "claimed": "Job (1 jam)",
+        "claimedHint": "Diambil worker bersama dalam satu jam terakhir",
+        "unchecked": "Server tidak diperiksa",
+        "uncheckedHint": "Worker di sana tidak ditampilkan di server itu",
+        "warmingUp": "Sedang terisi setelah API dimulai ulang"
+      },
+      "list": {
+        "title": "Worker",
+        "empty": "Belum ada worker bersama yang dikenal. Tambahkan dengan Pasang di server.",
+        "truncated": "Hanya {count} worker pertama yang ditampilkan.",
+        "worker": "Worker",
+        "server": "Server",
+        "status": "Status",
+        "executor": "Executor",
+        "slots": "Slot",
+        "slotsValue": "{running} berjalan · {free} kosong",
+        "jobs": "Job (1 jam)",
+        "jobsValue": "{claimed} diambil · {finished} selesai",
+        "lastPickup": "Terakhir mengambil {time}",
+        "noPickup": "Tidak ada pengambilan dalam 7 hari",
+        "installed": "Terpasang",
+        "noServer": "Server tidak diketahui",
+        "lastSeen": "Terakhir terlihat {time}",
+        "neverSeen": "Belum terlihat sejak API dimulai",
+        "unit": "Unit {state}",
+        "unitUnknown": "Status unit tidak diketahui",
+        "versionUnknown": "Tidak diketahui",
+        "installedAt": "Pengaturan ditulis {time}",
+        "codeIssued": "Kode instalasi terakhir {time}",
+        "by": "oleh pengguna {id}",
+        "installReason": "Instalasi terakhir berhenti: {reason}",
+        "sources": {
+          "server": "Di server",
+          "install_record": "Hanya catatan instalasi",
+          "seen": "Terlihat meminta job, tanpa catatan instalasi"
+        },
+        "installActions": {
+          "install_on_server": "Pasang di server",
+          "install_command": "Perintah yang disalin"
+        }
+      },
+      "status": {
+        "connected": "Terhubung",
+        "offline": "Tidak terhubung",
+        "unitFailed": "Unit gagal",
+        "removing": "Sedang dihapus",
+        "removed": "Dihapus"
+      },
+      "removal": {
+        "sent": "Penghapusan dikirim ke agent",
+        "started": "Installer sedang menghapusnya",
+        "removed": "Dihapus dari server",
+        "not_installed": "Worker tidak ada di server",
+        "failed": "Penghapusan gagal: {reason}",
+        "unknown": "Penghapusan tidak pernah melapor; periksa servernya"
+      },
+      "servers": {
+        "title": "Server yang diperiksa",
+        "checked": "Diperiksa",
+        "problems": {
+          "agent_offline": "Agent tidak terhubung",
+          "agent_too_old": "Agent lebih lama dari v0.1.33",
+          "check_failed": "Agent tidak dapat menampilkan worker-nya",
+          "check_pending": "Masih diperiksa; periksa lagi sebentar lagi"
+        }
+      },
+      "actions": {
+        "menu": "Aksi untuk {id}",
+        "restart": "Mulai ulang",
+        "restartHint": "Mulai ulang dpanel-worker@{id} di servernya",
+        "upgrade": "Perbarui",
+        "upgradeHint": "Jalankan lagi Pasang di server untuk worker ini",
+        "remove": "Hapus",
+        "removeHint": "Copot dari servernya"
+      },
+      "refusals": {
+        "no_server": "dPanel tidak tahu server mana yang menjalankannya.",
+        "server_not_in_workspace": "Servernya tidak ada di workspace yang dipilih.",
+        "agent_offline": "dPanel Agent di server tidak terhubung.",
+        "agent_too_old": "dPanel Agent di server lebih lama dari v0.1.33.",
+        "not_found_on_server": "Worker tidak ditemukan di servernya.",
+        "removing": "Worker sedang dihapus.",
+        "presence_unknown": "dPanel baru saja dimulai ulang dan belum tahu worker mana yang terhubung.",
+        "last_connected": "Ini worker bersama terakhir yang terhubung: kumpulan worker tidak boleh kosong.",
+        "unknown": "Tidak tersedia saat ini."
+      },
+      "restartDialog": {
+        "title": "Mulai ulang {id}?",
+        "message": "dPanel meminta agent di {server} memulai ulang dpanel-worker@{id}. Job yang sedang dijalankan worker berhenti dan dicoba lagi. Worker terhubung kembali dalam satu menit.",
+        "confirm": "Mulai ulang"
+      },
+      "removeDialog": {
+        "title": "Hapus {id} dari {server}?",
+        "message": "Agent menjalankan penghapusan installer untuk {id}: unitnya berhenti, pengaturan dan datanya dihapus. Job yang sedang dijalankannya berhenti. Jika ini worker terakhir di {server}, berkas installer dan pengguna sistemnya juga dihapus. Untuk memakai worker ini lagi, pasang ulang.",
+        "confirm": "Hapus"
+      },
+      "upgradeDialog": {
+        "title": "Perbarui {id} di {server}?",
+        "message": "dPanel menjalankan lagi Pasang di server untuk {id} di {server}: executor dan paket Python terbaru dipasang, lalu worker dimulai ulang dengan pengaturan baru. Job yang sedang dijalankannya berhenti.",
+        "slots": "Slot",
+        "slotsHint": "Kosongkan untuk bawaan installer, atau isi jumlah job yang dijalankan worker ini sekaligus (1-16).",
+        "confirm": "Perbarui",
+        "running": "Memasang {id} di {server}…",
+        "close": "Tutup"
+      },
+      "addDialog": {
+        "title": "Tambah worker bersama"
+      },
+      "toaster": {
+        "restartSuccess": "{id} dimulai ulang",
+        "restartState": "Unit sekarang {state}.",
+        "restartError": "Worker tidak dimulai ulang",
+        "removeStarted": "Menghapus {id}",
+        "removeStartedMessage": "Daftar menampilkan saat penghapusan selesai.",
+        "removeError": "Worker tidak dihapus",
+        "upgradeError": "Pembaruan tidak dimulai",
+        "refreshError": "Server tidak dapat diperiksa"
       }
     }
   },

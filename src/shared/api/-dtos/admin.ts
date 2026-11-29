@@ -193,3 +193,117 @@ export type AdminPickupStatsV2 = z.infer<typeof schemaAdminPickupStatsV2>;
 export type AdminPickupItemV2 = z.infer<typeof schemaAdminPickupItemV2>;
 export type AdminPickupWorkerV2 = z.infer<typeof schemaAdminPickupWorkerV2>;
 export type AdminPickupReportV2 = z.infer<typeof schemaAdminPickupReportV2>;
+
+/** A server a shared worker runs on. */
+export const schemaAdminSharedWorkerServerRefV2 = z.object({
+  id: z.string().optional(),
+  hostname: z.string().optional(),
+});
+
+/** A server of the selected workspace, as the shared worker list checked it. */
+export const schemaAdminSharedWorkerHostV2 = z.object({
+  id: z.string().optional(),
+  hostname: z.string().optional(),
+  agent_version: z.string().optional(),
+  agent_connected: z.boolean().optional(),
+  /** True when its agent listed the workers on it. */
+  checked: z.boolean().optional(),
+  checked_at: z.string().nullish(),
+  /** agent_offline, agent_too_old or check_failed; read as a string. */
+  problem: z.string().optional(),
+});
+
+/** The latest removal of a shared worker. */
+export const schemaAdminSharedWorkerRemovalV2 = z.object({
+  executor_id: z.string().optional(),
+  server_id: z.string().optional(),
+  requested_by: z.string().optional(),
+  /** sent, started, removed, not_installed, failed or unknown. */
+  state: z.string().optional(),
+  reason: z.string().optional(),
+  requested_at: z.string().optional(),
+  updated_at: z.string().optional(),
+});
+
+/** One shared worker, on one server when it was found on one. */
+export const schemaAdminSharedWorkerV2 = z.object({
+  executor_id: z.string().optional(),
+  /** server, install_record or seen; read as a string. */
+  source: z.string().optional(),
+  server: schemaAdminSharedWorkerServerRefV2.nullish(),
+  connected: z.boolean().optional(),
+  last_seen_at: z.string().nullish(),
+  unit: z
+    .object({
+      active: z.string().optional(),
+      sub_state: z.string().optional(),
+    })
+    .nullish(),
+  unit_problem: z.string().optional(),
+  executor_version: z.string().optional(),
+  /** Claims held open now, one per idle slot. */
+  free_slots: z.number().optional(),
+  running_jobs: z.number().optional(),
+  jobs_last_hour: z
+    .object({
+      claimed: z.number().optional(),
+      finished: z.number().optional(),
+    })
+    .nullish(),
+  last_pickup_at: z.string().nullish(),
+  install: z
+    .object({
+      settings_written_at: z.string().nullish(),
+      code_issued_at: z.string().nullish(),
+      /** install_on_server or install_command. */
+      action: z.string().optional(),
+      by: z.string().optional(),
+      connected_at: z.string().nullish(),
+      reason: z.string().optional(),
+      reason_text: z.string().optional(),
+    })
+    .nullish(),
+  removal: schemaAdminSharedWorkerRemovalV2.nullish(),
+  actions: z
+    .object({
+      restart: z.boolean().optional(),
+      upgrade: z.boolean().optional(),
+      remove: z.boolean().optional(),
+      refusal: z.string().optional(),
+      remove_refusal: z.string().optional(),
+    })
+    .nullish(),
+});
+
+/** dPanel's shared worker pool as the platform sees it. */
+export const schemaAdminSharedWorkerListV2 = z.object({
+  workers: z.array(schemaAdminSharedWorkerV2).nullish(),
+  servers: z.array(schemaAdminSharedWorkerHostV2).nullish(),
+  presence_ready: z.boolean().optional(),
+  connected: z.number().optional(),
+  checked_at: z.string().optional(),
+  truncated: z.boolean().optional(),
+});
+
+/** The outcome of a restart, or the start of a removal. */
+export const schemaAdminSharedWorkerActionV2 = z.object({
+  executor_id: z.string().optional(),
+  server_id: z.string().optional(),
+  state: z.string().optional(),
+  sub_state: z.string().optional(),
+  execution_id: z.string().optional(),
+});
+
+export type AdminSharedWorkerHostV2 = z.infer<
+  typeof schemaAdminSharedWorkerHostV2
+>;
+export type AdminSharedWorkerRemovalV2 = z.infer<
+  typeof schemaAdminSharedWorkerRemovalV2
+>;
+export type AdminSharedWorkerV2 = z.infer<typeof schemaAdminSharedWorkerV2>;
+export type AdminSharedWorkerListV2 = z.infer<
+  typeof schemaAdminSharedWorkerListV2
+>;
+export type AdminSharedWorkerActionV2 = z.infer<
+  typeof schemaAdminSharedWorkerActionV2
+>;

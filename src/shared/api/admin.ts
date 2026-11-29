@@ -5,6 +5,9 @@ import * as ServerRemoved from './admin.server.removed';
 import * as Task$IdDelete from './admin.task.$id.delete';
 import * as Task$IdReclaim from './admin.task.$id.reclaim';
 import * as TaskFind from './admin.task.find';
+import * as WorkerShared$IdRemove from './admin.worker.shared.$id.remove';
+import * as WorkerShared$IdRestart from './admin.worker.shared.$id.restart';
+import * as WorkerSharedFind from './admin.worker.shared.find';
 import * as WorkerSharedInstallCommand from './admin.worker.shared.install-command';
 import * as WorkerSharedInstallOnServer from './admin.worker.shared.install-on-server';
 import * as WorkerSharedInstallStatus from './admin.worker.shared.install-status';
@@ -28,6 +31,11 @@ const Root = {
     },
   },
   SharedWorker: {
+    Find: WorkerSharedFind,
+    $Id: {
+      Restart: WorkerShared$IdRestart,
+      Remove: WorkerShared$IdRemove,
+    },
     InstallCommand: WorkerSharedInstallCommand,
     InstallOnServer: WorkerSharedInstallOnServer,
     InstallStatus: WorkerSharedInstallStatus,
