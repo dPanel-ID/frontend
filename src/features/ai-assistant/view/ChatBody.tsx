@@ -14,6 +14,7 @@ import { Button } from '@/shared/presentation/atoms/ButtonV2';
 import Shimmer from '@/shared/presentation/atoms/Shimmer';
 import { TextArea } from '@/shared/presentation/atoms/TextArea';
 
+import { pendingActions } from '../lib/pending-actions';
 import {
   STICK_THRESHOLD_PX,
   classifyEntriesChange,
@@ -26,6 +27,7 @@ import useAssistantChat from '../usecase/useAssistantChat';
 
 import EmptyIntro from './-presentation/EmptyIntro';
 import MessageBubble from './-presentation/MessageBubble';
+import PendingDock from './-presentation/PendingDock';
 
 const MAX_LENGTH = 8000;
 const COUNTER_FROM = 7000;
@@ -76,7 +78,9 @@ export default function ChatBody() {
   const refInput = useRef<HTMLTextAreaElement>(null);
   // Stick-to-bottom bookkeeping, measured before each update lands.
   const refReason = useRef<ScrollReason | null>('open');
-  const refPinned = useRef(false);
+  // True from a card action until the reader scrolls away: every update of
+  // that turn then follows the latest message.
+  const refFollowing = useRef(false);
   const refDistance = useRef(0);
   const refAnchor = useRef<ScrollAnchor | null>(null);
   const refPrevEntries = useRef<ChatEntry[]>([]);
@@ -90,14 +94,14 @@ export default function ChatBody() {
     refAnchor.current = findAnchor(container);
   };
 
-  // Follows the newest message only when the reader asked for it or was
-  // already at the bottom; acting on a card never moves the view.
+  // Follows the newest message when the reader asked for it, acted on a
+  // card, or was already at the bottom; otherwise keeps the view still.
   useLayoutEffect(() => {
     const container = refScroll.current;
     if (!container) return;
     const reason =
       refReason.current ??
-      (refPinned.current
+      (refFollowing.current
         ? 'action'
         : classifyEntriesChange(refPrevEntries.current, chat.entries));
     refReason.current = null;
@@ -121,6 +125,8 @@ export default function ChatBody() {
     refInput.current?.focus();
   }, []);
 
+  const pending = pendingActions(chat.entries);
+
   const canSend =
     draft.trim().length > 0 && draft.length <= MAX_LENGTH && !chat.isSending;
 
@@ -129,22 +135,22 @@ export default function ChatBody() {
     if (!container) return;
     remember(container);
     const isAway = refDistance.current > STICK_THRESHOLD_PX;
-    // Reaching the bottom again lets new answers follow once more.
-    if (!isAway && !refSelfScrolled.current) refPinned.current = false;
+    // Scrolling away from the latest message stops following a card action.
+    if (isAway && !refSelfScrolled.current) refFollowing.current = false;
     refSelfScrolled.current = false;
     setIsAwayFromBottom(isAway);
   };
 
-  /** Keeps the view still while the chat reacts to a button press. */
-  const holdPosition = () => {
+  /** Follows the latest message while the chat reacts to a button press. */
+  const followLatest = () => {
     refReason.current = 'action';
-    refPinned.current = true;
+    refFollowing.current = true;
   };
 
   const jumpToLatest = () => {
     const container = refScroll.current;
     if (!container) return;
-    refPinned.current = false;
+    refFollowing.current = false;
     container.scrollTop = container.scrollHeight;
     remember(container);
     setIsAwayFromBottom(false);
@@ -152,14 +158,14 @@ export default function ChatBody() {
 
   const startNewConversation = () => {
     refReason.current = 'reset';
-    refPinned.current = false;
+    refFollowing.current = false;
     chat.startNewConversation();
   };
 
   const submit = async (text: string) => {
     if (chat.isSending) return;
     refReason.current = 'send';
-    refPinned.current = false;
+    refFollowing.current = false;
     setDraft('');
     const sent = await chat.send(text);
     if (!sent) refInput.current?.focus();
@@ -177,7 +183,7 @@ export default function ChatBody() {
   };
 
   const handleRetry = (entry: ChatEntry) => {
-    holdPosition();
+    followLatest();
     void chat.retry(entry);
   };
 
@@ -186,7 +192,7 @@ export default function ChatBody() {
     approve: boolean,
     secrets?: Record<string, string>,
   ) => {
-    holdPosition();
+    followLatest();
     void chat.decide(action, approve, secrets);
   };
 
@@ -208,7 +214,7 @@ export default function ChatBody() {
         </div>
       )}
 
-      <Layout.Content>
+      <Layout.Content className="relative">
         <div
           ref={refScroll}
           className="flex h-full flex-col gap-4 overflow-y-auto pb-2"
@@ -236,8 +242,6 @@ export default function ChatBody() {
                 entry={entry}
                 onRetry={handleRetry}
                 retryDisabled={chat.isSending}
-                onDecide={handleDecide}
-                decideDisabled={chat.isSending}
               />
             </div>
           ))}
@@ -255,6 +259,12 @@ export default function ChatBody() {
           </Button>
         )}
       </Layout.Content>
+
+      <PendingDock
+        actions={pending}
+        onDecide={handleDecide}
+        disabled={chat.isSending}
+      />
 
       <Layout.Cta className="gap-2 border-t pt-3">
         <label htmlFor="ai-assistant-input" className="sr-only">
