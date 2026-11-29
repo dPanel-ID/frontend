@@ -4,6 +4,8 @@ import type {
   ParsedLogLine,
 } from '@/features/server-log-viewer-sidepanel/view';
 
+import { stripTerminalEscapes } from '@/shared/libs/browser/ansi';
+
 /** One log line as the logs API returns it. */
 export interface LogEntryInput {
   line: string;
@@ -162,10 +164,9 @@ export function toParsedLogLines(
 
   return entries.map((entry, index) => {
     const timeMs = parseLogEntryTime(entry.time);
+    const text = stripTerminalEscapes(entry.line);
     const line =
-      timeMs === undefined
-        ? entry.line
-        : entry.line.replace(GO_LOG_TIMESTAMP, '');
+      timeMs === undefined ? text : text.replace(GO_LOG_TIMESTAMP, '');
     const parsed = parseLogLine(line, index, undefined);
     // A line that is not JSON itself may still have its fields alongside.
     const payload =
@@ -197,7 +198,7 @@ export function toParsedLogLines(
       ...parsed,
       id: `${baseId}|${seen}`,
       lineNumber: lineOffset + index + 1,
-      raw: entry.line,
+      raw: text,
       ...(payload !== parsed.jsonPayload && {
         jsonPayload: payload,
         jsonLabel: 'JSON',

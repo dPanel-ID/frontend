@@ -21,6 +21,7 @@ import { ApiFolder, ApiServer } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
 import { getApiErrorDetail } from '@/shared/libs/api-client/lib/error';
 import type { ResponseError } from '@/shared/libs/api-client/rules/types';
+import { stripTerminalEscapes } from '@/shared/libs/browser/ansi';
 import { cn } from '@/shared/libs/tailwind/cn';
 import { Button } from '@/shared/presentation/atoms/ButtonV2';
 import { Input } from '@/shared/presentation/atoms/Input';
@@ -535,10 +536,13 @@ function parseDpanelAgentSyslogLine(params: {
 }
 
 export function parseLogLine(
-  raw: string,
+  line: string,
   lineIndex: number,
   source: ServerLogSource | undefined,
 ): ParsedLogLine {
+  // Colour codes from apps that log for a terminal (NestJS, Docker) would
+  // show up as "[32m" text, so the line is read, searched and copied without.
+  const raw = stripTerminalEscapes(line);
   const plain = parsePlainLogLine(raw);
   const dpanelAgentLine = parseDpanelAgentSyslogLine({
     lineIndex,

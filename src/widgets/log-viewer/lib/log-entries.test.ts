@@ -137,6 +137,23 @@ describe('toParsedLogLines', () => {
 
     expect(lines.map((line) => line.lineNumber)).toEqual([201, 202]);
   });
+
+  it('reads and searches a coloured NestJS line as plain text', () => {
+    const [line] = toParsedLogLines(
+      [
+        {
+          line: '\u001B[32m[Nest] 25  - \u001B[39m11/29/2026, 5:15:36 PM \u001B[32m    LOG\u001B[39m \u001B[33m[Api:WebsocketRepository]\u001B[39m [32mWebsocket Connect[39m',
+          time: '1795948080',
+        },
+      ],
+      OPTIONS,
+    );
+
+    const plain =
+      '[Nest] 25  - 11/29/2026, 5:15:36 PM     LOG [Api:WebsocketRepository] Websocket Connect';
+    expect(line).toMatchObject({ message: plain, raw: plain });
+    expect(line?.searchText).not.toMatch(/\[\d+m/);
+  });
 });
 
 describe('readableLogTimestamp', () => {

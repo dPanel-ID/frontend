@@ -137,6 +137,12 @@ describe('formatLogFileLine', () => {
   it('marks a missing time or level', () => {
     expect(formatLogFileLine({ line: 'plain' })).toBe('-\t-\tplain');
   });
+
+  it('saves a coloured line without its colour codes', () => {
+    expect(
+      formatLogFileLine({ line: '\u001B[33m[Api]\u001B[39m [32mready[39m' }),
+    ).toBe('-\t-\t[Api] ready');
+  });
 });
 
 describe('logFileName', () => {
