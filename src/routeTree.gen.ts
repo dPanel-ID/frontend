@@ -14,6 +14,7 @@ import { Route as SplatRouteImport } from './app/$'
 import { Route as WithAppLayoutRouteRouteImport } from './app/_with-app-layout/route'
 import { Route as DocsIndexRouteImport } from './app/docs/index'
 import { Route as WithAppLayoutApplicationsIndexRouteImport } from './app/_with-app-layout/applications/index'
+import { Route as WithAppLayoutAssistantIndexRouteImport } from './app/_with-app-layout/assistant/index'
 import { Route as WithAppLayoutDashboardIndexRouteImport } from './app/_with-app-layout/dashboard/index'
 import { Route as WithAppLayoutProfileIndexRouteImport } from './app/_with-app-layout/profile/index'
 import { Route as WithAppLayoutServersIndexRouteImport } from './app/_with-app-layout/servers/index'
@@ -72,6 +73,12 @@ const WithAppLayoutApplicationsIndexRoute =
   WithAppLayoutApplicationsIndexRouteImport.update({
     id: '/applications/',
     path: '/applications/',
+    getParentRoute: () => WithAppLayoutRouteRoute,
+  } as any)
+const WithAppLayoutAssistantIndexRoute =
+  WithAppLayoutAssistantIndexRouteImport.update({
+    id: '/assistant/',
+    path: '/assistant/',
     getParentRoute: () => WithAppLayoutRouteRoute,
   } as any)
 const WithAppLayoutDashboardIndexRoute =
@@ -285,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/docs/': typeof DocsIndexRoute
   '/applications/': typeof WithAppLayoutApplicationsIndexRoute
+  '/assistant/': typeof WithAppLayoutAssistantIndexRoute
   '/dashboard/': typeof WithAppLayoutDashboardIndexRoute
   '/profile/': typeof WithAppLayoutProfileIndexRoute
   '/servers/': typeof WithAppLayoutServersIndexRoute
@@ -325,6 +333,7 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/docs': typeof DocsIndexRoute
   '/applications': typeof WithAppLayoutApplicationsIndexRoute
+  '/assistant': typeof WithAppLayoutAssistantIndexRoute
   '/dashboard': typeof WithAppLayoutDashboardIndexRoute
   '/profile': typeof WithAppLayoutProfileIndexRoute
   '/servers': typeof WithAppLayoutServersIndexRoute
@@ -367,6 +376,7 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/docs/': typeof DocsIndexRoute
   '/_with-app-layout/applications/': typeof WithAppLayoutApplicationsIndexRoute
+  '/_with-app-layout/assistant/': typeof WithAppLayoutAssistantIndexRoute
   '/_with-app-layout/dashboard/': typeof WithAppLayoutDashboardIndexRoute
   '/_with-app-layout/profile/': typeof WithAppLayoutProfileIndexRoute
   '/_with-app-layout/servers/': typeof WithAppLayoutServersIndexRoute
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/docs/'
     | '/applications/'
+    | '/assistant/'
     | '/dashboard/'
     | '/profile/'
     | '/servers/'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/docs'
     | '/applications'
+    | '/assistant'
     | '/dashboard'
     | '/profile'
     | '/servers'
@@ -490,6 +502,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/docs/'
     | '/_with-app-layout/applications/'
+    | '/_with-app-layout/assistant/'
     | '/_with-app-layout/dashboard/'
     | '/_with-app-layout/profile/'
     | '/_with-app-layout/servers/'
@@ -572,6 +585,13 @@ declare module '@tanstack/react-router' {
       path: '/applications'
       fullPath: '/applications/'
       preLoaderRoute: typeof WithAppLayoutApplicationsIndexRouteImport
+      parentRoute: typeof WithAppLayoutRouteRoute
+    }
+    '/_with-app-layout/assistant/': {
+      id: '/_with-app-layout/assistant/'
+      path: '/assistant'
+      fullPath: '/assistant/'
+      preLoaderRoute: typeof WithAppLayoutAssistantIndexRouteImport
       parentRoute: typeof WithAppLayoutRouteRoute
     }
     '/_with-app-layout/dashboard/': {
@@ -817,6 +837,7 @@ declare module '@tanstack/react-router' {
 
 interface WithAppLayoutRouteRouteChildren {
   WithAppLayoutApplicationsIndexRoute: typeof WithAppLayoutApplicationsIndexRoute
+  WithAppLayoutAssistantIndexRoute: typeof WithAppLayoutAssistantIndexRoute
   WithAppLayoutDashboardIndexRoute: typeof WithAppLayoutDashboardIndexRoute
   WithAppLayoutProfileIndexRoute: typeof WithAppLayoutProfileIndexRoute
   WithAppLayoutServersIndexRoute: typeof WithAppLayoutServersIndexRoute
@@ -851,6 +872,7 @@ interface WithAppLayoutRouteRouteChildren {
 
 const WithAppLayoutRouteRouteChildren: WithAppLayoutRouteRouteChildren = {
   WithAppLayoutApplicationsIndexRoute: WithAppLayoutApplicationsIndexRoute,
+  WithAppLayoutAssistantIndexRoute: WithAppLayoutAssistantIndexRoute,
   WithAppLayoutDashboardIndexRoute: WithAppLayoutDashboardIndexRoute,
   WithAppLayoutProfileIndexRoute: WithAppLayoutProfileIndexRoute,
   WithAppLayoutServersIndexRoute: WithAppLayoutServersIndexRoute,

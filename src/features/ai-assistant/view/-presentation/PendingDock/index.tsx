@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { useDevetekTranslations } from '@/services/i18n';
 
 import type { ChatAction } from '../../../rules/types';
@@ -20,17 +22,18 @@ export default function PendingDock(props: Props) {
   const { actions, onDecide, disabled } = props;
 
   const t = useDevetekTranslations();
+  const titleId = useId();
 
   if (actions.length === 0) return null;
 
   return (
     <section
       className="flex max-h-[40%] min-h-0 shrink-0 flex-col gap-2 border-t px-4 pt-3"
-      aria-labelledby="ai-assistant-pending-title"
+      aria-labelledby={titleId}
       data-testid="ai-assistant-pending-dock"
     >
       <h4
-        id="ai-assistant-pending-title"
+        id={titleId}
         className="text-sm font-medium"
         aria-live="polite"
         aria-atomic

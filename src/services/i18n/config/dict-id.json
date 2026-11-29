@@ -4668,6 +4668,34 @@
         "upgradeError": "Pembaruan tidak dimulai",
         "refreshError": "Server tidak dapat diperiksa"
       }
+    },
+    "assistant": {
+      "headerTitle": "Asisten",
+      "headerDescription": "Tanyakan kepada dPanel tentang server, aplikasi, dan domain Anda dengan bahasa sehari-hari. Asisten bekerja di workspace Anda saat ini, dan tidak ada yang berubah sampai Anda menyetujuinya.",
+      "history": {
+        "title": "Percakapan",
+        "newConversation": "Percakapan baru",
+        "searchLabel": "Cari percakapan",
+        "searchPlaceholder": "Cari percakapan",
+        "groups": {
+          "today": "Hari ini",
+          "yesterday": "Kemarin",
+          "earlier": "Sebelumnya"
+        },
+        "untitled": "Percakapan tanpa judul",
+        "emptyTitle": "Belum ada percakapan",
+        "emptyBody": "Ajukan pertanyaan kepada asisten; percakapan Anda di workspace ini tampil di sini.",
+        "filteredTitle": "Tidak ada yang cocok",
+        "filteredBody": "Tidak ada judul percakapan yang memuat pencarian Anda.",
+        "clearSearch": "Hapus pencarian",
+        "limitNote": "Menampilkan {count} percakapan terbaru Anda."
+      },
+      "conversation": {
+        "label": "Percakapan",
+        "newTitle": "Percakapan baru",
+        "showHistory": "Percakapan",
+        "hideHistory": "Kembali ke obrolan"
+      }
     }
   },
   "widget": {
@@ -5587,7 +5615,9 @@
         "secretInputsHint": "Ketik nilai rahasia di bawah. Nilai ini hanya dikirim bersama persetujuan Anda dan tidak pernah ditampilkan ke asisten.",
         "revealSecret": "Tampilkan nilai",
         "hideSecret": "Sembunyikan nilai"
-      }
+      },
+      "openFullPage": "Buka halaman penuh",
+      "conversationMissing": "Percakapan ini tidak dapat dibuka. Mungkin milik workspace lain atau sudah tidak ada; mengirim pesan akan memulai percakapan baru."
     },
     "firewallRule": {
       "title": "Tambah aturan",
@@ -5959,7 +5989,9 @@
       "switchToDark": "Beralih ke mode gelap",
       "switchToLight": "Beralih ke mode terang",
       "switchLanguage": "Ganti bahasa"
-    }
+    },
+    "assistant": "Asisten",
+    "assistantChat": "Obrolan"
   },
   "entities": {
     "server": {

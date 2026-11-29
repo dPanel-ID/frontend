@@ -6,6 +6,7 @@ import { cn } from '@/shared/libs/tailwind/cn';
 export default function SearchInput(props: SearchInputProps) {
   const {
     classNameWrapper,
+    ariaLabel,
     name,
     defaultValue,
     placeholder,
@@ -31,6 +32,7 @@ export default function SearchInput(props: SearchInputProps) {
       <input
         type="text"
         name={name}
+        aria-label={ariaLabel}
         className="grow outline-hidden w-full"
         placeholder={placeholder ?? 'Search'}
         value={internalValue ?? defaultValue}
@@ -49,13 +51,15 @@ export default function SearchInput(props: SearchInputProps) {
           }
         }}
       />
-      <SearchIcon className="grow" width={16} height={16} />
+      <SearchIcon className="grow" width={16} height={16} aria-hidden />
     </label>
   );
 }
 
 interface SearchInputProps {
   classNameWrapper?: string;
+  /** Accessible name when no visible label describes the field. */
+  ariaLabel?: string;
   name?: string;
 
   defaultValue?: string;

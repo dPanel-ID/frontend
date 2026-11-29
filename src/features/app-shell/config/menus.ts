@@ -1,3 +1,5 @@
+import { BotMessageSquareIcon } from 'lucide-react';
+
 import {
   IconApp,
   IconAppActive,
@@ -74,6 +76,17 @@ export const MENUS: MenuGroup[] = [
         iconActive: IconLockActive,
         i18nKey: 'sidebar.secretMgr',
         url: '/backend/secret-managers/ssh-key',
+      },
+    ],
+  },
+  {
+    i18nKey: 'sidebar.assistant',
+    children: [
+      {
+        id: 'assistant',
+        icon: BotMessageSquareIcon,
+        i18nKey: 'sidebar.assistantChat',
+        url: '/assistant',
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import { CloudOffIcon, LogInIcon, RotateCcwIcon } from 'lucide-react';
 
 import { useAuthBase } from '@/services/auth/usecase';
@@ -25,6 +26,17 @@ export default function AssistantSidepanel() {
   const [availability, checkAvailability] = ApiAi.Conversations.useGet({
     options: { skip: !isLoggedIn },
   });
+
+  const navigate = useNavigate();
+
+  /** Hands the conversation over to the full page, where it keeps its history. */
+  const handleOpenFullPage = (conversationId: string | null) => {
+    emit('%%sidepanel/close', null);
+    void navigate({
+      to: '/assistant',
+      search: conversationId ? { c: conversationId } : {},
+    });
+  };
 
   const handleSignIn = () => {
     emit('%%sidepanel/close', null);
@@ -87,7 +99,7 @@ export default function AssistantSidepanel() {
       );
     }
 
-    return <ChatBody />;
+    return <ChatBody onOpenFullPage={handleOpenFullPage} />;
   })();
 
   return (
