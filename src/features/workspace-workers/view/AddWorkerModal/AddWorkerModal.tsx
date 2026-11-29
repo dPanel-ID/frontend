@@ -21,7 +21,6 @@ import {
 } from '@/shared/presentation/atoms/Tabs';
 
 import SecretReveal from '../-presentation/SecretReveal';
-import WorkerInstallPanel from '../-presentation/WorkerInstallPanel';
 import WorkflowResult from '../-presentation/WorkflowResult';
 import { toWorkerSecretResult } from '../../lib/workers';
 import {
@@ -31,7 +30,7 @@ import {
 } from '../../rules/form';
 import type { WorkerFormErrors, WorkerFormValues } from '../../rules/form';
 import type { WorkerSecretResult } from '../../rules/types';
-import useWorkerInstallStatus from '../../usecase/use-worker-install-status';
+import WorkerInstallChooser from '../WorkerInstallChooser/WorkerInstallChooser';
 
 export interface AddWorkerModalProps {
   workspaceId: string;
@@ -119,11 +118,10 @@ export default function AddWorkerModal(props: AddWorkerModalProps) {
         />
         <ModalLayoutGeneral.Content>
           {install ? (
-            <VmInstall
+            <WorkerInstallChooser
               workspaceId={workspaceId}
-              workerId={result.worker.id}
-              name={result.worker.name}
-              ticket={install}
+              worker={result.worker}
+              initialTicket={install}
               onConnected={onSuccess}
             />
           ) : values.type === 'vm' ? (
@@ -315,27 +313,6 @@ export default function AddWorkerModal(props: AddWorkerModalProps) {
       </ModalLayoutGeneral.Content>
     </ModalLayoutGeneral>
   );
-}
-
-interface VmInstallProps {
-  workspaceId: string;
-  workerId: string;
-  name: string;
-  ticket: NonNullable<WorkerSecretResult['install']>;
-  onConnected?: () => void;
-}
-
-/** The new VM worker's install command, followed until it connects. */
-function VmInstall(props: VmInstallProps) {
-  const { name, onConnected, ticket, workerId, workspaceId } = props;
-  const progress = useWorkerInstallStatus({
-    workspaceId,
-    workerId,
-    ticket,
-    onConnected,
-  });
-
-  return <WorkerInstallPanel name={name} ticket={ticket} progress={progress} />;
 }
 
 interface FieldControlProps {

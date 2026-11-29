@@ -1,6 +1,6 @@
 ---
 title: VM worker
-description: Run your dPanel jobs on a server or VM you control. Add a VM worker in dPanel and run one command on the machine; it installs the worker and waits until it connects.
+description: Run your dPanel jobs on a server or VM you control. Add a VM worker in dPanel and install it on one of your servers with one button, or run one command on any other machine.
 sidebar_position: 3
 sidebar_icon: server
 ---
@@ -11,11 +11,17 @@ A VM worker is a server or VM (virtual machine: a computer rented or run in soft
 If your servers are at home or behind a router, the simpler way is to [connect them with the dPanel agent](../servers/register-a-private-machine.md). Their jobs then run on the servers themselves, and you need no VM worker.
 :::
 
+There are two ways to install it:
+
+- **Install on a server** (easiest): pick one of your servers that already runs the dPanel Agent, and dPanel installs the worker there. There is nothing to copy or type.
+- **Copy the command**: for any other machine, run one command on it.
+
 ## Before you start
 
 - A Linux server or VM with systemd, 64-bit (x86_64 or arm64): Ubuntu 22.04 or 24.04, or Debian 12, are tested. At least 1 GB of memory and 3 GB of free disk.
 - It can reach your servers over SSH, and the internet over HTTPS (port 443): `https://pawon.devetek.app`, GitHub and the Python package index. Nothing needs to reach the machine: the worker connects out.
-- You can run commands as root on it (with `sudo`, or as the root user).
+- For **Install on a server**: the server is in the same workspace and its dPanel Agent is online (the server shows **Agent online**). If the agent needs an upgrade, upgrade it from the server's page first.
+- For **Copy the command**: you can run commands as root on the machine (with `sudo`, or as the root user).
 
 You do not add SSH keys: dPanel gives the worker your servers' SSH access with each job.
 
@@ -29,15 +35,36 @@ You do not add SSH keys: dPanel gives the worker your servers' SSH access with e
 
 ![The Add worker dialog on the VM tab, with Name Office VM and Executor ID office-vm-01](../../assets/workers/add-vm-worker.webp 'Add worker → VM, filled in.')
 
-dPanel shows one command, for example:
+dPanel then asks where to install the worker, with two tabs: **Install on a server** and **Copy the command**.
+
+## 2. Install the worker
+
+### On one of your servers
+
+1. Stay on **Install on a server**.
+2. Pick the server. Only servers whose agent is online can be picked; the others say why (for example **Agent not reporting**).
+3. Optional: **Jobs at once**, from 1 to 16, to let the worker run several jobs at the same time. Leave it empty for one at a time.
+4. Press **Install on this server**.
+
+The server's dPanel Agent downloads the installer and runs it for you. The dialog follows it: **Installing**, then **Starting**, then **Connected**. A first install takes about 3 to 10 minutes. You can close the dialog; the worker's **Last seen** time in the **Workers** list shows when it is up.
+
+From the terminal, the same install is one command, which waits until the worker connects:
+
+```bash
+dnocs worker add --type vm --name office --executor-id office-01 --server-id 12
+```
+
+Find the server ID with `dnocs server list`.
+
+### On another machine: run one command
+
+For a machine without the dPanel Agent, choose **Copy the command**. dPanel shows one command, for example:
 
 ```bash
 curl -fsSL https://pawon.devetek.app/api/v2/worker/install.sh | sudo bash -s -- --code dwe_...
 ```
 
 The command works **once, for 2 hours**. Keep the dialog open: it follows the install.
-
-## 2. Run the command on the machine
 
 Paste the command into a terminal on the machine. It:
 
@@ -64,6 +91,10 @@ wget -qO- https://pawon.devetek.app/api/v2/worker/install.sh | bash -s -- --code
 :::tip[Run several jobs at once]
 Add `--slots 3` at the end of the command to let this worker run three jobs at the same time (1 to 16).
 :::
+
+### What the installer does
+
+Both ways run the same installer. On a server, the agent runs it for you; the install code goes from dPanel to the agent directly and is never shown.
 
 ## 3. Switch to private workers
 
@@ -97,7 +128,7 @@ One machine can run several workers: add each one in dPanel and run its command 
 
 ## Move or reinstall a worker
 
-Press **Install command** on the worker in the **Workers** list (or run `dnocs worker install-command --id <worker ID>`) and run the new command on the new machine. The worker gets a new token, so a copy still running elsewhere stops taking jobs; stop it there with `--uninstall`.
+Press **Install** on the worker in the **Workers** list. Choose **Install on a server** and pick the server (or run `dnocs worker install --id <worker ID> --server-id <server ID>`), or choose **Copy the command** and run the new command on the machine (or `dnocs worker install-command --id <worker ID>`). The worker gets a new token, so a copy still running elsewhere stops taking jobs; stop it there with `--uninstall`.
 
 ## Check the worker
 
@@ -111,7 +142,14 @@ In dPanel, the worker's **Last seen** time updates while it asks for jobs.
 
 ## Troubleshooting
 
-When the command stops, it says why and what to do, and the dialog in dPanel shows the same reason. Fix it, then run the same command again; if 2 hours have passed, press **Install command** on the worker for a new one.
+When the install stops, the dialog in dPanel shows why (the command also prints it). Fix it, then press **Try again** for an install on a server, or run the same command again; if 2 hours have passed, press **Install** on the worker for a new one. From the terminal, `dnocs worker install-status --id <worker ID>` shows how far the latest install got.
+
+| When you install on a server                  | What to do                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| The server's dPanel Agent is not connected    | Wait until the server shows **Agent online**, or restart the agent on the server, then try again. |
+| The server's dPanel Agent is too old          | Upgrade the agent from the server's page, then try again.                                         |
+| The agent on this server does not run as root | Install with **Copy the command** instead, as root on the machine.                                |
+| The server was not found in this workspace    | Pick a server of the workspace the worker belongs to.                                             |
 
 | Message                                                                  | What to do                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,7 +158,7 @@ When the command stops, it says why and what to do, and the dialog in dPanel sho
 | The machine is not 64-bit                                                | Use an x86_64 or arm64 system. On a Raspberry Pi, install the 64-bit Raspberry Pi OS.                                                                                                                          |
 | A required tool is missing and could not be installed                    | Install `curl`, `git`, `python3`, `python3-venv`, `openssh-client` and `libsodium23` with the system package manager (for example `sudo apt-get install -y curl git python3-venv openssh-client libsodium23`). |
 | The machine cannot reach dPanel or GitHub over HTTPS                     | Allow outbound HTTPS (port 443) to `pawon.devetek.app`, `raw.githubusercontent.com`, `github.com` and `pypi.org`. Check a proxy or firewall.                                                                   |
-| dPanel did not accept the install code                                   | The command was already used or is older than 2 hours. Press **Install command** on the worker for a new one.                                                                                                  |
+| dPanel did not accept the install code                                   | The command was already used or is older than 2 hours. Press **Install** on the worker for a new one.                                                                                                          |
 | Python 3.10 or newer with venv could not be installed                    | Use Ubuntu 22.04 or newer, or Debian 12 or newer. The pip messages above the error say which package failed.                                                                                                   |
 | The dPanel worker could not be downloaded, or failed its integrity check | A network problem cut the download. Run the command again.                                                                                                                                                     |
 | The worker service did not start                                         | Read `journalctl -u dpanel-worker@<executor ID> -n 100`. Then run the command again.                                                                                                                           |
@@ -148,7 +186,11 @@ In `/etc/dpanel/worker/<executor ID>.env`, readable only by root. The command ne
 
 ### Can I add a VM worker from the terminal?
 
-Yes. `dnocs worker add --type vm --name office --executor-id office-01` prints the install command. `dnocs worker install-command --id <worker ID>` prints a new one.
+Yes. `dnocs worker add --type vm --name office --executor-id office-01 --server-id 12` installs it on your server and waits until it connects. Without `--server-id` it prints the install command; `dnocs worker install-command --id <worker ID>` prints a new one.
+
+### Is the install code ever shown when I install on a server?
+
+No. dPanel gives it only to your server's agent, which passes it to the installer. It is not shown in dPanel, in the terminal or in any log.
 
 ### What happens when I remove a VM worker?
 

@@ -4455,10 +4455,18 @@
       },
       "sharedWorker": {
         "title": "Install a shared worker",
-        "description": "Gets a one-line command that installs one of dPanel's shared workers (for example worker-01) on a machine, as the service dpanel-worker@<ID>. The command hands the machine the platform executor token: run it only on dPanel's own servers, for example through the server's agent. It works once, for 2 hours.",
+        "description": "Installs one of dPanel's shared workers (for example worker-01) as the service dpanel-worker@<ID>. Install on a server lets the server's dPanel Agent do it; Copy the command gives a one-line command (works once, for 2 hours) for a machine without the agent. The install hands the machine the platform executor token: use it only on dPanel's own servers.",
         "executorId": "Worker ID",
         "get": "Get install command",
-        "failed": "Could not create the install command"
+        "failed": "Could not create the install command",
+        "tabs": {
+          "server": "Install on server",
+          "command": "Copy the command"
+        },
+        "serverScope": "Only servers of the workspace you have selected are listed. Select dPanel's own workspace first.",
+        "serverFailed": "The install could not start",
+        "serverRunning": "The dPanel Agent on {server} is installing {name}.",
+        "another": "Install another worker"
       }
     },
     "adminPickups": {
@@ -4644,8 +4652,8 @@
         "rotate": "New token",
         "rotateAria": "Create a new token for {name}",
         "removeAria": "Remove {name}",
-        "install": "Install command",
-        "installAria": "Get an install command for {name}"
+        "install": "Install",
+        "installAria": "Install {name} on a server or another machine"
       },
       "types": {
         "vm": "VM",
@@ -4734,7 +4742,41 @@
         "close": "Close",
         "failed": "Could not create an install command. Try again.",
         "modalTitle": "Install {name}",
-        "modalDescription": "Install this worker on a machine, or reinstall it. When the command runs, the worker gets a new token and any older one stops working."
+        "modalDescription": "Install this worker on one of your servers, or on any other machine with a command. It also reinstalls it. The worker then gets a new token and any older one stops working.",
+        "tabs": {
+          "server": "Install on a server",
+          "command": "Copy the command"
+        },
+        "server": {
+          "intro": "Pick one of your servers that runs the dPanel Agent. dPanel installs the worker there for you: there is nothing to copy or run.",
+          "pick": "Server",
+          "search": "Search servers",
+          "loading": "Loading your servers…",
+          "loadFailed": "Could not load your servers",
+          "empty": "No servers yet. Add a server first, or use Copy the command to install on another machine.",
+          "noMatch": "No server matches your search.",
+          "agent": {
+            "online": "Agent online",
+            "quiet": "Agent not reporting",
+            "none": "No dPanel Agent",
+            "old": "Agent needs an upgrade"
+          },
+          "slots": "Jobs at once (optional)",
+          "slotsHint": "How many jobs this worker runs at the same time, from 1 to 16. Leave it empty for one at a time.",
+          "slotsError": "Enter a number from 1 to 16, or leave it empty.",
+          "submit": "Install on this server",
+          "failed": "The install could not start. Try again.",
+          "running": "dPanel is installing the worker on {server}. This takes a few minutes; you can close this dialog and check the worker list later.",
+          "retry": "Try again"
+        },
+        "serverMessage": {
+          "waiting": "The server's dPanel Agent is starting the installer.",
+          "started": "The installer is running on the server. This takes a few minutes.",
+          "installing": "{name} is installed and starting. Waiting for it to connect.",
+          "ready": "{name} is connected and takes jobs. You can close this dialog.",
+          "failed": "The install stopped: {reason}. Fix it on the server, then press Try again.",
+          "expired": "The install did not finish in time. Press Try again."
+        }
       }
     },
     "serviceAccounts": {

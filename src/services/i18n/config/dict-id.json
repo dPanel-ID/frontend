@@ -4456,10 +4456,18 @@
       },
       "sharedWorker": {
         "title": "Pasang shared worker",
-        "description": "Membuat satu baris perintah yang memasang salah satu shared worker dPanel (misalnya worker-01) di sebuah mesin, sebagai service dpanel-worker@<ID>. Perintah ini memberi mesin token executor platform: jalankan hanya di server milik dPanel sendiri, misalnya lewat agent server tersebut. Hanya bisa dipakai sekali, selama 2 jam.",
+        "description": "Memasang salah satu shared worker dPanel (misalnya worker-01) sebagai service dpanel-worker@<ID>. Pasang di server membiarkan dPanel Agent di server melakukannya; Salin perintah memberi satu baris perintah (sekali pakai, selama 2 jam) untuk mesin tanpa agent. Pemasangan ini memberi mesin token executor platform: pakai hanya di server milik dPanel sendiri.",
         "executorId": "ID worker",
         "get": "Ambil perintah pasang",
-        "failed": "Perintah pemasangan tidak bisa dibuat"
+        "failed": "Perintah pemasangan tidak bisa dibuat",
+        "tabs": {
+          "server": "Pasang di server",
+          "command": "Salin perintah"
+        },
+        "serverScope": "Hanya server dari workspace yang sedang dipilih yang ditampilkan. Pilih workspace milik dPanel dulu.",
+        "serverFailed": "Pemasangan tidak bisa dimulai",
+        "serverRunning": "dPanel Agent di {server} sedang memasang {name}.",
+        "another": "Pasang worker lain"
       }
     },
     "adminPickups": {
@@ -4645,8 +4653,8 @@
         "rotate": "Token baru",
         "rotateAria": "Buat token baru untuk {name}",
         "removeAria": "Hapus {name}",
-        "install": "Perintah pasang",
-        "installAria": "Ambil perintah pemasangan untuk {name}"
+        "install": "Pasang",
+        "installAria": "Pasang {name} di server atau mesin lain"
       },
       "types": {
         "vm": "VM",
@@ -4735,7 +4743,41 @@
         "close": "Tutup",
         "failed": "Perintah pemasangan tidak bisa dibuat. Coba lagi.",
         "modalTitle": "Pasang {name}",
-        "modalDescription": "Pasang worker ini di sebuah mesin, atau pasang ulang. Saat perintah dijalankan, worker mendapat token baru dan token lama berhenti berlaku."
+        "modalDescription": "Pasang worker ini di salah satu server Anda, atau di mesin lain dengan sebuah perintah. Ini juga memasang ulang. Worker lalu mendapat token baru dan token lama berhenti berlaku.",
+        "tabs": {
+          "server": "Pasang di server",
+          "command": "Salin perintah"
+        },
+        "server": {
+          "intro": "Pilih salah satu server Anda yang menjalankan dPanel Agent. dPanel memasang worker di sana untuk Anda: tidak ada yang perlu disalin atau dijalankan.",
+          "pick": "Server",
+          "search": "Cari server",
+          "loading": "Memuat server Anda…",
+          "loadFailed": "Server Anda tidak bisa dimuat",
+          "empty": "Belum ada server. Tambahkan server dulu, atau pakai Salin perintah untuk memasang di mesin lain.",
+          "noMatch": "Tidak ada server yang cocok dengan pencarian.",
+          "agent": {
+            "online": "Agent online",
+            "quiet": "Agent tidak melapor",
+            "none": "Tanpa dPanel Agent",
+            "old": "Agent perlu diperbarui"
+          },
+          "slots": "Job sekaligus (opsional)",
+          "slotsHint": "Berapa job yang dijalankan worker ini bersamaan, dari 1 sampai 16. Kosongkan untuk satu per satu.",
+          "slotsError": "Isi angka dari 1 sampai 16, atau kosongkan.",
+          "submit": "Pasang di server ini",
+          "failed": "Pemasangan tidak bisa dimulai. Coba lagi.",
+          "running": "dPanel sedang memasang worker di {server}. Ini butuh beberapa menit; dialog ini boleh ditutup dan daftar worker bisa dicek nanti.",
+          "retry": "Coba lagi"
+        },
+        "serverMessage": {
+          "waiting": "dPanel Agent di server sedang menyalakan installer.",
+          "started": "Installer sedang berjalan di server. Ini butuh beberapa menit.",
+          "installing": "{name} sudah terpasang dan sedang menyala. Menunggu sampai terhubung.",
+          "ready": "{name} sudah terhubung dan menerima job. Dialog ini boleh ditutup.",
+          "failed": "Pemasangan berhenti: {reason}. Perbaiki di server, lalu tekan Coba lagi.",
+          "expired": "Pemasangan tidak selesai tepat waktu. Tekan Coba lagi."
+        }
       }
     },
     "serviceAccounts": {

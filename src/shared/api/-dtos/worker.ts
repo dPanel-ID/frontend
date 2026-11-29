@@ -74,6 +74,19 @@ export const schemaWorkerInstallStatusV1 = z.object({
 });
 
 /**
+ * An install a server's dPanel Agent started. It never holds the install
+ * code: dPanel hands that to the agent only.
+ */
+export const schemaWorkerServerInstallV1 = z.object({
+  server_id: z.string().optional(),
+  executor_id: z.string().optional(),
+  /** "started", or "running" when an install already runs there. */
+  state: z.string().optional(),
+  /** When the code the agent received stops working. */
+  expires_at: z.string().optional(),
+});
+
+/**
  * A newly added worker, or a VM worker with a new token. A VM worker comes
  * with its install command; `token` and `env` come once, for an install by
  * hand; `workflow_yaml` for GitHub workers.
@@ -84,6 +97,10 @@ export const schemaWorkerSecretV1 = z.object({
   token: z.string().optional(),
   env: z.record(z.string(), z.string()).nullish(),
   workflow_yaml: z.string().optional(),
+  /** Set when the worker was added with server_id and its install started. */
+  server_install: schemaWorkerServerInstallV1.nullish(),
+  /** Why that install did not start; the worker is registered anyway. */
+  server_install_error: z.string().optional(),
 });
 
 export type WorkerTypeV1 = z.infer<typeof schemaWorkerTypeV1>;
@@ -96,3 +113,4 @@ export type WorkerInstallCommandV1 = z.infer<
   typeof schemaWorkerInstallCommandV1
 >;
 export type WorkerInstallStatusV1 = z.infer<typeof schemaWorkerInstallStatusV1>;
+export type WorkerServerInstallV1 = z.infer<typeof schemaWorkerServerInstallV1>;

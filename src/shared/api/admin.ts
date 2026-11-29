@@ -6,6 +6,7 @@ import * as Task$IdDelete from './admin.task.$id.delete';
 import * as Task$IdReclaim from './admin.task.$id.reclaim';
 import * as TaskFind from './admin.task.find';
 import * as WorkerSharedInstallCommand from './admin.worker.shared.install-command';
+import * as WorkerSharedInstallOnServer from './admin.worker.shared.install-on-server';
 import * as WorkerSharedInstallStatus from './admin.worker.shared.install-status';
 
 const Root = {
@@ -28,6 +29,7 @@ const Root = {
   },
   SharedWorker: {
     InstallCommand: WorkerSharedInstallCommand,
+    InstallOnServer: WorkerSharedInstallOnServer,
     InstallStatus: WorkerSharedInstallStatus,
   },
 };
