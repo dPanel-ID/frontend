@@ -780,7 +780,10 @@
         "resourcesCta": "Open all resources",
         "pickupsTitle": "Pickup budget",
         "pickupsDescription": "See jobs that waited more than 3 minutes while a worker was free, or stopped making progress after a worker took them, and pickup waits per pool.",
-        "pickupsCta": "Open pickup budget"
+        "pickupsCta": "Open pickup budget",
+        "workersTitle": "Shared workers",
+        "workersDescription": "See where each of dPanel's shared workers runs and whether it takes jobs, and restart, upgrade, remove or add one.",
+        "workersCta": "Open shared workers"
       },
       "tabs": {
         "profile": "Profile",
@@ -4525,6 +4528,140 @@
         "warmingUp": "Worker presence fills during the first poll after an API restart.",
         "since": "free since {time}",
         "footnote": "Budget: {budget} min to pick up, and {budget} min between progress reports ({longStep} min while one step runs). Checked every 30 s."
+      }
+    },
+    "adminWorkers": {
+      "breadcrumbProfile": "Profile",
+      "breadcrumbAdmin": "Administrator",
+      "badge": "Administrator only",
+      "headerTitle": "Shared workers",
+      "headerDesc": "dPanel's shared worker pool: where each worker runs, whether it is connected and taking jobs, and restart, upgrade or remove it through its server's dPanel Agent. Select dPanel's own workspace: only its servers are checked.",
+      "toolbar": {
+        "refresh": "Check servers again",
+        "add": "Add worker",
+        "checkedAt": "Checked {time}"
+      },
+      "overview": {
+        "connected": "Connected",
+        "connectedHint": "Asked for jobs in the last 90 seconds",
+        "workers": "Workers listed",
+        "workersHint": "On servers, recent installs and seen claiming",
+        "claimed": "Jobs (1h)",
+        "claimedHint": "Claimed by shared workers in the last hour",
+        "unchecked": "Servers not checked",
+        "uncheckedHint": "A worker there is not shown as on it",
+        "warmingUp": "Filling after an API restart"
+      },
+      "list": {
+        "title": "Workers",
+        "empty": "No shared worker is known. Add one with Install on server.",
+        "truncated": "Only the first {count} workers are shown.",
+        "worker": "Worker",
+        "server": "Server",
+        "status": "Status",
+        "executor": "Executor",
+        "slots": "Slots",
+        "slotsValue": "{running} running · {free} free",
+        "jobs": "Jobs (1h)",
+        "jobsValue": "{claimed} claimed · {finished} finished",
+        "lastPickup": "Last pickup {time}",
+        "noPickup": "No pickup in 7 days",
+        "installed": "Installed",
+        "noServer": "Unknown server",
+        "lastSeen": "Last seen {time}",
+        "neverSeen": "Not seen since the API started",
+        "unit": "Unit {state}",
+        "unitUnknown": "Unit state unknown",
+        "versionUnknown": "Unknown",
+        "installedAt": "Settings written {time}",
+        "codeIssued": "Last install code {time}",
+        "by": "by user {id}",
+        "installReason": "Last install stopped: {reason}",
+        "sources": {
+          "server": "On server",
+          "install_record": "Install record only",
+          "seen": "Seen claiming, no install record"
+        },
+        "installActions": {
+          "install_on_server": "Install on server",
+          "install_command": "Copied command"
+        }
+      },
+      "status": {
+        "connected": "Connected",
+        "offline": "Not connected",
+        "unitFailed": "Unit failed",
+        "removing": "Removing",
+        "removed": "Removed"
+      },
+      "removal": {
+        "sent": "Removal sent to the agent",
+        "started": "The installer is removing it",
+        "removed": "Removed from the server",
+        "not_installed": "It was not on the server",
+        "failed": "Removal failed: {reason}",
+        "unknown": "The removal never reported back; check the server"
+      },
+      "servers": {
+        "title": "Servers checked",
+        "checked": "Checked",
+        "problems": {
+          "agent_offline": "Agent not connected",
+          "agent_too_old": "Agent older than v0.1.33",
+          "check_failed": "The agent could not list its workers"
+        }
+      },
+      "actions": {
+        "menu": "Actions for {id}",
+        "restart": "Restart",
+        "restartHint": "Restart dpanel-worker@{id} on its server",
+        "upgrade": "Upgrade",
+        "upgradeHint": "Run Install on server again for this worker",
+        "remove": "Remove",
+        "removeHint": "Uninstall it from its server"
+      },
+      "refusals": {
+        "no_server": "dPanel does not know which server runs it.",
+        "server_not_in_workspace": "Its server is not in the selected workspace.",
+        "agent_offline": "The server's dPanel Agent is not connected.",
+        "agent_too_old": "The server's dPanel Agent is older than v0.1.33.",
+        "not_found_on_server": "It was not found on its server.",
+        "removing": "It is being removed.",
+        "presence_unknown": "dPanel restarted a moment ago and does not know yet which workers are connected.",
+        "last_connected": "It is the last connected shared worker: the pool must never be empty.",
+        "unknown": "Not available now."
+      },
+      "restartDialog": {
+        "title": "Restart {id}?",
+        "message": "dPanel asks the agent on {server} to restart dpanel-worker@{id}. A job the worker is running now stops and is retried. The worker reconnects within a minute.",
+        "confirm": "Restart"
+      },
+      "removeDialog": {
+        "title": "Remove {id} from {server}?",
+        "message": "The agent runs the installer's removal for {id}: its unit stops, and its settings and data are deleted. A job it is running now stops. With the last worker on {server}, the installer's files and its system user are removed too. To use this worker again, install it again.",
+        "confirm": "Remove"
+      },
+      "upgradeDialog": {
+        "title": "Upgrade {id} on {server}?",
+        "message": "dPanel runs Install on server again for {id} on {server}: the latest executor and Python packages are installed and the worker restarts with new settings. A job it is running now stops.",
+        "slots": "Slots",
+        "slotsHint": "Leave empty for the installer's default, or enter the number of jobs this worker should run at once (1-16).",
+        "confirm": "Upgrade",
+        "running": "Installing {id} on {server}…",
+        "close": "Close"
+      },
+      "addDialog": {
+        "title": "Add a shared worker"
+      },
+      "toaster": {
+        "restartSuccess": "{id} restarted",
+        "restartState": "The unit is {state}.",
+        "restartError": "The worker was not restarted",
+        "removeStarted": "Removing {id}",
+        "removeStartedMessage": "The list shows when the removal ends.",
+        "removeError": "The worker was not removed",
+        "upgradeError": "The upgrade did not start",
+        "refreshError": "The servers could not be checked"
       }
     }
   },

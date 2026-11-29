@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowRightIcon,
   BoxesIcon,
+  CpuIcon,
   ListChecksIcon,
   ShieldIcon,
   TimerIcon,
@@ -67,6 +68,13 @@ export default function AdminAccess() {
           description={t('pickupsDescription')}
           cta={t('pickupsCta')}
         />
+        <AdminEntry
+          icon={CpuIcon}
+          to="/administrator/workers"
+          title={t('workersTitle')}
+          description={t('workersDescription')}
+          cta={t('workersCta')}
+        />
       </div>
     </section>
   );
@@ -77,7 +85,8 @@ interface AdminEntryProps {
   to:
     | '/administrator/resources'
     | '/administrator/tasks'
-    | '/administrator/pickups';
+    | '/administrator/pickups'
+    | '/administrator/workers';
   title: string;
   description: string;
   cta: string;

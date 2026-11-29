@@ -23,6 +23,7 @@ import { Route as DocsSectionIndexRouteImport } from './app/docs/$section/index'
 import { Route as DocsIntroIndexRouteImport } from './app/docs/intro/index'
 import { Route as WithAppLayoutAdministratorResourcesIndexRouteImport } from './app/_with-app-layout/administrator/resources/index'
 import { Route as WithAppLayoutAdministratorPickupsIndexRouteImport } from './app/_with-app-layout/administrator/pickups/index'
+import { Route as WithAppLayoutAdministratorWorkersIndexRouteImport } from './app/_with-app-layout/administrator/workers/index'
 import { Route as WithAppLayoutAdministratorTasksIndexRouteImport } from './app/_with-app-layout/administrator/tasks/index'
 import { Route as WithAppLayoutApplicationsIdIndexRouteImport } from './app/_with-app-layout/applications/$id/index'
 import { Route as WithAppLayoutApplicationsCreateIndexRouteImport } from './app/_with-app-layout/applications/create/index'
@@ -121,6 +122,12 @@ const WithAppLayoutAdministratorPickupsIndexRoute =
   WithAppLayoutAdministratorPickupsIndexRouteImport.update({
     id: '/administrator/pickups/',
     path: '/administrator/pickups/',
+    getParentRoute: () => WithAppLayoutRouteRoute,
+  } as any)
+const WithAppLayoutAdministratorWorkersIndexRoute =
+  WithAppLayoutAdministratorWorkersIndexRouteImport.update({
+    id: '/administrator/workers/',
+    path: '/administrator/workers/',
     getParentRoute: () => WithAppLayoutRouteRoute,
   } as any)
 const WithAppLayoutAdministratorTasksIndexRoute =
@@ -287,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/docs/intro/': typeof DocsIntroIndexRoute
   '/administrator/resources/': typeof WithAppLayoutAdministratorResourcesIndexRoute
   '/administrator/pickups/': typeof WithAppLayoutAdministratorPickupsIndexRoute
+  '/administrator/workers/': typeof WithAppLayoutAdministratorWorkersIndexRoute
   '/administrator/tasks/': typeof WithAppLayoutAdministratorTasksIndexRoute
   '/applications/$id/': typeof WithAppLayoutApplicationsIdIndexRoute
   '/applications/create/': typeof WithAppLayoutApplicationsCreateIndexRoute
@@ -326,6 +334,7 @@ export interface FileRoutesByTo {
   '/docs/intro': typeof DocsIntroIndexRoute
   '/administrator/resources': typeof WithAppLayoutAdministratorResourcesIndexRoute
   '/administrator/pickups': typeof WithAppLayoutAdministratorPickupsIndexRoute
+  '/administrator/workers': typeof WithAppLayoutAdministratorWorkersIndexRoute
   '/administrator/tasks': typeof WithAppLayoutAdministratorTasksIndexRoute
   '/applications/$id': typeof WithAppLayoutApplicationsIdIndexRoute
   '/applications/create': typeof WithAppLayoutApplicationsCreateIndexRoute
@@ -367,6 +376,7 @@ export interface FileRoutesById {
   '/docs/intro/': typeof DocsIntroIndexRoute
   '/_with-app-layout/administrator/resources/': typeof WithAppLayoutAdministratorResourcesIndexRoute
   '/_with-app-layout/administrator/pickups/': typeof WithAppLayoutAdministratorPickupsIndexRoute
+  '/_with-app-layout/administrator/workers/': typeof WithAppLayoutAdministratorWorkersIndexRoute
   '/_with-app-layout/administrator/tasks/': typeof WithAppLayoutAdministratorTasksIndexRoute
   '/_with-app-layout/applications/$id/': typeof WithAppLayoutApplicationsIdIndexRoute
   '/_with-app-layout/applications/create/': typeof WithAppLayoutApplicationsCreateIndexRoute
@@ -408,6 +418,7 @@ export interface FileRouteTypes {
     | '/docs/intro/'
     | '/administrator/resources/'
     | '/administrator/pickups/'
+    | '/administrator/workers/'
     | '/administrator/tasks/'
     | '/applications/$id/'
     | '/applications/create/'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/docs/intro'
     | '/administrator/resources'
     | '/administrator/pickups'
+    | '/administrator/workers'
     | '/administrator/tasks'
     | '/applications/$id'
     | '/applications/create'
@@ -487,6 +499,7 @@ export interface FileRouteTypes {
     | '/docs/intro/'
     | '/_with-app-layout/administrator/resources/'
     | '/_with-app-layout/administrator/pickups/'
+    | '/_with-app-layout/administrator/workers/'
     | '/_with-app-layout/administrator/tasks/'
     | '/_with-app-layout/applications/$id/'
     | '/_with-app-layout/applications/create/'
@@ -622,6 +635,13 @@ declare module '@tanstack/react-router' {
       path: '/administrator/pickups'
       fullPath: '/administrator/pickups/'
       preLoaderRoute: typeof WithAppLayoutAdministratorPickupsIndexRouteImport
+      parentRoute: typeof WithAppLayoutRouteRoute
+    }
+    '/_with-app-layout/administrator/workers/': {
+      id: '/_with-app-layout/administrator/workers/'
+      path: '/administrator/workers'
+      fullPath: '/administrator/workers/'
+      preLoaderRoute: typeof WithAppLayoutAdministratorWorkersIndexRouteImport
       parentRoute: typeof WithAppLayoutRouteRoute
     }
     '/_with-app-layout/administrator/tasks/': {
@@ -803,6 +823,7 @@ interface WithAppLayoutRouteRouteChildren {
   WithAppLayoutTeamsIndexRoute: typeof WithAppLayoutTeamsIndexRoute
   WithAppLayoutAdministratorResourcesIndexRoute: typeof WithAppLayoutAdministratorResourcesIndexRoute
   WithAppLayoutAdministratorPickupsIndexRoute: typeof WithAppLayoutAdministratorPickupsIndexRoute
+  WithAppLayoutAdministratorWorkersIndexRoute: typeof WithAppLayoutAdministratorWorkersIndexRoute
   WithAppLayoutAdministratorTasksIndexRoute: typeof WithAppLayoutAdministratorTasksIndexRoute
   WithAppLayoutApplicationsIdIndexRoute: typeof WithAppLayoutApplicationsIdIndexRoute
   WithAppLayoutApplicationsCreateIndexRoute: typeof WithAppLayoutApplicationsCreateIndexRoute
@@ -838,6 +859,8 @@ const WithAppLayoutRouteRouteChildren: WithAppLayoutRouteRouteChildren = {
     WithAppLayoutAdministratorResourcesIndexRoute,
   WithAppLayoutAdministratorPickupsIndexRoute:
     WithAppLayoutAdministratorPickupsIndexRoute,
+  WithAppLayoutAdministratorWorkersIndexRoute:
+    WithAppLayoutAdministratorWorkersIndexRoute,
   WithAppLayoutAdministratorTasksIndexRoute:
     WithAppLayoutAdministratorTasksIndexRoute,
   WithAppLayoutApplicationsIdIndexRoute: WithAppLayoutApplicationsIdIndexRoute,
