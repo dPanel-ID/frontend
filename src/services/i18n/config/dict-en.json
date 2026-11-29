@@ -4687,7 +4687,19 @@
         "filteredTitle": "No matches",
         "filteredBody": "No conversation title contains your search.",
         "clearSearch": "Clear search",
-        "limitNote": "Showing your {count} most recent conversations."
+        "limitNote": "Showing your {count} most recent conversations.",
+        "moreActions": "More actions for {title}",
+        "delete": {
+          "menuItem": "Delete conversation",
+          "confirmTitle": "Delete this conversation?",
+          "confirmDescription": "“{title}” and its messages are removed from your history. Any actions in it still waiting for your approval are cancelled.",
+          "confirm": "Delete conversation",
+          "cancel": "Cancel",
+          "deleted": "Deleted “{title}”.",
+          "alreadyGone": "“{title}” was already deleted, so it is gone from your history.",
+          "stillWorking": "This conversation is still working. Try again when it finishes.",
+          "failedTitle": "Could not delete “{title}”"
+        }
       },
       "conversation": {
         "label": "Conversation",

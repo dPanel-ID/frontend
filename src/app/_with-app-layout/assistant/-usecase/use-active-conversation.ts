@@ -36,6 +36,15 @@ export default function useActiveConversation(
     navigate(null, { replace: urlConversationId === null });
   }, [navigate, urlConversationId]);
 
+  /**
+   * The open conversation was deleted: opens an empty chat in its place,
+   * replacing the history entry so Back never returns to it.
+   */
+  const leaveDeletedConversation = useCallback(() => {
+    setNewChatSequence((value) => value + 1);
+    navigate(null, { replace: true });
+  }, [navigate]);
+
   /** The chat started (or was handed) a conversation of its own. */
   const adoptConversation = useCallback(
     (conversationId: string | null) => {
@@ -51,6 +60,7 @@ export default function useActiveConversation(
     conversationId: urlConversationId,
     openConversation,
     startNewConversation,
+    leaveDeletedConversation,
     adoptConversation,
   };
 }

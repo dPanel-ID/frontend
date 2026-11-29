@@ -88,3 +88,9 @@ export interface AiMessageV1 {
 export interface AiConversationDetailV1 extends AiConversationV1 {
   messages?: AiMessageV1[] | null;
 }
+
+/** The answer to deleting a conversation. */
+export interface AiConversationDeletedV1 {
+  id?: string;
+  deleted?: boolean;
+}

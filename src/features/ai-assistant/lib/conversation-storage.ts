@@ -32,6 +32,13 @@ export function writeLastConversationId(conversationId: string | null) {
   }
 }
 
+/** Forgets the remembered conversation when it is the one that was deleted. */
+export function forgetLastConversationId(conversationId: string) {
+  if (readLastConversationId() === conversationId) {
+    writeLastConversationId(null);
+  }
+}
+
 function readLocalStorage(key: string): string | null {
   try {
     return window.localStorage.getItem(key);

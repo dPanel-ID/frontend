@@ -4688,7 +4688,19 @@
         "filteredTitle": "Tidak ada yang cocok",
         "filteredBody": "Tidak ada judul percakapan yang memuat pencarian Anda.",
         "clearSearch": "Hapus pencarian",
-        "limitNote": "Menampilkan {count} percakapan terbaru Anda."
+        "limitNote": "Menampilkan {count} percakapan terbaru Anda.",
+        "moreActions": "Tindakan lain untuk {title}",
+        "delete": {
+          "menuItem": "Hapus percakapan",
+          "confirmTitle": "Hapus percakapan ini?",
+          "confirmDescription": "“{title}” beserta pesannya dihapus dari riwayat Anda. Tindakan di dalamnya yang masih menunggu persetujuan Anda dibatalkan.",
+          "confirm": "Hapus percakapan",
+          "cancel": "Batal",
+          "deleted": "“{title}” dihapus.",
+          "alreadyGone": "“{title}” sudah dihapus sebelumnya, jadi tidak ada lagi di riwayat Anda.",
+          "stillWorking": "Percakapan ini masih berjalan. Coba lagi setelah selesai.",
+          "failedTitle": "Tidak dapat menghapus “{title}”"
+        }
       },
       "conversation": {
         "label": "Percakapan",

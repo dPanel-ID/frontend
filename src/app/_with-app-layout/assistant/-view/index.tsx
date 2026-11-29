@@ -1,10 +1,12 @@
 import { useId, useState } from 'react';
 
 import { ApiAi } from '@/shared/api';
+import type { DTOs } from '@/shared/api';
 
 import { toHistoryItems } from '../-lib/history';
 import useActiveConversation from '../-usecase/use-active-conversation';
 import type { NavigateToConversation } from '../-usecase/use-active-conversation';
+import useDeleteConversation from '../-usecase/use-delete-conversation';
 
 import ConversationPane from './ConversationPane';
 import Header from './Header';
@@ -28,14 +30,21 @@ export default function AssistantView(props: Props) {
     options: { silentRefresh: true },
   });
 
+  // Deleted rows leave at once, before the list is fetched again.
+  const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const withoutRemoved = (data: DTOs.AiConversationV1[]) =>
+    toHistoryItems(data).filter((item) => !removedIds.has(item.id));
+
   const list: HistoryListState = (() => {
     if (conversations.$status === 'success') {
-      return { status: 'success', items: toHistoryItems(conversations) };
+      return { status: 'success', items: withoutRemoved(conversations) };
     }
     if (conversations.$status === 'loading' && conversations.prevData) {
       return {
         status: 'success',
-        items: toHistoryItems(conversations.prevData),
+        items: withoutRemoved(conversations.prevData),
       };
     }
     if (conversations.$status === 'failed') return { status: 'failed' };
@@ -44,6 +53,16 @@ export default function AssistantView(props: Props) {
 
   const refreshHistory = () =>
     refetchConversations({ abortInFlight: false, background: true });
+
+  const deletion = useDeleteConversation({
+    onRemoved: (conversationId) => {
+      setRemovedIds((prev) => new Set(prev).add(conversationId));
+      if (conversationId === active.conversationId) {
+        active.leaveDeletedConversation();
+      }
+      refreshHistory();
+    },
+  });
 
   const activeTitle =
     list.status === 'success'
@@ -82,6 +101,8 @@ export default function AssistantView(props: Props) {
           onOpen={handleOpen}
           onNew={handleNew}
           onRetry={() => refetchConversations({ abortInFlight: true })}
+          onDelete={deletion.requestDelete}
+          deletingId={deletion.deletingId}
           onClose={() => setIsHistoryOpen(false)}
         />
         <ConversationPane

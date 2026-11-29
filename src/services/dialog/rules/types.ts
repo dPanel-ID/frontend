@@ -41,6 +41,8 @@ export interface DialogActionOk {
 export interface DialogActionFreeform {
   label: string;
   isPrimary?: boolean;
+  /** Styles a primary action as destructive (red), e.g. "Delete conversation". */
+  isDestructive?: boolean;
   persistAfterAction?: boolean;
   onClick?: ActHandler;
 }

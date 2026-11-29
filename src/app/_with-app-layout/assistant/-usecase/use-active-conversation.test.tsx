@@ -109,4 +109,13 @@ describe('useActiveConversation', () => {
     act(() => view.result.current.adoptConversation(A));
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it('clears ?c= in place when the open conversation is deleted', () => {
+    const { view, history } = setup(A);
+    const keyBefore = view.result.current.chatKey;
+    act(() => view.result.current.leaveDeletedConversation());
+    expect(history).toEqual([{ id: null, replace: true }]);
+    expect(view.result.current.conversationId).toBeNull();
+    expect(view.result.current.chatKey).not.toBe(keyBefore);
+  });
 });

@@ -12,6 +12,7 @@ import {
   flowCtaClassName,
 } from '@/shared/presentation/organisms/FlowHero';
 
+import { HistoryItemMenu } from '../-presentation/HistoryItemMenu';
 import { HistoryStates } from '../-presentation/HistoryStates';
 import { filterHistory, groupHistory } from '../../-lib/history';
 import type { HistoryItem } from '../../-rules/history';
@@ -32,6 +33,10 @@ interface Props {
   onOpen: (conversationId: string) => void;
   onNew: () => void;
   onRetry: () => void;
+  /** Asks to delete a conversation; `title` is the one the row shows. */
+  onDelete: (item: HistoryItem, title: string) => void;
+  /** The conversation being deleted right now, if any. */
+  deletingId: string | null;
   /** Phones only: closes the history and shows the chat again. */
   onClose: () => void;
 }
@@ -65,6 +70,8 @@ export default function HistoryPane(props: Props) {
     onOpen,
     onNew,
     onRetry,
+    onDelete,
+    deletingId,
     onClose,
   } = props;
 
@@ -104,14 +111,15 @@ export default function HistoryPane(props: Props) {
                 const title =
                   item.title || t('page.assistant.history.untitled');
                 return (
-                  <li key={item.id}>
+                  <li key={item.id} className="group relative">
                     <button
                       type="button"
                       onClick={() => onOpen(item.id)}
                       aria-current={isActive ? 'page' : undefined}
                       title={title}
                       className={cn(
-                        'flex w-full flex-col gap-0.5 rounded-lg border border-transparent px-3 py-2 text-left transition-colors',
+                        // pr-10 keeps the title clear of the "more" button.
+                        'flex w-full flex-col gap-0.5 rounded-lg border border-transparent py-2 pl-3 pr-10 text-left transition-colors',
                         'hover:bg-accent/20 focus-visible:outline-hidden focus-visible:ring-2',
                         FLOW_ACCENTS.sky.ring,
                         isActive && FLOW_ACCENTS.sky.selected,
@@ -125,6 +133,12 @@ export default function HistoryPane(props: Props) {
                         {formatTime(item, group.key !== 'earlier')}
                       </span>
                     </button>
+                    <HistoryItemMenu
+                      title={title}
+                      isDeleting={deletingId === item.id}
+                      onDelete={() => onDelete(item, title)}
+                      className="absolute right-1.5 top-1.5"
+                    />
                   </li>
                 );
               })}
