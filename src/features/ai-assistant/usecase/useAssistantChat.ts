@@ -17,9 +17,29 @@ import {
 } from '../lib/conversation-storage';
 import { pollTurn } from '../lib/poll-turn';
 import type { ChatAction, ChatEntry, ChatSecret } from '../rules/types';
-import { ChatInputSchema } from '../rules/types';
+import { CONVERSATION_ID_PATTERN, ChatInputSchema } from '../rules/types';
 
-type HistoryState = 'loading' | 'ready';
+type HistoryState = 'loading' | 'ready' | 'missing';
+
+export interface AssistantChatOptions {
+  /**
+   * The conversation to open. Left out, the chat resumes the last
+   * conversation of the current workspace (the drawer); `null` starts a new
+   * one (the full page, which keeps the conversation in its URL).
+   */
+  conversationId?: string | null;
+  /** Called when the chat starts, adopts or leaves a conversation. */
+  onConversationChange?: (conversationId: string | null) => void;
+  /** Called when an answer finished, so a history list can refresh. */
+  onTurnSettled?: () => void;
+}
+
+function initialConversation(requested: string | null | undefined) {
+  if (requested === undefined) return readLastConversationId();
+  return requested && CONVERSATION_ID_PATTERN.test(requested)
+    ? requested
+    : null;
+}
 
 let entrySequence = 0;
 const nextId = (prefix: string) => `${prefix}-${Date.now()}-${++entrySequence}`;
@@ -40,26 +60,38 @@ function toActions(result: DTOs.AiChatResultV1): ChatAction[] {
 }
 
 /**
- * Drives one assistant conversation: restores the last conversation of the
- * current workspace, sends messages, and approves or rejects the changes the
- * assistant proposes. Turns run asynchronously on the server and are polled.
+ * Drives one assistant conversation: opens the requested conversation (or
+ * the last one of the current workspace), sends messages, and approves or
+ * rejects the changes the assistant proposes. Turns run asynchronously on
+ * the server and are polled. Shared by the drawer and the full page.
  */
-export default function useAssistantChat() {
+export default function useAssistantChat(options: AssistantChatOptions = {}) {
   const t = useDevetekTranslations();
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  // The stored conversation is read once, at mount.
-  const [initialConversationId] = useState(readLastConversationId);
+  // The conversation to open is read once, at mount; a different one
+  // mounts a new chat.
+  const [initialConversationId] = useState(() =>
+    initialConversation(options.conversationId),
+  );
   const [history, setHistory] = useState<HistoryState>(
     initialConversationId ? 'loading' : 'ready',
   );
   const [isSending, setIsSending] = useState(false);
   const refConversationId = useRef<string | null>(null);
+  // Callbacks are read through a ref so a parent re-render never restarts
+  // a turn or the history load.
+  const refOptions = useRef(options);
+  useEffect(() => {
+    refOptions.current = options;
+  });
 
   const rememberConversation = useCallback((id: string | null) => {
+    const changed = refConversationId.current !== id;
     refConversationId.current = id;
     setConversationId(id);
     writeLastConversationId(id);
+    if (changed) refOptions.current.onConversationChange?.(id);
   }, []);
 
   useEffect(() => {
@@ -76,11 +108,13 @@ export default function useAssistantChat() {
           refConversationId.current = initialConversationId;
           setConversationId(initialConversationId);
           setEntries(toChatEntries(response));
+          writeLastConversationId(initialConversationId);
+          setHistory('ready');
         } else {
           // Gone or not in this workspace any more: start fresh.
           writeLastConversationId(null);
+          setHistory('missing');
         }
-        setHistory('ready');
       });
 
     return () => {
@@ -126,6 +160,7 @@ export default function useAssistantChat() {
             ? getApiErrorDetail(started.error)
             : t('sidepanel.aiAssistant.failedGeneric'),
         );
+        refOptions.current.onTurnSettled?.();
         return null;
       }
       if (started.conversation_id)
@@ -135,6 +170,7 @@ export default function useAssistantChat() {
         started.turn_id,
         t('sidepanel.aiAssistant.failedGeneric'),
       );
+      refOptions.current.onTurnSettled?.();
       if (!outcome.ok) {
         fail(outcome.error);
         // An approved change can have run before the assistant's report
@@ -295,12 +331,16 @@ export default function useAssistantChat() {
     if (isSending) return;
     rememberConversation(null);
     setEntries([]);
+    setHistory('ready');
   }, [isSending, rememberConversation]);
 
   return {
     entries,
     conversationId,
     isLoadingHistory: history === 'loading',
+    /** The requested conversation could not be opened; a new one starts. */
+    isMissingConversation:
+      history === 'missing' && options.conversationId !== undefined,
     isSending,
     send,
     retry,

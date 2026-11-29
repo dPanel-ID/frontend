@@ -4667,6 +4667,46 @@
         "upgradeError": "The upgrade did not start",
         "refreshError": "The servers could not be checked"
       }
+    },
+    "assistant": {
+      "headerTitle": "Assistant",
+      "headerDescription": "Ask dPanel about your servers, applications and domains in plain words. It works in your current workspace, and nothing changes until you approve it.",
+      "history": {
+        "title": "Conversations",
+        "newConversation": "New conversation",
+        "searchLabel": "Search conversations",
+        "searchPlaceholder": "Search conversations",
+        "groups": {
+          "today": "Today",
+          "yesterday": "Yesterday",
+          "earlier": "Earlier"
+        },
+        "untitled": "Untitled conversation",
+        "emptyTitle": "No conversations yet",
+        "emptyBody": "Ask the assistant a question; your conversations in this workspace are listed here.",
+        "filteredTitle": "No matches",
+        "filteredBody": "No conversation title contains your search.",
+        "clearSearch": "Clear search",
+        "limitNote": "Showing your {count} most recent conversations.",
+        "moreActions": "More actions for {title}",
+        "delete": {
+          "menuItem": "Delete conversation",
+          "confirmTitle": "Delete this conversation?",
+          "confirmDescription": "“{title}” and its messages are removed from your history. Any actions in it still waiting for your approval are cancelled. This can’t be undone.",
+          "confirm": "Delete conversation",
+          "cancel": "Cancel",
+          "deleted": "Deleted “{title}”.",
+          "alreadyGone": "“{title}” was already deleted, so it is gone from your history.",
+          "stillWorking": "This conversation is still working. Try again when it finishes.",
+          "failedTitle": "Could not delete “{title}”"
+        }
+      },
+      "conversation": {
+        "label": "Conversation",
+        "newTitle": "New conversation",
+        "showHistory": "Conversations",
+        "hideHistory": "Back to chat"
+      }
     }
   },
   "widget": {
@@ -5586,7 +5626,9 @@
         "secretInputsHint": "Type the secret values below. They are sent with your approval only and never shown to the assistant.",
         "revealSecret": "Show value",
         "hideSecret": "Hide value"
-      }
+      },
+      "openFullPage": "Open full page",
+      "conversationMissing": "This conversation could not be opened. It may belong to another workspace or no longer exist; sending a message starts a new one."
     },
     "firewallRule": {
       "title": "Add rule",
@@ -5958,7 +6000,9 @@
       "switchToDark": "Switch to dark mode",
       "switchToLight": "Switch to light mode",
       "switchLanguage": "Change language"
-    }
+    },
+    "assistant": "Assistant",
+    "assistantChat": "Chat"
   },
   "entities": {
     "server": {

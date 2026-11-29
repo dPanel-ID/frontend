@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
 import {
   ArrowDownIcon,
+  CircleAlertIcon,
+  Maximize2Icon,
   MessageSquarePlusIcon,
   SendHorizontalIcon,
 } from 'lucide-react';
@@ -24,6 +26,7 @@ import {
 import type { ScrollReason } from '../lib/scroll-follow';
 import type { ChatAction, ChatEntry } from '../rules/types';
 import useAssistantChat from '../usecase/useAssistantChat';
+import type { AssistantChatOptions } from '../usecase/useAssistantChat';
 
 import EmptyIntro from './-presentation/EmptyIntro';
 import MessageBubble from './-presentation/MessageBubble';
@@ -69,10 +72,26 @@ function restoreAnchor(
   return true;
 }
 
-/** The conversation itself; mounted only for a signed-in user when the assistant is reachable. */
-export default function ChatBody() {
+export interface ChatBodyProps extends AssistantChatOptions {
+  /**
+   * Hides the "New conversation" button above the messages, for a host
+   * that offers its own (the full page's history list).
+   */
+  hideNewConversation?: boolean;
+  /** Shows an "Open full page" button that hands the conversation over. */
+  onOpenFullPage?: (conversationId: string | null) => void;
+}
+
+/**
+ * The conversation itself; mounted only for a signed-in user when the
+ * assistant is reachable. The drawer and the full page both render it,
+ * inside a flex column that gives it its height.
+ */
+export default function ChatBody(props: ChatBodyProps) {
+  const { hideNewConversation, onOpenFullPage, ...chatOptions } = props;
   const t = useDevetekTranslations();
-  const chat = useAssistantChat();
+  const inputId = useId();
+  const chat = useAssistantChat(chatOptions);
   const [draft, setDraft] = useState('');
   const refScroll = useRef<HTMLDivElement>(null);
   const refInput = useRef<HTMLTextAreaElement>(null);
@@ -196,21 +215,38 @@ export default function ChatBody() {
     void chat.decide(action, approve, secrets);
   };
 
+  const showNewConversation = !hideNewConversation && chat.entries.length > 0;
+
   return (
     <>
-      {chat.entries.length > 0 && (
-        <div className="flex justify-end px-4 pb-2">
-          <Button
-            size="xs"
-            buttonColor="secondary"
-            disabled={chat.isSending}
-            onClick={startNewConversation}
-            aria-label={t('sidepanel.aiAssistant.newConversation')}
-            title={t('sidepanel.aiAssistant.newConversation')}
-          >
-            <MessageSquarePlusIcon aria-hidden />
-            {t('sidepanel.aiAssistant.newConversation')}
-          </Button>
+      {(showNewConversation || onOpenFullPage) && (
+        <div className="flex justify-end gap-2 px-4 pb-2">
+          {onOpenFullPage && (
+            <Button
+              size="xs"
+              buttonColor="secondary"
+              buttonStyle="outline"
+              onClick={() => onOpenFullPage(chat.conversationId)}
+              aria-label={t('sidepanel.aiAssistant.openFullPage')}
+              title={t('sidepanel.aiAssistant.openFullPage')}
+            >
+              <Maximize2Icon aria-hidden />
+              {t('sidepanel.aiAssistant.openFullPage')}
+            </Button>
+          )}
+          {showNewConversation && (
+            <Button
+              size="xs"
+              buttonColor="secondary"
+              disabled={chat.isSending}
+              onClick={startNewConversation}
+              aria-label={t('sidepanel.aiAssistant.newConversation')}
+              title={t('sidepanel.aiAssistant.newConversation')}
+            >
+              <MessageSquarePlusIcon aria-hidden />
+              {t('sidepanel.aiAssistant.newConversation')}
+            </Button>
+          )}
         </div>
       )}
 
@@ -227,6 +263,16 @@ export default function ChatBody() {
               <Shimmer className="ml-auto h-9 w-2/3 rounded-xl" />
               <Shimmer className="h-16 w-full rounded-xl" />
             </div>
+          )}
+
+          {chat.isMissingConversation && chat.entries.length === 0 && (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
+            >
+              <CircleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {t('sidepanel.aiAssistant.conversationMissing')}
+            </p>
           )}
 
           {!chat.isLoadingHistory && chat.entries.length === 0 && (
@@ -267,12 +313,12 @@ export default function ChatBody() {
       />
 
       <Layout.Cta className="gap-2 border-t pt-3">
-        <label htmlFor="ai-assistant-input" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           {t('sidepanel.aiAssistant.inputLabel')}
         </label>
         <div className="flex items-end gap-2">
           <TextArea
-            id="ai-assistant-input"
+            id={inputId}
             ref={refInput}
             rows={2}
             maxLength={MAX_LENGTH}

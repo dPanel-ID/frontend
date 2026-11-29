@@ -52,7 +52,8 @@ export default function DialogController(): JSX.Element {
     if (dialogPayload == null) return null;
 
     const renderActionButton = (payload: DialogActionFreeform) => {
-      const { label, isPrimary, onClick, persistAfterAction } = payload;
+      const { label, isPrimary, isDestructive, onClick, persistAfterAction } =
+        payload;
 
       const handleClick = async () => {
         setIsLoading(true);
@@ -74,7 +75,9 @@ export default function DialogController(): JSX.Element {
               hasManyActions,
           })}
           key={label}
-          variant={isPrimary ? 'default' : 'secondary'}
+          variant={
+            isDestructive ? 'destructive' : isPrimary ? 'default' : 'secondary'
+          }
           onClick={handleClick}
         >
           {label}

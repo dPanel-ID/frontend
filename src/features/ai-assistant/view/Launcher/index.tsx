@@ -1,16 +1,22 @@
+import { useLocation } from '@tanstack/react-router';
 import { MessageCircleIcon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 
+import { isAssistantPath } from '../../lib/assistant-route';
 import { useAssistantSidepanel } from '../../sidepanel';
 
 /**
- * The floating "Ask dPanel" button, fixed at the bottom right of every page.
- * Sign-in and availability are handled inside the panel it opens.
+ * The floating "Ask dPanel" button, fixed at the bottom right of every page
+ * except the full-page assistant, which already is the chat. Sign-in and
+ * availability are handled inside the panel it opens.
  */
 export default function AssistantLauncher() {
   const t = useDevetekTranslations();
   const [openSidepanel] = useAssistantSidepanel();
+  const { pathname } = useLocation();
+
+  if (isAssistantPath(pathname)) return null;
 
   const label = t('sidepanel.aiAssistant.launcher');
 

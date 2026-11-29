@@ -21,5 +21,9 @@ export interface LinkWrapperProps {
   className?: string;
   url: string;
   children: ReactNode;
+  /** Marks the link as the current page for assistive technology. */
+  active?: boolean;
+  /** Accessible name when the link shows only an icon. */
+  ariaLabel?: string;
   onClick?: () => void;
 }
