@@ -214,8 +214,12 @@ export function WorkerTable(props: WorkerTableProps) {
                         })}
                         {row.install.action &&
                           ` · ${t(`list.installActions.${row.install.action}`)}`}
-                        {row.install.by &&
-                          ` · ${t('list.by', { id: row.install.by })}`}
+                        {row.install.byKnown &&
+                          ` · ${
+                            row.install.byName
+                              ? t('list.by', { name: row.install.byName })
+                              : t('list.byUnknown')
+                          }`}
                       </span>
                     )}
                     {row.install.reasonText && (

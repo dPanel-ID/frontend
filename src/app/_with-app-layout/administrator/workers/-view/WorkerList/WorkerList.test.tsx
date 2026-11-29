@@ -88,6 +88,7 @@ const rows = toSharedWorkerRows([
     install: {
       action: 'install_on_server',
       code_issued_at: '2026-11-29T08:00:00Z',
+      by_user: { id: '7897268911411869309', fullname: 'Prakasa' },
     },
     actions: { restart: true, upgrade: true, remove: true },
   },
@@ -134,6 +135,10 @@ describe('the shared worker list', () => {
     expect(
       within(one).getByText(`${t('list.jobsValue')}{"claimed":4,"finished":3}`),
     ).toBeTruthy();
+
+    // The issuer is named, never shown by ID.
+    expect(one.textContent).toContain(`${t('list.by')}{"name":"Prakasa"}`);
+    expect(one.textContent).not.toContain('7897268911411869309');
 
     // A worker only seen claiming is listed, with no server.
     const legacy = screen.getByTestId('worker-worker-09@');
