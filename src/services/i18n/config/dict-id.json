@@ -1434,7 +1434,10 @@
             "portUsed": "Port {port} sudah digunakan di server ini.",
             "usedPorts": "Port yang sudah digunakan",
             "noPorts": "Tidak ada port terpakai yang dilaporkan.",
-            "portLocked": "Tetap setelah aplikasi dibuat: load balancer dan server yang sudah di-deploy memakai port ini."
+            "portLocked": "Tetap setelah aplikasi dibuat: load balancer dan server yang sudah di-deploy memakai port ini.",
+            "buildTimeout": "Batas waktu build",
+            "buildTimeoutHint": "Build pertama paling lama: belum ada cache, dan bahasa yang dikompilasi seperti Rust, Go atau build Node yang besar bisa butuh 20 menit atau lebih. Otomatis memberi hingga 1 jam untuk deployment pertama dan 20 menit sesudahnya. Deployment yang lebih lama akan dihentikan. Anda bisa mengubahnya nanti di Pengaturan.",
+            "buildTimeoutAutomatic": "Otomatis"
           }
         },
         "step5": {
@@ -1525,7 +1528,9 @@
             "processesNone": "Mati",
             "releaseFolders": "Folder rilis",
             "releaseFoldersOn": "Aktif, menyimpan {count} rilis",
-            "releaseFoldersOff": "Mati"
+            "releaseFoldersOff": "Mati",
+            "buildTimeout": "Batas waktu build",
+            "buildTimeoutAutomatic": "Otomatis (hingga 1 jam untuk build pertama)"
           }
         }
       },

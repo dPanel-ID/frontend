@@ -4,6 +4,7 @@ import {
   ChevronRightIcon,
   FileIcon,
   FolderIcon,
+  HourglassIcon,
   ListPlusIcon,
   PlugZapIcon,
   SearchIcon,
@@ -12,6 +13,11 @@ import {
 } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
+
+import {
+  BUILD_TIMEOUT_PRESETS,
+  formatBuildTimeout,
+} from '@/entities/application/lib/build-timeout';
 
 import { ApiGitFile, ApiServer } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
@@ -315,6 +321,8 @@ export function CommandSettingsSection(props: { portState: CommandPortState }) {
               );
             })}
           </div>
+
+          {flowMode === 'create' && <BuildTimeoutField />}
         </section>
 
         <section className="grid gap-4">
@@ -418,6 +426,68 @@ export function CommandSettingsSection(props: { portState: CommandPortState }) {
         onSelectCommand={handleSelectCommand}
       />
     </>
+  );
+}
+
+// The first build is the slowest (runtimes are installed and nothing is
+// cached), so the API gives it a longer limit unless one is chosen here.
+// Existing applications change it under Settings.
+function BuildTimeoutField() {
+  const t = useDevetekTranslations(
+    'page.applicationsCreate.wizard.step4.sectionCommands',
+  );
+  const [buildTimeout, setBuildTimeout] = useFormStore((s) => [
+    s.buildTimeout,
+    s.setBuildTimeout,
+  ]);
+  const options = ['', ...BUILD_TIMEOUT_PRESETS];
+
+  return (
+    <div className="grid gap-2 border-t px-4 py-3">
+      <div>
+        <span
+          id="build-timeout-label"
+          className="flex items-center gap-2 text-sm font-semibold"
+        >
+          <HourglassIcon className="size-4 text-primary/70" />
+          {t('buildTimeout')}
+        </span>
+        <p
+          id="build-timeout-hint"
+          className="mt-1 text-xs text-muted-foreground"
+        >
+          {t('buildTimeoutHint')}
+        </p>
+      </div>
+      <div
+        role="radiogroup"
+        aria-labelledby="build-timeout-label"
+        aria-describedby="build-timeout-hint"
+        className="flex flex-wrap gap-1 rounded-lg border bg-background/60 p-1"
+      >
+        {options.map((value) => {
+          const isActive = buildTimeout === value;
+          return (
+            <button
+              key={value || 'automatic'}
+              type="button"
+              role="radio"
+              aria-checked={isActive}
+              onClick={() => setBuildTimeout(value)}
+              className={cn(
+                'flex-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50',
+                isActive
+                  ? 'bg-card text-primary shadow-sm ring-1 ring-sky-400/40'
+                  : 'text-muted-foreground hover:text-primary',
+              )}
+            >
+              {value ? formatBuildTimeout(value) : t('buildTimeoutAutomatic')}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

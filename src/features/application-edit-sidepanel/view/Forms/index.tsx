@@ -14,6 +14,8 @@ import { useController } from 'react-hook-form';
 
 import { useDevetekTranslations } from '@/services/i18n';
 
+import { formatBuildTimeout } from '@/entities/application/lib/build-timeout';
+
 import { cn } from '@/shared/libs/tailwind/cn';
 import { Input } from '@/shared/presentation/atoms/Input';
 
@@ -142,7 +144,7 @@ function SectionBuild() {
                     : 'text-muted-foreground hover:text-primary',
                 )}
               >
-                {value ? formatDuration(value) : t('default')}
+                {value ? formatBuildTimeout(value) : t('default')}
               </button>
             );
           })}
@@ -210,17 +212,6 @@ function SectionFixed() {
 }
 
 /** "90m" -> "1 h 30 min", "15m" -> "15 min". */
-function formatDuration(value: string) {
-  const match = /^(?:(\d+)h)?(?:(\d+)m)?$/.exec(value);
-  if (!match) return value;
-  const total = Number(match[1] ?? 0) * 60 + Number(match[2] ?? 0);
-  const hours = Math.floor(total / 60);
-  const minutes = total % 60;
-  if (hours && minutes) return `${hours} h ${minutes} min`;
-  if (hours) return `${hours} h`;
-  return `${minutes} min`;
-}
-
 function Section(props: {
   icon: LucideIcon;
   title: string;

@@ -123,6 +123,7 @@ export default function useHandleDeploy() {
       appDomain,
       appName,
       appBuildCommand,
+      buildTimeout,
       appRunCommand,
       appPort = 0,
       appSourceBundleIdent,
@@ -214,6 +215,7 @@ export default function useHandleDeploy() {
         appBuildCommand: appBuildCommand
           .map((command) => command.trim())
           .filter(Boolean),
+        buildTimeout,
         appRunCommand,
         repoOrganization: repoOrganization || '',
         appDomain,
