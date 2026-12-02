@@ -118,6 +118,9 @@ export const REMOTE_BUILD_ERROR_CODES = [
   'timed_out',
   'run_ended',
   'build_failed',
+  'action_failed',
+  'output_refused',
+  // Builds made before the output moved to release assets.
   'artifact_refused',
   'approval_timed_out',
   'approval_rejected',

@@ -1311,7 +1311,7 @@
             "missing": "Not added yet",
             "pending_pr": "Pull request open",
             "ready": "Ready",
-            "outdated": "Update available",
+            "outdated": "Update required",
             "customised": "Changed by hand"
           },
           "stateHint": {
@@ -1319,7 +1319,7 @@
             "missing": "Add the file to your repository before the next deploy.",
             "pending_pr": "Merge the pull request on GitHub, then deploy.",
             "ready": "The file is in your repository. Deploys build on GitHub Actions.",
-            "outdated": "A newer version of the file is available. The one you have still works for now.",
+            "outdated": "dPanel no longer accepts this older version of the file, so deploys build on your server or stop, as you chose. Update it by pull request, or copy the new file into your repository.",
             "customised": "The file was changed by hand. dPanel still uses it."
           },
           "addByPullRequest": "Add the workflow by pull request",
@@ -1400,7 +1400,8 @@
           "prebuilt": "Built on GitHub",
           "server": "Fell back to the server",
           "stopped": "Deploy stopped",
-          "superseded": "Replaced by a newer deploy"
+          "superseded": "Replaced by a newer deploy",
+          "pending": "Waiting for the build"
         },
         "errorHint": {
           "workflow_missing": "Add the workflow file to your repository from Settings, on both the default branch and the branch you deploy.",
@@ -1416,7 +1417,26 @@
           "approval_timed_out": "Nobody approved the GitHub environment in time. Approve it on GitHub during the next deploy.",
           "approval_rejected": "The GitHub environment approval was rejected.",
           "target_unsupported": "GitHub cannot build for this server's system. Build on your server instead.",
-          "repository_changed": "The repository changed on GitHub. Save the build location again in Settings."
+          "repository_changed": "The repository changed on GitHub. Save the build location again in Settings.",
+          "action_failed": "The build step failed outside your own commands. Open the run on GitHub; the message names what failed.",
+          "output_refused": "dPanel refused the uploaded build. Deploy again; if it keeps happening, contact dPanel support."
+        },
+        "deploys": {
+          "title": "Deploys waiting on this build",
+          "deployment": "Deploy #{id}",
+          "deploymentUnknown": "Deploy",
+          "server": "on server #{id}",
+          "reused": "Made earlier, reused"
+        },
+        "output": {
+          "label": "Kept in",
+          "inRelease": "in the draft release {release} on GitHub",
+          "deleted": "Deleted from GitHub with its build"
+        },
+        "githubTime": "Time on GitHub",
+        "duration": {
+          "minutes": "{minutes} min {seconds} s",
+          "seconds": "{seconds} s"
         }
       }
     },

@@ -6,6 +6,7 @@ import { BaseResponseError } from '@/shared/libs/api-client/lib/error';
 import {
   isBuildSettingsHidden,
   parseRunnerLabels,
+  splitDuration,
   toBuildDraft,
   toBuildRefusal,
   toBuildSettingsPayload,
@@ -272,14 +273,22 @@ describe('toRemoteBuildList', () => {
     expect(builds).toHaveLength(3);
     expect(builds[2]).toMatchObject({
       status: 'superseded',
-      handoff: 'superseded',
       errorCode: 'superseded',
       active: false,
     });
+    expect(builds[2]?.deploys).toEqual([
+      {
+        deploymentId: '',
+        executionId: '',
+        machineId: '',
+        handoff: 'superseded',
+        reused: false,
+        message: '',
+      },
+    ]);
     expect(builds[0]).toMatchObject({
       status: 'failed',
       active: false,
-      handoff: 'stopped',
       shortCommit: 'db951b0',
       ref: 'main',
       failedStep: 'Build',
@@ -288,13 +297,91 @@ describe('toRemoteBuildList', () => {
       at: '2026-12-02T11:05:00Z',
     });
     expect(builds[0]?.errorCode).toBe('build_failed');
+    // An answer from before one build per artifact and platform keeps its
+    // single deploy's handoff.
+    expect(builds[0]?.deploys[0]?.handoff).toBe('stopped');
     expect(builds[1]).toMatchObject({
       status: 'unknown',
-      handoff: 'pending',
       errorCode: '',
+      rawErrorCode: 'new',
+      deploys: [],
+      output: null,
+      githubSeconds: null,
     });
     expect(toRemoteBuildList({ builds: null })).toEqual([]);
     expect(toRemoteBuildList(undefined)).toEqual([]);
+  });
+
+  it('reads one build per artifact and platform with its deploys', () => {
+    const [build] = toRemoteBuildList({
+      builds: [
+        {
+          id: 'rb_new',
+          status: 'succeeded',
+          error_code: '',
+          output: {
+            provider: 'github_release',
+            container_id: '214365870',
+            container_name: 'dpanel-build-812',
+            name: 'linux-amd64-glibc-ubuntu-24.04.tar.gz',
+            id: '98765432',
+            deleted_at: null,
+            leftover: '',
+          },
+          github_build_seconds: 134,
+          deploys: [
+            {
+              deployment_id: '530',
+              execution_id: 'exe_1',
+              machine_id: 88,
+              handoff: 'prebuilt',
+              reused: false,
+              message: '',
+            },
+            {
+              deployment_id: '531',
+              execution_id: 'exe_2',
+              machine_id: '89',
+              handoff: 'server',
+              reused: true,
+              message:
+                'The server did not install the build made on GitHub Actions (checksum_mismatch): …',
+            },
+            null as unknown as DTOs.RemoteBuildDeployV1,
+          ],
+        },
+      ],
+    });
+
+    expect(build).toMatchObject({
+      output: {
+        release: 'dpanel-build-812',
+        asset: 'linux-amd64-glibc-ubuntu-24.04.tar.gz',
+        deleted: false,
+        leftover: '',
+      },
+      githubSeconds: 134,
+    });
+    expect(build?.deploys).toEqual([
+      {
+        deploymentId: '530',
+        executionId: 'exe_1',
+        machineId: '88',
+        handoff: 'prebuilt',
+        reused: false,
+        message: '',
+      },
+      {
+        deploymentId: '531',
+        executionId: 'exe_2',
+        machineId: '89',
+        handoff: 'server',
+        reused: true,
+        message:
+          'The server did not install the build made on GitHub Actions (checksum_mismatch): …',
+      },
+    ]);
+    expect(splitDuration(134)).toEqual({ minutes: 2, seconds: 14 });
   });
 
   it('marks a moving build as active', () => {

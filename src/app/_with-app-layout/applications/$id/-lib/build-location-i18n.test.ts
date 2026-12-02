@@ -52,7 +52,7 @@ describe('build location strings', () => {
         expect(all).toContain(`status.${status}`);
       }
       for (const handoff of Object.keys(REMOTE_BUILD_HANDOFF_TONE)) {
-        if (handoff !== 'pending') expect(all).toContain(`handoff.${handoff}`);
+        expect(all).toContain(`handoff.${handoff}`);
       }
       for (const reason of BUILD_REFUSAL_REASONS) {
         expect(all).toContain(`refusal.${reason}`);
@@ -60,6 +60,20 @@ describe('build location strings', () => {
       for (const code of REMOTE_BUILD_ERROR_CODES) {
         // A replaced build is named by its status instead.
         if (code !== 'superseded') expect(all).toContain(`errorHint.${code}`);
+      }
+      for (const key of [
+        'deploys.title',
+        'deploys.deployment',
+        'deploys.server',
+        'deploys.reused',
+        'output.label',
+        'output.inRelease',
+        'output.deleted',
+        'githubTime',
+        'duration.minutes',
+        'duration.seconds',
+      ]) {
+        expect(all).toContain(key);
       }
       for (const buildOn of ['server', 'github_actions']) {
         expect(all).toContain(`save.saved.${buildOn}`);

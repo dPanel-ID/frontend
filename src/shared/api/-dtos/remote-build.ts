@@ -97,17 +97,47 @@ export type RemoteBuildStatusV1 =
 export type RemoteBuildHandoffV1 =
   '' | 'prebuilt' | 'server' | 'stopped' | 'superseded';
 
+/** Where a build made on GitHub Actions is kept: a draft release asset. */
+export interface RemoteBuildOutputV1 {
+  provider?: string;
+  container_id?: string;
+  /** The draft release, `dpanel-build-<artifact ID>`. */
+  container_name?: string;
+  /** The release asset, one per server platform. */
+  name?: string;
+  id?: string;
+  deleted_at?: string | null;
+  /** What stayed on GitHub when dPanel could not delete it. */
+  leftover?: string;
+}
+
+/** One deploy waiting on a build, and what the build meant for it. */
+export interface RemoteBuildDeployV1 {
+  deployment_id?: string | number;
+  execution_id?: string;
+  machine_id?: string | number;
+  handoff?: RemoteBuildHandoffV1 | string;
+  /** True when the build had been made earlier for the same artifact and platform. */
+  reused?: boolean;
+  /** Plain reason written by dPanel, with the server's code when it refused. */
+  message?: string;
+  handoff_at?: string | null;
+}
+
 export interface RemoteBuildV1 {
   id: string;
   application_id?: string | number;
   artifact_id?: string | number;
+  /** Before one build per artifact and platform: the single deploy's ID. */
   deployment_id?: string | number;
+  /** Before one build per artifact and platform: the single deploy's job. */
   execution_id?: string;
   commit?: string;
   ref?: string;
   target_key?: string;
   runner_labels?: string[] | null;
   status?: RemoteBuildStatusV1 | string;
+  /** Before one build per artifact and platform: the single deploy's handoff. */
   handoff?: RemoteBuildHandoffV1 | string;
   /** Plain reason written by dPanel; never upstream text. */
   message?: string;
@@ -119,6 +149,10 @@ export interface RemoteBuildV1 {
   run_url?: string;
   size_bytes?: number | null;
   sha256?: string;
+  output?: RemoteBuildOutputV1 | null;
+  /** Time GitHub took, from dispatch to the result. */
+  github_build_seconds?: number | null;
+  deploys?: RemoteBuildDeployV1[] | null;
   dispatched_at?: string | null;
   claimed_at?: string | null;
   finished_at?: string | null;
