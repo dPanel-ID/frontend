@@ -33,3 +33,4 @@ export interface Pagination {
 }
 export * from './service-account';
 export * from './git-backup';
+export * from './remote-build';

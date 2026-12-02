@@ -116,6 +116,19 @@ export function getApiErrorStatus(error: unknown): number | undefined {
   return status && Number.isFinite(status) && status > 0 ? status : undefined;
 }
 
+/**
+ * The stable refusal code of a failed API call (`reason` in the envelope),
+ * or an empty string when the API sent none.
+ */
+export function getApiErrorReason(error: unknown): string {
+  if (error instanceof BaseResponseError) return error.reason;
+  if (isAxiosError(error)) {
+    const payload: unknown = error.response?.data;
+    return isRecord(payload) ? (getStringField(payload, 'reason') ?? '') : '';
+  }
+  return '';
+}
+
 export function normalizeApiError(error: unknown) {
   if (error instanceof BaseResponseError) return error;
   if (!isAxiosError(error)) return error;
@@ -137,6 +150,7 @@ export function normalizeApiError(error: unknown) {
     data: payload.data,
     error: rawError,
     error_detail: isRecord(rawErrorDetail) ? rawErrorDetail : null,
+    reason: getStringField(payload, 'reason'),
     status,
   });
 }
@@ -148,6 +162,8 @@ export class BaseResponseError extends Error {
   public code: number;
   public status: string;
   public data?: unknown;
+  /** The API's stable refusal code, when it sends one; empty otherwise. */
+  public reason: string;
 
   constructor(option: BaseResponse<unknown>) {
     const errorDetail = option.error_detail;
@@ -169,6 +185,7 @@ export class BaseResponseError extends Error {
     this.rawError = rawError;
     this.errorDetail = errorDetail;
     this.errorMessage = displayError;
+    this.reason = typeof option.reason === 'string' ? option.reason.trim() : '';
   }
 }
 

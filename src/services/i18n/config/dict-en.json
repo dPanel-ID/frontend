@@ -1223,6 +1223,201 @@
         "deleteDataHint": "This can't be undone. Leave it unticked to keep the data on the server.",
         "deleted": "Deployment {id} is being deleted.",
         "failed": "Could not delete deployment {id}"
+      },
+      "buildLocation": {
+        "title": "Where the build runs",
+        "description": "Choose where your code is turned into something your server can run.",
+        "refresh": "Refresh build location",
+        "readOnly": "Only workspace admins can change where the build runs. You can still see the current choice and the workflow file.",
+        "adminProof": "Turning GitHub Actions on, or changing its runners, environment or build step, needs an admin of the GitHub repository, because builds use its Actions minutes and can run on its own machines.",
+        "adminConfirmed": "Confirmed by {login}, an admin of the repository on GitHub, on {date}.",
+        "adminConfirmedNoDate": "Confirmed by {login}, an admin of the repository on GitHub.",
+        "options": {
+          "server": {
+            "title": "On your server",
+            "description": "dPanel builds the app on the server it deploys to."
+          },
+          "githubActions": {
+            "title": "GitHub Actions in your repository",
+            "description": "Your repository's own GitHub Actions builds the app, so the server only installs the result. Uses your GitHub Actions minutes."
+          }
+        },
+        "fallback": {
+          "title": "If GitHub cannot build",
+          "description": "For example when GitHub is down or the workflow file is missing. A build step that fails never moves to the server: it would fail there too.",
+          "server": {
+            "title": "Build on the server instead",
+            "description": "The deploy goes on and your server builds the app, as before."
+          },
+          "none": {
+            "title": "Stop the deploy",
+            "description": "Nothing changes on your server, and the current version keeps running."
+          }
+        },
+        "advanced": {
+          "title": "Advanced options",
+          "description": "Runners, a GitHub environment and the build step. Most apps need none of these.",
+          "runners": {
+            "title": "Runners",
+            "description": "A runner is the machine GitHub uses to run the build. dPanel picks one that matches your server's processor. To use your own, write a list such as [\"self-hosted\", \"linux\", \"arm64\"].",
+            "amd64": "Runners for servers with Intel or AMD processors (x86-64)",
+            "arm64": "Runners for servers with ARM processors",
+            "hint": "Leave empty to use GitHub's standard runners: {defaults}"
+          },
+          "environment": {
+            "title": "GitHub environment",
+            "placeholder": "None",
+            "hint": "Optional. Name a GitHub environment to apply its rules, such as a required approval, before every build."
+          },
+          "flavour": {
+            "title": "Build step the workflow uses",
+            "pinned": "dPanel's build step",
+            "pinnedDescription": "dPanel's public build step, pinned to one exact version. Recommended.",
+            "fork": "Your own copy",
+            "forkDescription": "For organizations that allow only their own copies of outside steps.",
+            "actionRef": "Your copy, pinned to a full commit",
+            "actionRefHint": "Write owner/repository@ followed by the full 40-character commit.",
+            "actionRefPlaceholder": "your-org/build-action@0123456789abcdef0123456789abcdef01234567"
+          },
+          "issues": {
+            "runnerJson": "This is not a valid list. Write it like [\"self-hosted\", \"linux\"].",
+            "runnerList": "Write a list of labels in quotes, like [\"self-hosted\", \"linux\"].",
+            "runnerCount": "Give between 1 and 10 labels, or leave it empty.",
+            "runnerLabel": "Each label may use only letters, numbers and . _ : / + = @ -, with no spaces, up to 100 characters.",
+            "environment": "Use only letters, numbers, spaces and . _ -, up to 255 characters.",
+            "actionRef": "Write owner/repository@ and the full 40-character commit, in lower case."
+          }
+        },
+        "save": {
+          "action": "Save build location",
+          "saving": "Saving…",
+          "discard": "Discard changes",
+          "unsaved": "You have changes that are not saved yet.",
+          "invalid": "Fix the highlighted fields to save.",
+          "saved": {
+            "server": "Saved. The next deploy builds on your server.",
+            "github_actions": "Saved. The next deploy builds on GitHub Actions."
+          },
+          "failed": "dPanel could not save the build location. Try again.",
+          "failedTitle": "Build location not saved",
+          "connectGithub": "Connect your GitHub account"
+        },
+        "workflow": {
+          "title": "Workflow file",
+          "description": "GitHub runs the build from this file in your repository:",
+          "notSaved": "Save your choice first. dPanel then checks your repository for the file.",
+          "state": {
+            "unknown": "Not checked",
+            "missing": "Not added yet",
+            "pending_pr": "Pull request open",
+            "ready": "Ready",
+            "outdated": "Update available",
+            "customised": "Changed by hand"
+          },
+          "stateHint": {
+            "unknown": "dPanel could not check your repository just now.",
+            "missing": "Add the file to your repository before the next deploy.",
+            "pending_pr": "Merge the pull request on GitHub, then deploy.",
+            "ready": "The file is in your repository. Deploys build on GitHub Actions.",
+            "outdated": "A newer version of the file is available. The one you have still works for now.",
+            "customised": "The file was changed by hand. dPanel still uses it."
+          },
+          "addByPullRequest": "Add the workflow by pull request",
+          "updateByPullRequest": "Update the workflow by pull request",
+          "openPullRequest": "Open the pull request",
+          "showFile": "Show the file to add it yourself",
+          "viewFile": "Show the workflow file",
+          "askAdmin": "Ask a workspace admin to add the workflow file.",
+          "pullRequestOpened": "Pull request opened. Merge it on GitHub to finish.",
+          "alreadyPresent": "The workflow file is already in your repository.",
+          "failed": "dPanel could not reach GitHub just now. Try again.",
+          "failedTitle": "Workflow file not added",
+          "fileEmpty": "dPanel returned an empty workflow file. Try again.",
+          "file": {
+            "title": "Add this file yourself",
+            "step1": "Copy the file below.",
+            "step2": "In your repository, create the file",
+            "step3": "Commit it to your default branch, then deploy.",
+            "step3Branch": "Commit it to {branch}, then deploy.",
+            "copy": "Copy file",
+            "copied": "Copied",
+            "copyFailed": "Could not copy. Select the text and copy it by hand.",
+            "close": "Close the file",
+            "contentLabel": "Workflow file content"
+          }
+        },
+        "requirements": {
+          "title": "What your GitHub organization must allow",
+          "description": "Organizations with strict rules block some of these by default. Ask an owner of the organization to allow them before the first build."
+        },
+        "refusal": {
+          "invalid_request": "Reload the page and try again. If it keeps happening, contact dPanel support.",
+          "invalid_setting": "Check the values under Advanced options, then save again.",
+          "application_not_found": "This application may have been deleted or moved to another workspace. Reload the page.",
+          "workspace_admin_required": "Ask an admin of this workspace to make this change.",
+          "workspace_not_allowed": "Building on GitHub Actions is in early access. Ask dPanel support to add this workspace.",
+          "not_github": "Only applications from a GitHub repository can build on GitHub Actions. Keep building on your server.",
+          "github_actions_unavailable": "This dPanel cannot build on GitHub Actions yet. Keep building on your server.",
+          "app_not_installed": "Install the dPanel GitHub app on the account or organization that owns the repository, then save again.",
+          "app_no_repository_access": "In the dPanel GitHub app's settings on GitHub, give it access to this repository, then save again.",
+          "github_not_connected": "Connect a GitHub account that administers the repository, then save again.",
+          "repository_admin_required": "Ask an admin of the repository on GitHub to make this change in dPanel.",
+          "repository_push_required": "Ask someone who can push to the repository, or add the file yourself with Show the file.",
+          "repository_changed": "The repository changed on GitHub while dPanel checked it. Try again.",
+          "github_unavailable": "GitHub did not answer. Try again in a moment.",
+          "sign_in_required": "Your session ended. Sign in again, then try again.",
+          "workflow_unavailable": "dPanel cannot make the workflow file for these options. Check the build step under Advanced options.",
+          "internal_error": "Something went wrong on dPanel's side. Try again in a moment."
+        },
+        "installGithubApp": "Open the dPanel GitHub app on GitHub"
+      },
+      "remoteBuilds": {
+        "title": "Builds on GitHub Actions",
+        "description": "The latest builds your repository ran for dPanel, newest first.",
+        "refresh": "Refresh builds on GitHub Actions",
+        "target": "Built for",
+        "runner": "Runner",
+        "size": "Size",
+        "sizeMb": "{size} MB",
+        "failedStep": "Failed step",
+        "logTail": "Show the last lines of the log",
+        "openRun": "Open the run on GitHub",
+        "status": {
+          "requested": "Requested",
+          "dispatched": "Sent to GitHub",
+          "waiting_approval": "Waiting for approval",
+          "claimed": "Started",
+          "running": "Building",
+          "succeeded": "Built",
+          "failed": "Failed",
+          "stalled": "Stopped responding",
+          "timed_out": "Took too long",
+          "cancelled": "Cancelled",
+          "unknown": "Unknown",
+          "superseded": "Replaced by a newer deploy"
+        },
+        "handoff": {
+          "prebuilt": "Built on GitHub",
+          "server": "Fell back to the server",
+          "stopped": "Deploy stopped",
+          "superseded": "Replaced by a newer deploy"
+        },
+        "errorHint": {
+          "workflow_missing": "Add the workflow file to your repository from Settings, on both the default branch and the branch you deploy.",
+          "app_permissions": "Give the dPanel GitHub app access to GitHub Actions on this repository.",
+          "actions_disabled": "Turn GitHub Actions on for this repository in its settings on GitHub.",
+          "dispatch_failed": "dPanel could not start the workflow on GitHub. Deploy again.",
+          "no_claim": "No GitHub runner picked up the build within 3 minutes. Check that the runner labels match a runner you have.",
+          "no_progress": "The build stopped reporting progress. Open the run on GitHub to see where it stopped.",
+          "timed_out": "The build took longer than the application's build time limit. Raise the limit or make the build faster.",
+          "run_ended": "The run on GitHub ended before it reported a result. Open the run on GitHub to see why.",
+          "build_failed": "One of your build steps failed. Fix it in your repository, then deploy again.",
+          "artifact_refused": "dPanel refused the uploaded result. Deploy again; if it keeps happening, contact dPanel support.",
+          "approval_timed_out": "Nobody approved the GitHub environment in time. Approve it on GitHub during the next deploy.",
+          "approval_rejected": "The GitHub environment approval was rejected.",
+          "target_unsupported": "GitHub cannot build for this server's system. Build on your server instead.",
+          "repository_changed": "The repository changed on GitHub. Save the build location again in Settings."
+        }
       }
     },
     "applicationsCreate": {

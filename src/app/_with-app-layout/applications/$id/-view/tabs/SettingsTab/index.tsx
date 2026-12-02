@@ -27,6 +27,7 @@ import { Button } from '@/shared/presentation/atoms/Button';
 
 import { useAppDataModel } from '../../../-model/app-data';
 import { useEmit } from '../../../-model/events';
+import BuildLocation from '../../BuildLocation';
 import DangerZone from '../../DangerZone';
 import { Row, Section } from '../OverviewTab/_Partials';
 
@@ -201,6 +202,8 @@ export default guard(function SettingsTab() {
           />
         </dl>
       </Section>
+
+      <BuildLocation applicationId={String(appId)} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         {lifecycle?.build && (
