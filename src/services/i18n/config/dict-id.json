@@ -1458,7 +1458,7 @@
         "blocked": {
           "source": "Pilih repositori dan branch yang akan dibangun.",
           "server": "Pilih server tempat pemasangan, lalu atur setiap dependensi yang Anda pilih.",
-          "details": "Nama (hanya huruf, angka, dan spasi), bahasa (atau Docker untuk aplikasi yang hanya menjalankan container), perintah build, perintah jalan, dan port yang bebas semuanya diperlukan.",
+          "details": "Nama (huruf, angka, spasi, tanda hubung, atau garis bawah), bahasa (atau Docker untuk aplikasi yang hanya menjalankan container), perintah build, perintah jalan, dan port yang bebas semuanya diperlukan.",
           "env": "Perbaiki dulu baris environment variable yang ditandai merah.",
           "preview": "Selesaikan langkah sebelumnya terlebih dahulu.",
           "preflight": "Perbaiki masalah pemeriksaan awal di bawah, atau centang Tetap deploy. Pemeriksaan masih berjalan? Tunggu sebentar."
@@ -1573,8 +1573,8 @@
             "desc": "Beri nama aplikasi sebelum mengatur build dan runtime.",
             "inputAppName": "Nama aplikasi",
             "inputAppNamePlaceholder": "Aplikasi pertama saya",
-            "inputAppNameHint": "Hanya huruf, angka, dan spasi, misalnya “My App”.",
-            "inputAppNameInvalid": "Gunakan hanya huruf, angka, dan spasi. Tanda hubung, garis bawah, dan titik tidak diizinkan: coba “My App”, bukan “my-app”.",
+            "inputAppNameHint": "Huruf, angka, spasi, tanda hubung (-) atau garis bawah (_), diawali dan diakhiri huruf atau angka, misalnya “go-example”.",
+            "inputAppNameInvalid": "Gunakan huruf, angka, spasi, tanda hubung (-) atau garis bawah (_), diawali dan diakhiri huruf atau angka. Titik, garis miring, dan simbol lain tidak diizinkan: coba “my-app”, bukan “my.app”.",
             "requiredBinariesTitle": "Binary yang dibutuhkan",
             "requiredBinariesDesc": "Pilih binary runtime dari modul yang dipilih untuk aplikasi ini. Nilai ini disimpan di definisi aplikasi dan tidak bisa diubah dari sini.",
             "requiredBinariesSelectServer": "Pilih modul aplikasi sebelum memilih binary yang dibutuhkan.",

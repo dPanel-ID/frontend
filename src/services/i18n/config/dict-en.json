@@ -1458,7 +1458,7 @@
         "blocked": {
           "source": "Choose a repository and the branch to build from.",
           "server": "Choose the server to install on, and set up each dependency you picked.",
-          "details": "A name (letters, numbers and spaces only), a language (or Docker for an app that only runs containers), a build command, a start command and a free port are all needed.",
+          "details": "A name (letters, numbers, spaces, hyphens or underscores), a language (or Docker for an app that only runs containers), a build command, a start command and a free port are all needed.",
           "env": "Fix the environment variable lines marked in red first.",
           "preview": "Finish the earlier steps first.",
           "preflight": "Fix the pre-flight problems below, or tick Deploy anyway. Checks still running? Wait a moment."
@@ -1573,8 +1573,8 @@
             "desc": "Name the application before defining build and runtime behavior.",
             "inputAppName": "Application name",
             "inputAppNamePlaceholder": "My first app",
-            "inputAppNameHint": "Letters, numbers and spaces only, such as “My App”.",
-            "inputAppNameInvalid": "Use only letters, numbers and spaces. Hyphens, underscores and dots are not allowed: try “My App” instead of “my-app”.",
+            "inputAppNameHint": "Letters, numbers, spaces, hyphens or underscores, starting and ending with a letter or number, such as “go-example”.",
+            "inputAppNameInvalid": "Use letters, numbers, spaces, hyphens or underscores, starting and ending with a letter or number. Dots, slashes and other symbols are not allowed: try “my-app” instead of “my.app”.",
             "requiredBinariesTitle": "Required binaries",
             "requiredBinariesDesc": "Select runtime binaries from the modules chosen for this application. These values are stored in the application definition and cannot be edited here.",
             "requiredBinariesSelectServer": "Select application modules before choosing required binaries.",

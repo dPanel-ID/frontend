@@ -100,7 +100,7 @@ describe('evaluateFlowReadiness', () => {
   it('needs a valid name, a build command, a run command and a port', () => {
     for (const override of [
       { appName: '' },
-      { appName: 'my-app' },
+      { appName: 'my.app' },
       { appBuildCommand: ['   '] },
       { appRunCommand: '' },
       { appPort: '' },
