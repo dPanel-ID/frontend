@@ -32,6 +32,16 @@ The agent is dPanel's small program on the server. It reports usage and runs the
 
 An upgrade is safe to try: the server keeps the previous agent, and if the new one cannot reach dPanel within 3 minutes, the previous one comes back by itself. The agent has to be running to upgrade, so restart a stopped agent first.
 
+**Automatic agent upgrades.** When a new version of the dPanel agent is released, dPanel updates the agent on your servers by itself. You can turn this off for one server, for example to keep it on a version you have tested:
+
+```bash
+dnocs server update --id 12 --agent-auto-upgrade=false
+```
+
+The agent then stays on its version until you update it yourself with `dnocs server setup --id 12 --agent-only` or **Upgrade to** on the server page. Turn automatic updates back on with `--agent-auto-upgrade=true`. Every server starts with automatic updates on. You need a workspace role that can change servers.
+
+`dnocs server detail --id 12` shows whether automatic updates are on (**Auto-upgrade**), along with the agent version and the server's C library (**C library**, such as `glibc 2.39`).
+
 If a restart does not bring the agent back, check it on the server:
 
 ```bash
@@ -157,7 +167,7 @@ Sign in to the server and run `sudo systemctl restart dpanel-agent`. If the serv
 
 ### Do I have to upgrade the agent?
 
-Your server keeps working on an older agent, but new dPanel features may need the newer one. Press **Upgrade to** on the notice; the previous agent comes back by itself if the new one fails.
+Usually not: dPanel updates the agent by itself when a new version is released. If you turned automatic updates off for a server, it keeps working on its older agent, but new dPanel features may need the newer one. Press **Upgrade to** on the notice when you are ready; the previous agent comes back by itself if the new one fails. See [Agent notices](#agent-notices).
 
 ### Where do I open a database that runs on this server?
 

@@ -32,6 +32,16 @@ Agen adalah program kecil dPanel di server. Agen melaporkan pemakaian dan menjal
 
 Pembaruan aman dicoba: server menyimpan agen sebelumnya, dan jika agen baru tidak bisa menjangkau dPanel dalam 3 menit, agen sebelumnya kembali dengan sendirinya. Agen harus berjalan agar bisa diperbarui, jadi jalankan ulang agen yang berhenti lebih dulu.
 
+**Pembaruan agen otomatis.** Saat versi baru agen dPanel dirilis, dPanel memperbarui agen di server Anda secara otomatis. Anda bisa mematikannya untuk satu server, misalnya agar server tetap memakai versi yang sudah Anda uji:
+
+```bash
+dnocs server update --id 12 --agent-auto-upgrade=false
+```
+
+Setelah itu agen tetap di versinya sampai Anda memperbaruinya sendiri dengan `dnocs server setup --id 12 --agent-only` atau **Perbarui ke** di halaman server. Nyalakan lagi pembaruan otomatis dengan `--agent-auto-upgrade=true`. Setiap server awalnya memakai pembaruan otomatis. Anda membutuhkan peran workspace yang boleh mengubah server.
+
+`dnocs server detail --id 12` menampilkan apakah pembaruan otomatis menyala (**Auto-upgrade**), beserta versi agen dan pustaka C (C library) server (**C library**, misalnya `glibc 2.39`).
+
 Jika agen belum kembali setelah dijalankan ulang, periksa di server:
 
 ```bash
@@ -157,7 +167,7 @@ Masuk ke server dan jalankan `sudo systemctl restart dpanel-agent`. Jika server 
 
 ### Apakah saya wajib memperbarui agen?
 
-Server Anda tetap berjalan dengan agen lama, tetapi fitur dPanel yang baru bisa membutuhkan agen yang lebih baru. Tekan **Perbarui ke** di pemberitahuan; agen sebelumnya kembali dengan sendirinya jika agen baru gagal.
+Biasanya tidak: dPanel memperbarui agen secara otomatis saat versi baru dirilis. Jika Anda mematikan pembaruan otomatis untuk sebuah server, server itu tetap berjalan dengan agen lama, tetapi fitur dPanel yang baru bisa membutuhkan agen yang lebih baru. Tekan **Perbarui ke** di pemberitahuan saat Anda siap; agen sebelumnya kembali dengan sendirinya jika agen baru gagal. Lihat [Pemberitahuan agen](#pemberitahuan-agen).
 
 ### Di mana saya membuka basis data yang berjalan di server ini?
 

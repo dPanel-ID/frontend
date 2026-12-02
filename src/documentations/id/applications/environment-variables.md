@@ -139,6 +139,40 @@ dnocs application env unset --id 76 APP_DEBUG
 
 `set` dan `unset` hanya mengubah variabel yang Anda sebut. `--value-stdin` membaca rahasia dari standard input, sehingga tidak tersimpan di riwayat shell. Perubahan sampai ke server pada rilis berikutnya, misalnya `dnocs application deploy --id 76 --server-id <ID server>`.
 
+## Variabel yang ditambahkan dPanel ke setiap build
+
+Setiap build juga menerima informasi tentang server tujuannya. Sebagian besar aplikasi tidak membutuhkannya. Variabel ini berguna saat build Anda mengompilasi program, karena program hasil kompilasi hanya berjalan di jenis prosesor dan sistem tempat program itu dibuat.
+
+| Variabel                       | Isinya                                      | Contoh              |
+| ------------------------------ | ------------------------------------------- | ------------------- |
+| `DPANEL_TARGET_OS`             | Sistem operasi server                       | `linux`             |
+| `DPANEL_TARGET_ARCH`           | Jenis prosesor server                       | `amd64`, `arm64`    |
+| `DPANEL_TARGET_ARCH_UNAME`     | Sama, seperti yang dicetak `uname -m`       | `x86_64`, `aarch64` |
+| `DPANEL_TARGET_LIBC`           | Pustaka C (C library) server                | `glibc`, `musl`     |
+| `DPANEL_TARGET_LIBC_VERSION`   | Versi pustaka C tersebut                    | `2.39`              |
+| `DPANEL_TARGET_DISTRO`         | Distribusi Linux server                     | `ubuntu`            |
+| `DPANEL_TARGET_DISTRO_VERSION` | Versi distribusi tersebut                   | `24.04`             |
+| `DPANEL_BUILD_HOST_ARCH`       | Jenis prosesor mesin yang menjalankan build | `amd64`             |
+| `DPANEL_BUILD_ENVIRONMENT`     | Tempat build berjalan                       | `server`            |
+
+Nilai yang belum diketahui dPanel berisi `unknown`. Variabel buatan Anda dengan nama yang sama akan diganti oleh nilai dari dPanel.
+
+Misalnya, sebuah langkah build bisa memilih target yang tepat saat mengompilasi program untuk server:
+
+```bash
+case "$DPANEL_TARGET_ARCH" in
+  amd64) TARGET=x86_64 ;;
+  arm64) TARGET=aarch64 ;;
+  *)
+    echo "Server tidak didukung: $DPANEL_TARGET_ARCH" >&2
+    exit 1
+    ;;
+esac
+echo "Build untuk $TARGET di $DPANEL_TARGET_DISTRO $DPANEL_TARGET_DISTRO_VERSION ($DPANEL_TARGET_LIBC)"
+```
+
+Teruskan `$TARGET` ke opsi target compiler Anda. Build yang sama lalu berjalan di server `amd64` maupun `arm64`, seperti Raspberry Pi.
+
 ## Lokasi nilai di server
 
 Untuk para ahli, inilah yang dilakukan dPanel dengan nilai-nilai itu di server Anda:
