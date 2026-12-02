@@ -139,6 +139,40 @@ dnocs application env unset --id 76 APP_DEBUG
 
 `set` and `unset` change only the variables you name. `--value-stdin` reads a secret from standard input, so it stays out of your shell history. The change reaches the servers on the next release, for example `dnocs application deploy --id 76 --server-id <server ID>`.
 
+## Variables dPanel adds to every build
+
+Each build also gets facts about the server it is built for. Most applications never need them. They help when your build compiles a program, because a compiled program only runs on the kind of processor and system it was built for.
+
+| Variable                       | What it holds                                         | Example             |
+| ------------------------------ | ----------------------------------------------------- | ------------------- |
+| `DPANEL_TARGET_OS`             | The server's operating system                         | `linux`             |
+| `DPANEL_TARGET_ARCH`           | The server's processor type                           | `amd64`, `arm64`    |
+| `DPANEL_TARGET_ARCH_UNAME`     | The same, as `uname -m` prints it                     | `x86_64`, `aarch64` |
+| `DPANEL_TARGET_LIBC`           | The server's C library                                | `glibc`, `musl`     |
+| `DPANEL_TARGET_LIBC_VERSION`   | The version of that C library                         | `2.39`              |
+| `DPANEL_TARGET_DISTRO`         | The server's Linux distribution                       | `ubuntu`            |
+| `DPANEL_TARGET_DISTRO_VERSION` | The version of that distribution                      | `24.04`             |
+| `DPANEL_BUILD_HOST_ARCH`       | The processor type of the machine that runs the build | `amd64`             |
+| `DPANEL_BUILD_ENVIRONMENT`     | Where the build runs                                  | `server`            |
+
+A value dPanel doesn't know is `unknown`. A variable you set with the same name is replaced by dPanel's.
+
+For example, a build step can pick the right target when it compiles a program for the server:
+
+```bash
+case "$DPANEL_TARGET_ARCH" in
+  amd64) TARGET=x86_64 ;;
+  arm64) TARGET=aarch64 ;;
+  *)
+    echo "Unsupported server: $DPANEL_TARGET_ARCH" >&2
+    exit 1
+    ;;
+esac
+echo "Building for $TARGET on $DPANEL_TARGET_DISTRO $DPANEL_TARGET_DISTRO_VERSION ($DPANEL_TARGET_LIBC)"
+```
+
+Pass `$TARGET` to your compiler's target option. The same build then works on an `amd64` server and on an `arm64` one, such as a Raspberry Pi.
+
 ## Where the values live on the server
 
 For experts, this is what dPanel does with the values on your server:

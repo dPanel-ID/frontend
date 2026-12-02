@@ -225,7 +225,7 @@ A machine connected from your personal space is only yours. To give a team acces
 
 ## Keep the agent up to date
 
-When a newer agent is released, the server page shows **Agent update available** with an **Upgrade to** button, and **Agent stopped reporting** when the machine has gone quiet. See [Agent notices](./your-server-page.md#agent-notices).
+dPanel updates the agent by itself when a new version is released. You can turn that off for one server; see [Agent notices](./your-server-page.md#agent-notices). When a newer agent is released, the server page shows **Agent update available** with an **Upgrade to** button, and **Agent stopped reporting** when the machine has gone quiet. See [Agent notices](./your-server-page.md#agent-notices).
 
 You can also reinstall the agent yourself: open the server's **Settings** tab and press **Reinstall** under **Setup**. On a server connected with the agent this reinstalls only the agent, from the latest release; nothing else on the machine changes. If the agent already runs the latest release, nothing is done, unless you tick **Reinstall even if the agent is already current**. The connection drops for a few seconds, and if the new agent cannot reach dPanel, the previous one comes back by itself within 3 minutes.
 
