@@ -59,14 +59,14 @@ Jika penyimpanan ditolak, pesannya menyebutkan cara memperbaikinya. Lihat [Pemec
 
 GitHub menjalankan build dari satu file di repositori Anda: `.github/workflows/dpanel-build.yml`. dPanel menuliskannya untuk Anda. File ini tidak berisi password, token, atau rahasia lain, jadi aman untuk di-commit. Di bawah **File workflow**, bagian ini menunjukkan statusnya:
 
-| Status               | Artinya                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| Belum ditambahkan    | Tambahkan file ini ke repositori Anda sebelum deploy berikutnya.                          |
-| Pull request terbuka | Merge pull request di GitHub, lalu deploy.                                                |
-| Siap                 | File sudah ada di repositori Anda. Deploy dibangun di GitHub Actions.                     |
-| Ada pembaruan        | Versi file yang lebih baru tersedia. File yang Anda punya masih berfungsi untuk saat ini. |
-| Diubah manual        | File ini diubah manual. dPanel tetap memakainya.                                          |
-| Belum diperiksa      | dPanel belum bisa memeriksa repositori Anda saat ini. Tekan tombol muat ulang.            |
+| Status               | Artinya                                                                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Belum ditambahkan    | Tambahkan file ini ke repositori Anda sebelum deploy berikutnya.                                                                                                      |
+| Pull request terbuka | Merge pull request di GitHub, lalu deploy.                                                                                                                            |
+| Siap                 | File sudah ada di repositori Anda. Deploy dibangun di GitHub Actions.                                                                                                 |
+| Wajib diperbarui     | dPanel tidak lagi menerima file lama ini, jadi deploy dibangun di server Anda atau dihentikan, sesuai pilihan Anda. Perbarui lewat pull request atau salin file baru. |
+| Diubah manual        | File ini diubah manual. dPanel tetap memakainya.                                                                                                                      |
+| Belum diperiksa      | dPanel belum bisa memeriksa repositori Anda saat ini. Tekan tombol muat ulang.                                                                                        |
 
 Ada dua cara menambahkannya.
 
@@ -108,7 +108,7 @@ Satu aplikasi bisa berjalan di server yang berbeda jenis, misalnya Ubuntu 24.04 
 
 ### Memantau build
 
-Di tab **Rilis**, **Build di GitHub Actions** menampilkan build terbaru yang dijalankan repositori Anda untuk dPanel, terbaru di atas. Masing-masing menunjukkan statusnya, **Dibangun untuk** apa (misalnya `linux/amd64`), **Runner**, **Ukuran**, dan tautan **Buka run di GitHub**.
+Di tab **Rilis**, **Build di GitHub Actions** menampilkan build terbaru yang dijalankan repositori Anda untuk dPanel, terbaru di atas. Masing-masing menunjukkan statusnya, **Dibangun untuk** apa (misalnya `linux/amd64`), **Runner**, tempatnya **Disimpan di** (file di draft release), **Waktu di GitHub**, **Ukuran**, dan tautan **Buka run di GitHub**. Di bawahnya, setiap deploy yang menunggu build itu menunjukkan arti build tersebut baginya: dibangun di GitHub, beralih ke server, deploy dihentikan, atau digantikan deploy yang lebih baru, beserta alasannya bila ada. Build yang tidak berhasil menunjukkan kodenya dan langkah berikutnya.
 
 | Status                                 | Artinya                                                                                                               |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |

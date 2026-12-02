@@ -59,14 +59,14 @@ If saving is refused, the message says what to do. See [Troubleshooting](#troubl
 
 GitHub runs the build from one file in your repository: `.github/workflows/dpanel-build.yml`. dPanel writes it for you. It contains no password, token or other secret, so it is safe to commit. Under **Workflow file**, the block shows where it stands:
 
-| Status            | What it means                                                                   |
-| ----------------- | ------------------------------------------------------------------------------- |
-| Not added yet     | Add the file to your repository before the next deploy.                         |
-| Pull request open | Merge the pull request on GitHub, then deploy.                                  |
-| Ready             | The file is in your repository. Deploys build on GitHub Actions.                |
-| Update available  | A newer version of the file is available. The one you have still works for now. |
-| Changed by hand   | The file was changed by hand. dPanel still uses it.                             |
-| Not checked       | dPanel could not check your repository just now. Press the refresh button.      |
+| Status            | What it means                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Not added yet     | Add the file to your repository before the next deploy.                                                                                          |
+| Pull request open | Merge the pull request on GitHub, then deploy.                                                                                                   |
+| Ready             | The file is in your repository. Deploys build on GitHub Actions.                                                                                 |
+| Update required   | dPanel no longer accepts this older file, so deploys build on your server or stop, as you chose. Update it by pull request or copy the new file. |
+| Changed by hand   | The file was changed by hand. dPanel still uses it.                                                                                              |
+| Not checked       | dPanel could not check your repository just now. Press the refresh button.                                                                       |
 
 There are two ways to add it.
 
@@ -108,7 +108,7 @@ One application can run on servers of different kinds, for example Ubuntu 24.04 
 
 ### Follow the build
 
-On the **Deployments** tab, **Builds on GitHub Actions** lists the latest builds your repository ran for dPanel, newest first. Each one shows its status, what it was **Built for** (such as `linux/amd64`), the **Runner**, the **Size**, and a link to **Open the run on GitHub**.
+On the **Deployments** tab, **Builds on GitHub Actions** lists the latest builds your repository ran for dPanel, newest first. Each one shows its status, what it was **Built for** (such as `linux/amd64`), the **Runner**, where it is **Kept in** (the file in the draft release), the **Time on GitHub**, the **Size**, and a link to **Open the run on GitHub**. Under it, every deploy waiting on that build says what the build meant for it: built on GitHub, fell back to the server, deploy stopped, or replaced by a newer deploy, with the reason when there is one. A build that did not succeed shows its code and what to do next.
 
 | Status                            | What it means                                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- |

@@ -306,6 +306,45 @@ describe('BuildLocation', () => {
     expect(screen.getByText(`${NS}.workflow.file.copied`)).toBeTruthy();
   });
 
+  it('asks for an update when the workflow file is an older version', async () => {
+    settings = answer({
+      build_on: 'github_actions',
+      workflow: {
+        path: '.github/workflows/dpanel-build.yml',
+        version: 2,
+        state: 'outdated',
+        message: '',
+        pull_request_url: '',
+      },
+    });
+    doGetWorkflow.mockResolvedValue({
+      $status: 'success',
+      path: '.github/workflows/dpanel-build.yml',
+      version: 2,
+      content: WORKFLOW,
+    });
+    render(<BuildLocation applicationId="145" />);
+
+    expect(screen.getByText(`${NS}.workflow.state.outdated`)).toBeTruthy();
+    expect(screen.getByText(`${NS}.workflow.stateHint.outdated`)).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: `${NS}.workflow.updateByPullRequest`,
+      }),
+    ).toBeTruthy();
+
+    // The copy-paste path is there too.
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: `${NS}.workflow.showFile` }),
+      );
+      await Promise.resolve();
+    });
+    expect(
+      screen.getByLabelText(`${NS}.workflow.file.contentLabel`).textContent,
+    ).toBe(WORKFLOW);
+  });
+
   it('links to an open pull request', () => {
     settings = answer({
       build_on: 'github_actions',

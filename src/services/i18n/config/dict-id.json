@@ -1311,7 +1311,7 @@
             "missing": "Belum ditambahkan",
             "pending_pr": "Pull request terbuka",
             "ready": "Siap",
-            "outdated": "Ada pembaruan",
+            "outdated": "Wajib diperbarui",
             "customised": "Diubah manual"
           },
           "stateHint": {
@@ -1319,7 +1319,7 @@
             "missing": "Tambahkan file ini ke repository Anda sebelum deploy berikutnya.",
             "pending_pr": "Merge pull request di GitHub, lalu deploy.",
             "ready": "File sudah ada di repository Anda. Deploy dibangun di GitHub Actions.",
-            "outdated": "Versi file yang lebih baru tersedia. File yang Anda punya masih berfungsi untuk saat ini.",
+            "outdated": "dPanel tidak lagi menerima versi file yang lama ini, jadi deploy dibangun di server Anda atau dihentikan, sesuai pilihan Anda. Perbarui lewat pull request, atau salin file baru ke repository Anda.",
             "customised": "File ini diubah manual. dPanel tetap memakainya."
           },
           "addByPullRequest": "Tambahkan workflow lewat pull request",
@@ -1400,7 +1400,8 @@
           "prebuilt": "Dibangun di GitHub",
           "server": "Beralih ke server",
           "stopped": "Deploy dihentikan",
-          "superseded": "Digantikan oleh deploy yang lebih baru"
+          "superseded": "Digantikan oleh deploy yang lebih baru",
+          "pending": "Menunggu build"
         },
         "errorHint": {
           "workflow_missing": "Tambahkan file workflow ke repository Anda dari Pengaturan, di branch utama dan branch yang Anda deploy.",
@@ -1416,7 +1417,26 @@
           "approval_timed_out": "Tidak ada yang menyetujui environment GitHub tepat waktu. Setujui di GitHub saat deploy berikutnya.",
           "approval_rejected": "Persetujuan environment GitHub ditolak.",
           "target_unsupported": "GitHub tidak bisa membangun untuk sistem server ini. Build di server Anda saja.",
-          "repository_changed": "Repository berubah di GitHub. Simpan lagi tempat build di Pengaturan."
+          "repository_changed": "Repository berubah di GitHub. Simpan lagi tempat build di Pengaturan.",
+          "action_failed": "Langkah build gagal di luar perintah Anda sendiri. Buka run di GitHub; pesannya menyebut apa yang gagal.",
+          "output_refused": "dPanel menolak build yang diunggah. Deploy lagi; jika terus terjadi, hubungi dukungan dPanel."
+        },
+        "deploys": {
+          "title": "Deploy yang menunggu build ini",
+          "deployment": "Deploy #{id}",
+          "deploymentUnknown": "Deploy",
+          "server": "di server #{id}",
+          "reused": "Dibuat sebelumnya, dipakai ulang"
+        },
+        "output": {
+          "label": "Disimpan di",
+          "inRelease": "di draft release {release} di GitHub",
+          "deleted": "Dihapus dari GitHub bersama build-nya"
+        },
+        "githubTime": "Waktu di GitHub",
+        "duration": {
+          "minutes": "{minutes} mnt {seconds} dtk",
+          "seconds": "{seconds} dtk"
         }
       }
     },

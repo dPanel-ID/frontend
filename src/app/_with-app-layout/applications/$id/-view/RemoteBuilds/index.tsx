@@ -19,9 +19,13 @@ import {
   REMOTE_BUILD_HANDOFF_TONE,
   REMOTE_BUILD_STATUS_TONE,
   isBuildSettingsHidden,
+  splitDuration,
   toRemoteBuildList,
 } from '../../-lib/build-location';
-import type { RemoteBuildView } from '../../-lib/build-location';
+import type {
+  RemoteBuildDeployView,
+  RemoteBuildView,
+} from '../../-lib/build-location';
 import { useRemoteBuilds } from '../../-model/build-settings';
 import { useSubscribe } from '../../-model/events';
 import { Section } from '../tabs/OverviewTab/_Partials';
@@ -118,15 +122,6 @@ export function RemoteBuildRow(props: { build: RemoteBuildView }) {
           label={t(`status.${build.status}`)}
           pulse={build.active}
         />
-        {build.handoff !== 'pending' &&
-          !(
-            build.handoff === 'superseded' && build.status === 'superseded'
-          ) && (
-            <StatusPill
-              tone={REMOTE_BUILD_HANDOFF_TONE[build.handoff]}
-              label={t(`handoff.${build.handoff}`)}
-            />
-          )}
         {build.shortCommit && (
           <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
             <GitCommitHorizontalIcon className="size-3.5" aria-hidden />
@@ -149,10 +144,24 @@ export function RemoteBuildRow(props: { build: RemoteBuildView }) {
         <p className="text-sm leading-relaxed">{build.message}</p>
       )}
 
-      {build.errorCode && build.errorCode !== 'superseded' && (
+      {build.rawErrorCode && build.errorCode !== 'superseded' && (
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {t(`errorHint.${build.errorCode}`)}
+          <code className="mr-1.5 rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-primary">
+            {build.rawErrorCode}
+          </code>
+          {build.errorCode ? t(`errorHint.${build.errorCode}`) : null}
         </p>
+      )}
+
+      {build.deploys.length > 0 && (
+        <ul className="flex flex-col gap-1.5" aria-label={t('deploys.title')}>
+          {build.deploys.map((deploy, index) => (
+            <RemoteBuildDeployRow
+              key={`${deploy.deploymentId}-${deploy.executionId}-${index}`}
+              deploy={deploy}
+            />
+          ))}
+        </ul>
       )}
 
       <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
@@ -167,6 +176,36 @@ export function RemoteBuildRow(props: { build: RemoteBuildView }) {
             <dt className="text-muted-foreground">{t('runner')}</dt>
             <dd className="min-w-0 break-all font-mono">
               {build.runnerLabels.join(', ')}
+            </dd>
+          </>
+        )}
+        {build.output && (
+          <>
+            <dt className="text-muted-foreground">{t('output.label')}</dt>
+            <dd className="min-w-0 break-all">
+              {build.output.deleted ? (
+                t('output.deleted')
+              ) : (
+                <>
+                  <span className="font-mono">{build.output.asset}</span>{' '}
+                  {t('output.inRelease', { release: build.output.release })}
+                </>
+              )}
+              {build.output.leftover && (
+                <span className="block text-amber-700 dark:text-amber-300">
+                  {build.output.leftover}
+                </span>
+              )}
+            </dd>
+          </>
+        )}
+        {build.githubSeconds != null && (
+          <>
+            <dt className="text-muted-foreground">{t('githubTime')}</dt>
+            <dd className="font-mono">
+              {build.githubSeconds >= 60
+                ? t('duration.minutes', splitDuration(build.githubSeconds))
+                : t('duration.seconds', { seconds: build.githubSeconds })}
             </dd>
           </>
         )}
@@ -211,6 +250,42 @@ export function RemoteBuildRow(props: { build: RemoteBuildView }) {
           <ExternalLinkIcon className="size-3.5" aria-hidden />
           {t('openRun')}
         </a>
+      )}
+    </li>
+  );
+}
+
+/** One deploy waiting on the build, and what the build meant for it. */
+function RemoteBuildDeployRow(props: { deploy: RemoteBuildDeployView }) {
+  const { deploy } = props;
+  const t = useDevetekTranslations('page.applicationDetail.remoteBuilds');
+
+  return (
+    <li className="flex flex-col gap-1 rounded-lg border bg-card px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-semibold">
+          {deploy.deploymentId
+            ? t('deploys.deployment', { id: deploy.deploymentId })
+            : t('deploys.deploymentUnknown')}
+        </span>
+        {deploy.machineId && (
+          <span className="text-muted-foreground">
+            {t('deploys.server', { id: deploy.machineId })}
+          </span>
+        )}
+        <StatusPill
+          tone={REMOTE_BUILD_HANDOFF_TONE[deploy.handoff]}
+          label={t(`handoff.${deploy.handoff}`)}
+          pulse={deploy.handoff === 'pending'}
+        />
+        {deploy.reused && (
+          <span className="rounded-full border px-1.5 text-[10px] font-semibold text-muted-foreground">
+            {t('deploys.reused')}
+          </span>
+        )}
+      </div>
+      {deploy.message && (
+        <p className="text-xs leading-relaxed break-words">{deploy.message}</p>
       )}
     </li>
   );
