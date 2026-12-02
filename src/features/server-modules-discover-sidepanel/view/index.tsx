@@ -13,11 +13,8 @@ import { useDevetekTranslations } from '@/services/i18n';
 import Layout from '@/services/sidepanel/ui/presentation/Layout/General';
 import { useToaster } from '@/services/toaster';
 
-import {
-  SERVER_MODULE_CATEGORY_LABELS,
-  titleizeModuleValue,
-  toServerModuleFromCatalog,
-} from '@/entities/server-modules/lib/catalog';
+import { toServerModuleFromCatalog } from '@/entities/server-modules/lib/catalog';
+import { categoryLabel as catalogCategoryLabel } from '@/entities/server-modules/lib/catalog-index';
 import type { ServerModule } from '@/entities/server-modules/model/types';
 
 import { useServerModulesDetailModal } from '@/features/server-modules-detail-modal';
@@ -86,17 +83,20 @@ export default function ServerModulesDiscoverSidepanel(props: Props) {
     [catalog],
   );
 
+  // Categories the module source names first, then the rest; by label.
+  const categoryNames = catalog?.categories;
   const categories = useMemo(() => {
-    const ids = new Set(
-      modules.map((module) => module.category[0] ?? 'utilities'),
-    );
-    return [...ids].sort((a, b) => {
-      const knownA = SERVER_MODULE_CATEGORY_LABELS.has(a) ? 0 : 1;
-      const knownB = SERVER_MODULE_CATEGORY_LABELS.has(b) ? 0 : 1;
+    const ids = modules.map((module) => module.category[0] ?? 'utilities');
+    const named = new Set((categoryNames ?? []).map((item) => item.id));
+    return [...new Set(ids)].sort((a, b) => {
+      const knownA = named.has(a) ? 0 : 1;
+      const knownB = named.has(b) ? 0 : 1;
       if (knownA !== knownB) return knownA - knownB;
-      return categoryLabel(a).localeCompare(categoryLabel(b));
+      return catalogCategoryLabel(categoryNames, a).localeCompare(
+        catalogCategoryLabel(categoryNames, b),
+      );
     });
-  }, [modules]);
+  }, [modules, categoryNames]);
 
   const visibleModules = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -241,7 +241,9 @@ export default function ServerModulesDiscoverSidepanel(props: Props) {
                           : 'bg-background text-muted-foreground hover:text-primary',
                       )}
                     >
-                      {item === ALL_CATEGORIES ? t('all') : categoryLabel(item)}
+                      {item === ALL_CATEGORIES
+                        ? t('all')
+                        : catalogCategoryLabel(categoryNames, item)}
                     </button>
                   ))}
                 </div>
@@ -273,6 +275,10 @@ export default function ServerModulesDiscoverSidepanel(props: Props) {
               {visibleModules.map((module) => (
                 <ModuleCard
                   key={module.id}
+                  categoryName={catalogCategoryLabel(
+                    categoryNames,
+                    module.category[0] ?? 'utilities',
+                  )}
                   hostGroupTarget={hostGroupTarget}
                   moduleInfo={module}
                   onHostGroupOperationQueued={onHostGroupOperationQueued}
@@ -289,11 +295,9 @@ export default function ServerModulesDiscoverSidepanel(props: Props) {
   );
 }
 
-function categoryLabel(id: string) {
-  return SERVER_MODULE_CATEGORY_LABELS.get(id) ?? titleizeModuleValue(id);
-}
-
 interface ModuleCardProps {
+  /** The label of the module's category. */
+  categoryName: string;
   hostGroupTarget?: { id: string; label: string; memberCount: number };
   moduleInfo: ServerModule;
   onHostGroupOperationQueued?: (groupId: string, operationId: string) => void;
@@ -304,6 +308,7 @@ interface ModuleCardProps {
 
 function ModuleCard(props: ModuleCardProps) {
   const {
+    categoryName,
     hostGroupTarget,
     moduleInfo,
     onHostGroupOperationQueued,
@@ -354,9 +359,7 @@ function ModuleCard(props: ModuleCardProps) {
               <StatusPill tone="success" label={t('installed')} />
             )}
           </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {categoryLabel(moduleInfo.category[0] ?? 'utilities')}
-          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{categoryName}</p>
         </div>
       </div>
 

@@ -26,6 +26,8 @@ export function recipe(params?: RecipeParams): GetRequestRecipe {
 export interface Dto {
   repository: DTOs.IACRepositorySummaryV1;
   modules: DTOs.ModuleCatalogItemV1[];
+  /** Category groups in display order; missing on older APIs. */
+  categories?: DTOs.ModuleCategoryV1[];
 }
 
 export function useGet(params?: WithApiGetOptions<RecipeParams>) {

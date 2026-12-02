@@ -6,7 +6,13 @@ import { useDevetekTranslations } from '@/services/i18n';
 import { knownFramework } from '@/entities/application/lib/app-framework';
 import { envVariablesToText } from '@/entities/application/lib/env-text';
 import { resolveServerModuleLogo } from '@/entities/server-modules/config/registry';
-import { titleizeModuleValue } from '@/entities/server-modules/lib/catalog';
+import {
+  installationVersion,
+  isRuntimeModule,
+  titleizeModuleValue,
+} from '@/entities/server-modules/lib/catalog-index';
+import type { CatalogModuleLook } from '@/entities/server-modules/lib/catalog-index';
+import { useModuleCatalog } from '@/entities/server-modules/model/use-module-catalog';
 
 import { ApiApplication } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
@@ -71,6 +77,9 @@ function ApplicationUpdateBootstrap(props: { applicationId: string }) {
       applicationResponse.repo_url ||
       (applicationResponse.repo_org && applicationResponse.repo_name),
     );
+  // Names, icons and types of the application's runtimes come from the
+  // module catalog (the module manifests).
+  const moduleCatalog = useModuleCatalog();
   const [iacConfigResponse] = ApiApplication.IAC.$Id.useGet({
     applicationId,
     options: {
@@ -105,7 +114,8 @@ function ApplicationUpdateBootstrap(props: { applicationId: string }) {
 
   if (
     iacConfigResponse.$status === 'initial' ||
-    iacConfigResponse.$status === 'loading'
+    iacConfigResponse.$status === 'loading' ||
+    !moduleCatalog.settled
   ) {
     return (
       <div className="flex min-h-80 items-center justify-center rounded-lg border bg-card">
@@ -134,6 +144,7 @@ function ApplicationUpdateBootstrap(props: { applicationId: string }) {
       gitToken: '',
     },
     iacConfigResponse,
+    moduleCatalog.index,
   );
   const initialServers = buildInitialServers(applicationResponse);
 
@@ -155,6 +166,7 @@ function buildInitialFormState(
     gitToken: string;
   },
   iacConfig?: DTOs.ApplicationIACConfigV1,
+  catalog?: Map<string, CatalogModuleLook>,
 ): FormInitialState {
   const appDefinition = application.app_definition;
   const rawBuild = appDefinition?.build?.target?.machine;
@@ -172,6 +184,7 @@ function buildInitialFormState(
   const runtimeDependencies = buildRuntimeDependencyConfigs(
     application,
     iacConfig,
+    catalog,
   );
   const selectedDependencyIds = Array.from(
     new Set(runtimeDependencies.map((item) => item.id)),
@@ -305,10 +318,11 @@ function buildInitialServers(
 function buildRuntimeDependencyConfigs(
   application: DTOs.ApplicationV1,
   iacConfig?: DTOs.ApplicationIACConfigV1,
+  catalog?: Map<string, CatalogModuleLook>,
 ) {
   if (iacConfig?.generated_playbook.exists) {
     return iacConfig.runtime_items
-      .map((item) => dependencyFromRuntimeItem(item))
+      .map((item) => dependencyFromRuntimeItem(item, catalog))
       .filter((item) => item.id);
   }
 
@@ -320,30 +334,34 @@ function buildRuntimeDependencyConfigs(
       (runtime): runtime is { name?: string; version?: string | number } =>
         Boolean(runtime?.name),
     )
-    .map((runtime) => runtimeDependencyFromDefinition(runtime));
+    .map((runtime) => runtimeDependencyFromDefinition(runtime, catalog));
   const languageIds = new Set(languageDependencies.map((item) => item.id));
   const runtimeItems = getApplicationRuntimeItems(application)
     .filter((item) => {
       const name = normalizeDependencyName(item.name);
       return name && !languageIds.has(name);
     })
-    .map((item) => dependencyFromRuntimeItem(item));
+    .map((item) => dependencyFromRuntimeItem(item, catalog));
 
   return [...languageDependencies, ...runtimeItems];
 }
 
-function runtimeDependencyFromDefinition(runtime: {
-  name?: string;
-  version?: string | number;
-}) {
+function runtimeDependencyFromDefinition(
+  runtime: {
+    name?: string;
+    version?: string | number;
+  },
+  catalog?: Map<string, CatalogModuleLook>,
+) {
   const id = normalizeDependencyName(runtime.name);
+  const look = catalog?.get(id);
   const version = runtime.version == null ? '' : String(runtime.version);
   const config: DependencyConfig = {
     category: ['language'],
     id,
-    logoUrl: resolveServerModuleLogo({ id }),
+    logoUrl: resolveServerModuleLogo({ logoUrl: look?.iconUrl }),
     moduleId: id,
-    name: titleizeModuleValue(id),
+    name: look?.name || titleizeModuleValue(id),
     ref: {
       expectedCommit: '',
       name: '',
@@ -351,7 +369,7 @@ function runtimeDependencyFromDefinition(runtime: {
     roles: [id],
     selectionId: id,
     source: 'catalog',
-    title: titleizeModuleValue(id),
+    title: look?.name || titleizeModuleValue(id),
     variables: {},
     version,
   };
@@ -374,21 +392,25 @@ function runtimeDependencyFromDefinition(runtime: {
   };
 }
 
-function dependencyFromRuntimeItem(item: DTOs.ApplicationIACRuntimeItemV1) {
+function dependencyFromRuntimeItem(
+  item: DTOs.ApplicationIACRuntimeItemV1,
+  catalog?: Map<string, CatalogModuleLook>,
+) {
   const id = normalizeDependencyName(item.name);
+  const look = catalog?.get(id);
   const source = isInstalledRuntimeItem(item) ? 'installed' : 'catalog';
   const selectionId =
     source === 'installed' && item.installation_key
       ? `installed:${item.installation_key}`
       : id;
-  const category = runtimeItemCategories(item, id);
+  const category = runtimeItemCategories(item, look);
   const config: DependencyConfig = {
     category,
     id,
     installationKey: item.installation_key,
-    logoUrl: resolveServerModuleLogo({ id }),
+    logoUrl: resolveServerModuleLogo({ logoUrl: look?.iconUrl }),
     moduleId: id,
-    name: item.title || titleizeModuleValue(id),
+    name: item.title || look?.name || titleizeModuleValue(id),
     ref: {
       expectedCommit: item.module_source_commit || '',
       name: item.module_ref || '',
@@ -396,9 +418,9 @@ function dependencyFromRuntimeItem(item: DTOs.ApplicationIACRuntimeItemV1) {
     roles: item.roles ?? [id],
     selectionId,
     source,
-    title: item.title || titleizeModuleValue(id),
+    title: item.title || look?.name || titleizeModuleValue(id),
     variables: item.variables ?? {},
-    version: item.version || runtimeItemVersion(id, item.variables ?? {}),
+    version: item.version || installationVersion(id, item.variables, look),
   };
 
   return {
@@ -418,49 +440,6 @@ function dependencyFromRuntimeItem(item: DTOs.ApplicationIACRuntimeItemV1) {
         }
       : null,
   };
-}
-
-function runtimeItemVersion(
-  moduleId: string,
-  variables: Record<string, unknown>,
-) {
-  const normalizedId = normalizeDependencyName(moduleId);
-  const get = (key: string) => {
-    const value = variables[key];
-    if (value == null) return '';
-    if (Array.isArray(value)) return String(value[0] ?? '').trim();
-    return String(value).trim();
-  };
-
-  const preferredKeys = [
-    `${normalizedId}_version`,
-    normalizedId === 'go' || normalizedId === 'golang' ? 'golang_version' : '',
-    normalizedId === 'node' || normalizedId === 'nodejs'
-      ? 'nodejs_version'
-      : '',
-    normalizedId === 'python' ? 'python_version' : '',
-    normalizedId === 'ruby' ? 'ruby_version' : '',
-    normalizedId === 'bun' ? 'bun_version' : '',
-    normalizedId === 'php' ? 'php_version' : '',
-    normalizedId === 'postgresql' ? 'postgresql_version' : '',
-    normalizedId === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
-    'pyenv_global',
-  ].filter(Boolean);
-
-  for (const key of preferredKeys) {
-    const version = get(key);
-    if (version) return version;
-  }
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (!key.endsWith('_version') || value == null) continue;
-    const version = Array.isArray(value)
-      ? String(value[0] ?? '').trim()
-      : String(value).trim();
-    if (version) return version;
-  }
-
-  return '';
 }
 
 function getApplicationRuntimeItems(
@@ -488,28 +467,16 @@ function isInstalledRuntimeItem(item: DTOs.ApplicationIACRuntimeItemV1) {
 
 function runtimeItemCategories(
   item: DTOs.ApplicationIACRuntimeItemV1,
-  normalizedName: string,
+  look: CatalogModuleLook | undefined,
 ) {
   if (item.category && item.category !== 'application-dependency') {
     return [item.category];
   }
 
-  if (isLanguageModuleName(normalizedName)) return ['language'];
+  // A language runtime, by its manifest's type.
+  if (isRuntimeModule(look)) return ['language'];
 
   return ['utilities'];
-}
-
-function isLanguageModuleName(name: string) {
-  return [
-    'bun',
-    'go',
-    'golang',
-    'node',
-    'nodejs',
-    'php',
-    'python',
-    'ruby',
-  ].includes(name);
 }
 
 function normalizeDependencyName(name?: string) {

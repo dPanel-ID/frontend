@@ -27,11 +27,11 @@ import { ServerErrorDialog } from '@/entities/server/ui/ServerErrorDialog';
 import { ServerIdentity } from '@/entities/server/ui/ServerIdentity';
 import { ServerStatusPill } from '@/entities/server/ui/ServerStatusPill';
 import {
-  DATABASE_MODULE_IDS,
+  countDatabaseServers,
   groupModules,
-  moduleInstanceLabel,
 } from '@/entities/server-modules/lib/installations';
 import type { OverviewModuleGroup } from '@/entities/server-modules/lib/installations';
+import { useModuleCatalog } from '@/entities/server-modules/model/use-module-catalog';
 import { POLL_INTERVAL_MS__SERVER_CARD } from '@/entities/server-statistics/config';
 import { ExecutionErrorBanner } from '@/entities/shared/ui/ExecutionErrorBanner';
 import { OwnerLink } from '@/entities/user/ui/OwnerLink';
@@ -113,6 +113,7 @@ export default function ServerCard(props: ServerCardProps) {
     },
   });
 
+  const moduleCatalog = useModuleCatalog();
   const moduleInventoryData = responseData(moduleInventoryResponse);
   const loadBalancerData = responseData(loadBalancersResponse);
   const cpuUsageData = responseData(cpuUsageResponse);
@@ -126,11 +127,12 @@ export default function ServerCard(props: ServerCardProps) {
     );
 
     return {
-      moduleGroups: groupModules(modules),
+      moduleGroups: groupModules(modules, moduleCatalog.index),
       installedCount: installedModules.length,
-      databaseCount: installedModules.filter((module) =>
-        DATABASE_MODULE_IDS.has(module.module_name),
-      ).length,
+      databaseCount: countDatabaseServers(
+        installedModules,
+        moduleCatalog.index,
+      ),
       loadBalancerCount:
         loadBalancerCount ??
         loadBalancerData?.pagination.total_item ??
@@ -153,6 +155,7 @@ export default function ServerCard(props: ServerCardProps) {
       ]),
     };
   }, [
+    moduleCatalog,
     cpuUsageData,
     diskUsageData,
     loadBalancerCount,
@@ -393,7 +396,7 @@ function ModuleStrip(props: { modules: OverviewModuleGroup[] }) {
           <span className="text-muted-foreground">
             {module.installations.length > 1
               ? `${module.installations.length}x`
-              : moduleInstanceLabel(module.installations[0])}
+              : module.instanceLabel}
           </span>
         </span>
       ))}

@@ -74,7 +74,11 @@ function PresetModuleRow(props: {
     const action =
       detail.action_details.find((item) => item.name === 'install') ??
       detail.action_details[0];
-    const variables = presetModuleVariables(module, detail.inputs);
+    const variables = presetModuleVariables(
+      module,
+      detail.inputs,
+      detail.version_input || undefined,
+    );
     if (!action || !variables) {
       setProblem(t('noOption', { module: title, version: versionLabel }));
       return;

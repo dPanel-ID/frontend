@@ -15,6 +15,14 @@ export interface ServerModule {
   description: string;
   logoUrl: string;
   has_submodule: boolean;
+  /** What the module is (runtime, database, …), from its manifest. */
+  moduleType?: string;
+  /** The input that holds the version the module installs. */
+  versionInput?: string;
+  /** Other names for the module, such as golang for go. */
+  aliases?: string[];
+  /** A runtime installs this many parts of a version (PHP: 2). */
+  versionParts?: number;
   actions?: string[];
   source?: 'catalog' | 'static';
   refName?: string;
