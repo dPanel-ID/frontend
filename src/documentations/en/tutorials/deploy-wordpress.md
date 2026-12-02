@@ -89,7 +89,7 @@ Install one module at a time and let each finish: dPanel runs a server's install
    ![Installed on selected server: FrankenPHP and PHP 8.5 selected, MariaDB not selected](../../assets/tutorials/wordpress-dependencies.webp)
 
 4. **App setup**:
-   - **Application name**: `WordPress` (letters, numbers and spaces only).
+   - **Application name**: `WordPress`.
    - **Required binaries** shows **PHP 8.5**, and **Other dependencies** shows **FrankenPHP**, from the step before.
    - **Build steps**: `./scripts/build.sh`.
    - **Runtime command**: `./scripts/start.sh`.

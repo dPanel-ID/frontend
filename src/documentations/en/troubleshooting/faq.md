@@ -67,7 +67,7 @@ The dPanel agent on that server has not reported in for a while. The server may 
 
 ### Continue stays disabled on the App setup step
 
-Check the **Application name**. It may only contain letters, numbers and spaces. A name such as `my-app` or `my_app` is refused, and the field explains why under it. Use `My App` instead. The bar at the bottom of the form lists anything else still missing.
+Check the **Application name**. Use letters, numbers, spaces, hyphens or underscores, starting and ending with a letter or number (for example `go-example`). A name such as `my.app` is refused, and the field explains why under it. Use `my-app` instead. The bar at the bottom of the form lists anything else still missing.
 
 ### "No ready servers found" when I pick a server
 

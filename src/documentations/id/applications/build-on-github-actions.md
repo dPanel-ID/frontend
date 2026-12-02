@@ -97,10 +97,14 @@ Anda men-deploy persis seperti sebelumnya, dengan **Bangun dan rilis** atau **Ri
 
 1. dPanel meminta GitHub menjalankan workflow untuk commit yang Anda deploy.
 2. GitHub mengambil commit itu dan menjalankan **langkah build Anda sendiri**, berurutan, di mesin yang cocok dengan server Anda (lihat [Dibangun untuk server Anda](#dibangun-untuk-server-anda)).
-3. Hasil build disimpan sebentar di penyimpanan GitHub Actions repositori Anda.
+3. Hasil build diunggah ke **draft release** di repositori Anda, bernama `dpanel-build-<ID build>` sesuai build di dPanel, sebagai satu file per platform server. Draft release tidak membuat tag, tidak mengirim notifikasi, dan hanya terlihat oleh orang yang bisa push ke repositori.
 4. Server Anda mengunduhnya, memeriksa bahwa hasilnya lengkap, tidak berubah, dan dibuat untuk server ini, lalu memasang dan menjalankannya. Server tidak membangun apa pun.
 
-Deploy tetap berjalan selama GitHub membangun, lalu berlanjut seperti biasa. Rollback bekerja persis seperti sebelumnya: memakai build yang sudah ada, jadi tidak ada yang dibangun ulang.
+Deploy tetap berjalan selama GitHub membangun, lalu berlanjut seperti biasa. Build tetap ada di draft release sampai Anda menghapus build itu di dPanel (**Hapus** di tab **Rilis**), yang ikut menghapus draft release-nya. Jadi rilis ulang, server baru dengan platform yang sama, atau rollback memakai build itu lagi tanpa menjalankan GitHub Actions lagi.
+
+### Server dengan platform berbeda
+
+Satu aplikasi bisa berjalan di server yang berbeda jenis, misalnya Ubuntu 24.04 di `amd64`, Ubuntu 26.04 di `arm64`, dan Debian 13 di `arm64`. dPanel lalu membuat **satu build per platform server**, masing-masing di mesin GitHub yang cocok, dan setiap server memasang build yang dibuat untuknya. Server dengan platform yang sama memakai satu build bersama. Ini berlaku sama untuk deploy ke satu server maupun ke grup server. Jika satu platform tidak bisa dibangun di GitHub, hanya server platform itu yang mengikuti pilihan [Jika GitHub tidak bisa membangun](#jika-github-tidak-bisa-membangun).
 
 ### Memantau build
 
@@ -116,18 +120,20 @@ Di tab **Rilis**, **Build di GitHub Actions** menampilkan build terbaru yang dij
 | Berhenti merespons, Terlalu lama       | GitHub berhenti melapor, atau build melewati batas waktu.                                                             |
 | Digantikan oleh deploy yang lebih baru | Anda deploy lagi sebelum build ini selesai.                                                                           |
 
-Baris kedua menunjukkan apa yang dilakukan deploy dengannya: **Dibangun di GitHub**, **Beralih ke server**, atau **Deploy dihentikan**.
+Dari terminal, `dnocs application remote-builds --id <ID aplikasi>` menampilkan build yang sama beserta apa yang dilakukan setiap deploy dengannya; lihat [Lewat terminal](#lewat-terminal).
 
 [Batas waktu build](./build-timeout.md) aplikasi juga berlaku di GitHub.
 
 ## Jika GitHub tidak bisa membangun
 
-Kadang GitHub sama sekali tidak bisa menjalankan build: GitHub sedang gangguan, file workflow tidak ada, tidak ada mesin yang mengambil build dalam 3 menit, atau aplikasi GitHub dPanel tidak punya izin yang diperlukan. **Jika GitHub tidak bisa membangun** menentukan apa yang terjadi:
+Kadang deploy tidak bisa memakai build dari GitHub: GitHub sedang gangguan, file workflow tidak ada, tidak ada mesin yang mengambil build dalam 3 menit, aplikasi GitHub dPanel tidak punya izin yang diperlukan, build gagal di luar langkah build Anda sendiri (misalnya saat mengunggah), atau server menolak memasang build yang diunduh. **Jika GitHub tidak bisa membangun** menentukan apa yang terjadi:
 
-| Pilihan                           | Yang terjadi                                                                                                              |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Build di server saja** (bawaan) | Deploy tetap berjalan dan server Anda membangun aplikasi, seperti sebelumnya. Daftar build menulis **Beralih ke server**. |
-| **Hentikan deploy**               | Tidak ada yang berubah di server Anda, dan versi saat ini tetap berjalan. Deploy menjelaskan alasannya.                   |
+| Pilihan                           | Yang terjadi                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Build di server saja** (bawaan) | Deploy tetap berjalan dan server Anda membangun aplikasi, seperti sebelumnya.                           |
+| **Hentikan deploy**               | Tidak ada yang berubah di server Anda, dan versi saat ini tetap berjalan. Deploy menjelaskan alasannya. |
+
+Apa pun pilihannya, dPanel tidak pernah beralih diam-diam. Log deploy menjelaskan mengapa build dari GitHub tidak dipakai, dengan kode singkat dan tautan ke run di GitHub, dan `dnocs application deploy` diakhiri baris `Build:` yang menyebutkan asal build atau mengapa server yang membangunnya.
 
 Langkah build yang gagal tidak pernah dipindah ke server: di sana juga akan gagal. Perbaiki langkahnya di repositori Anda lalu deploy lagi.
 
@@ -162,7 +168,7 @@ Perintah jalan tetap berjalan di server Anda, persis seperti sebelumnya.
 
 ## Lewat terminal
 
-[CLI dnocs](../ai/ai-in-the-terminal.md) (v0.1.44 atau lebih baru) mengubah pengaturan yang sama dengan `dnocs application update`:
+[CLI dnocs](../ai/ai-in-the-terminal.md) (v0.1.45 atau lebih baru) mengubah pengaturan yang sama dengan `dnocs application update`:
 
 ```bash
 dnocs application update --id 76                                    # tampilkan pengaturan dan status workflow
@@ -170,10 +176,13 @@ dnocs application update --id 76 --build-on github-actions --workflow-pr
 dnocs application update --id 76 --build-fallback none              # hentikan deploy saat GitHub tidak bisa membangun
 dnocs application update --id 76 --print-workflow > .github/workflows/dpanel-build.yml
 dnocs application update --id 76 --build-on server                  # kembali build di server
+dnocs application remote-builds --id 76                             # build terbaru di GitHub Actions
+dnocs application remote-builds --id 76 --build-id rb_d4c3b2a1      # satu build, dengan seluruh potongan log-nya
 ```
 
 - `--workflow-pr` meminta aplikasi GitHub dPanel membuka pull request. Jika tidak diizinkan, jawabannya menyebutkan hal itu; pakai `--print-workflow` untuk mendapatkan file lalu commit sendiri.
 - `--build-fallback server` (bawaan) atau `none` adalah pilihan yang sama dengan **Jika GitHub tidak bisa membangun**.
+- `remote-builds` menampilkan status setiap build, platform server tujuannya, ukuran, commit, dan run di GitHub, serta apa yang dilakukan setiap deploy dengannya: dibangun di GitHub, beralih ke server, dihentikan, atau digantikan deploy yang lebih baru. Build yang tidak berhasil juga menampilkan langkah yang gagal, kodenya, dan baris terakhir log-nya. Tambahkan `--json` untuk skrip, atau `--artifact-id <ID build>` untuk build yang dibuat bagi satu build di tab **Rilis**.
 - Opsi untuk organisasi yang ketat ada di bawah: `--build-runner`, `--build-environment`, `--build-action`, dan `--build-allow-workflow`.
 
 Aturannya sama dengan di aplikasi web: admin ruang kerja, dan akun GitHub terhubung yang menjadi admin repositori.
@@ -186,7 +195,7 @@ Bagian ini untuk orang yang meninjau apa yang berjalan di organisasi GitHub Anda
 
 Bagian **Tempat build berjalan** punya daftar bernama **Yang harus diizinkan organisasi GitHub Anda**, ditulis untuk repositori dan opsi Anda, sehingga bisa Anda tempel ke tinjauan keamanan. Organisasi dengan aturan ketat memblokir sebagian dari ini secara bawaan; minta pemilik organisasi mengizinkannya sebelum build pertama. Isinya misalnya:
 
-- Aplikasi GitHub dPanel terpasang di organisasi Anda dengan akses ke repositori ini.
+- Aplikasi GitHub dPanel terpasang di organisasi Anda dengan akses ke repositori ini, termasuk isinya (aplikasi ini membuat dan menghapus draft release yang menyimpan build).
 - GitHub Actions diizinkan untuk repositori ini.
 - Workflow boleh memakai action `dPanel-ID/build-action` pada satu commit yang pasti, atau salinan Anda sendiri.
 
@@ -195,7 +204,7 @@ Jika Anda memakai runner sendiri atau environment GitHub (lihat di bawah), kedua
 ### Yang berjalan
 
 - **File workflow** di repositori Anda. File ini hanya berjalan saat dPanel meminta build; push dan pull request tidak pernah memulainya.
-- **Langkah build dari dPanel**, [dPanel-ID/build-action](https://github.com/dPanel-ID/build-action): action publik dan open source (Apache-2.0), dikunci ke commit lengkap 40 karakter, sehingga Anda bisa meninjau persis kode yang berjalan. Isinya skrip shell yang memakai alat umum dan `actions/upload-artifact` milik GitHub sendiri, yang juga dikunci ke commit lengkap.
+- **Langkah build dari dPanel**, [dPanel-ID/build-action](https://github.com/dPanel-ID/build-action): action publik dan open source (Apache-2.0), dikunci ke commit lengkap 40 karakter, sehingga Anda bisa meninjau persis kode yang berjalan. Isinya satu skrip shell yang memakai alat umum, tanpa action lain.
 - **Image container** distribusi server Anda, misalnya `ubuntu:24.04`, dari registry publiknya, beserta paket bawaan distribusi itu dan runtime bahasa yang dideklarasikan aplikasi Anda.
 - **Langkah build Anda sendiri.**
 
@@ -203,12 +212,20 @@ Jika Anda memakai runner sendiri atau environment GitHub (lihat di bawah), kedua
 
 Workflow hanya meminta dua izin:
 
-| Izin              | Untuk apa                                                                |
-| ----------------- | ------------------------------------------------------------------------ |
-| `contents: read`  | Mengambil commit yang akan dibangun.                                     |
-| `id-token: write` | Mendapat token GitHub berumur pendek yang membuktikan run itu ke dPanel. |
+| Izin              | Untuk apa                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `contents: write` | Mengambil commit, dan mengunggah build ke draft release yang dibuat dPanel. GitHub hanya mengizinkan unggahan ke release dengan izin ini. |
+| `id-token: write` | Mendapat token GitHub berumur pendek yang membuktikan run itu ke dPanel.                                                                  |
 
-Build tidak pernah menulis ke repositori Anda, tidak membuat tag atau release, dan tidak membaca repositori lain.
+**Arti `contents: write`.** Selama job berjalan, tokennya sebenarnya juga bisa melakukan push commit dan tag atau mengubah release di repositori. Langkah build dari dPanel memakainya untuk tepat dua hal: mengambil commit, dan satu unggahan ke draft release yang dibuat dPanel, setelah memeriksa bahwa alamatnya memang release itu di repositori ini. Langkah ini tidak pernah melakukan push, tidak pernah membuat, mengubah, atau menghapus release, tag, atau file lain, dan tidak pernah memanggil repositori lain. Token berakhir saat job selesai.
+
+Yang menjaganya tetap terkendali, dan yang bisa ditambahkan organisasi yang ketat:
+
+- Workflow hanya berjalan saat dPanel memulainya untuk deploy repositori ini, tidak pernah saat push atau pull request, jadi fork tidak pernah mendapat tokennya.
+- Langkah build dikunci ke commit lengkap, atau berupa salinan Anda sendiri yang sudah ditinjau, jadi kode yang memegang token persis kode yang Anda tinjau.
+- Langkah build adalah milik repositori Anda sendiri: siapa pun yang bisa mengubahnya sudah bisa melakukan push ke repositori.
+- Branch protection dan ruleset tetap berlaku untuk token job, jadi token itu tidak bisa melewatinya.
+- Environment GitHub dengan reviewer wajib atau branch yang diizinkan bisa menyaring setiap run. Lihat [Persetujuan dengan environment GitHub](#persetujuan-dengan-environment-github).
 
 ### Tidak ada rahasia di repositori Anda
 
@@ -218,17 +235,17 @@ Variabel build-time Anda hanya berpindah dari dPanel ke run, disembunyikan di lo
 
 ### Yang keluar dari organisasi Anda
 
-| Data                                                               | Dikirim ke                                                      | Kapan              |
-| ------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------ |
-| Kode sumber Anda                                                   | Tidak ke tempat baru: hanya diambil di runner                   |                    |
-| Token run yang ditandatangani GitHub                               | dPanel                                                          | Setiap panggilan   |
-| Sistem dan jenis prosesor runner                                   | dPanel                                                          | Di awal            |
-| Nama dan status langkah                                            | dPanel                                                          | Selama build       |
-| 50 baris terakhir langkah yang gagal, dengan rahasia disembunyikan | dPanel                                                          | Saat langkah gagal |
-| Ukuran dan checksum build                                          | dPanel                                                          | Di akhir           |
-| Aplikasi hasil build                                               | Penyimpanan GitHub Actions milik Anda, disimpan 1 sampai 3 hari | Di akhir           |
+| Data                                                               | Dikirim ke                                                                                   | Kapan              |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------ |
+| Kode sumber Anda                                                   | Tidak ke tempat baru: hanya diambil di runner                                                |                    |
+| Token run yang ditandatangani GitHub                               | dPanel                                                                                       | Setiap panggilan   |
+| Sistem dan jenis prosesor runner                                   | dPanel                                                                                       | Di awal            |
+| Nama dan status langkah                                            | dPanel                                                                                       | Selama build       |
+| 50 baris terakhir langkah yang gagal, dengan rahasia disembunyikan | dPanel                                                                                       | Saat langkah gagal |
+| Ukuran dan checksum build                                          | dPanel                                                                                       | Di akhir           |
+| Aplikasi hasil build                                               | Draft release di repositori Anda sendiri, disimpan sampai Anda menghapus build itu di dPanel | Di akhir           |
 
-Server Anda lalu mengunduh build dari GitHub.
+Server Anda lalu mengunduh build dari GitHub dan memeriksa checksum-nya. Jika server Anda hanya boleh menghubungi alamat tertentu, izinkan `api.github.com` dan `release-assets.githubusercontent.com` di port 443.
 
 ### Mengunci, fork, atau mirror action
 
@@ -241,7 +258,7 @@ Untuk menemukan commit lengkap sebuah rilis: `git ls-remote https://github.com/d
 
 Runner adalah mesin yang dipakai GitHub untuk menjalankan build. dPanel memilih runner standar GitHub yang cocok dengan prosesor server Anda (`ubuntu-24.04` untuk `amd64`, `ubuntu-24.04-arm` untuk `arm64`). Untuk memakai mesin sendiri, isi **Opsi lanjutan → Runner** untuk setiap jenis prosesor, misalnya `["self-hosted", "linux", "arm64"]`. Dari terminal: `--build-runner arm64='["self-hosted","linux","arm64"]'`, dan `--build-runner arm64=` kembali ke runner GitHub.
 
-Runner self-hosted memerlukan Linux dengan Docker (atau alat yang kompatibel dengan Docker), `bash`, `curl`, `jq`, `git`, GNU `tar`, `sha256sum`, dan `timeout`, serta akses jaringan ke dPanel, registry container, mirror paket distribusi Anda, dan situs unduhan runtime bahasa Anda.
+Runner self-hosted memerlukan Linux dengan Docker (atau alat yang kompatibel dengan Docker), `bash`, `curl`, `jq`, `git`, GNU `tar`, `sha256sum`, dan `timeout`, serta akses jaringan ke dPanel, GitHub (untuk mengambil kode dan mengunggah build), registry container, mirror paket distribusi Anda, dan situs unduhan runtime bahasa Anda.
 
 ### Persetujuan dengan environment GitHub
 
@@ -266,21 +283,23 @@ Agar setiap build harus disetujui seseorang, buat environment GitHub dengan revi
 
 ### Saat build di GitHub tidak selesai
 
-| Yang Anda lihat                                     | Yang perlu dilakukan                                                                                                    |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| File workflow tidak ada                             | Tambahkan file dari **Pengaturan**, di branch utama dan branch yang Anda deploy.                                        |
-| Aplikasi perlu akses ke GitHub Actions              | Beri aplikasi GitHub dPanel akses ke GitHub Actions di repositori ini, di GitHub.                                       |
-| GitHub Actions dimatikan                            | Nyalakan GitHub Actions di pengaturan repositori di GitHub.                                                             |
-| Tidak ada runner yang mengambil build dalam 3 menit | Pastikan label runner cocok dengan runner yang Anda punya, dan akun masih punya menit GitHub Actions.                   |
-| Menunggu persetujuan, atau persetujuan habis waktu  | Setujui run environment GitHub di GitHub.                                                                               |
-| Salah satu langkah build Anda gagal                 | Buka **Tampilkan baris terakhir log** atau **Buka run di GitHub**, perbaiki langkahnya di repositori, lalu deploy lagi. |
-| Terlalu lama                                        | Naikkan [batas waktu build](./build-timeout.md) atau percepat build.                                                    |
-| GitHub tidak bisa membangun untuk sistem server ini | Pilih **Di server Anda** untuk aplikasi ini.                                                                            |
-| Repository berubah                                  | Simpan lagi tempat build di **Pengaturan**.                                                                             |
+| Yang Anda lihat                                     | Yang perlu dilakukan                                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| File workflow tidak ada                             | Tambahkan file dari **Pengaturan**, di branch utama dan branch yang Anda deploy.                                          |
+| Aplikasi perlu akses ke GitHub Actions              | Beri aplikasi GitHub dPanel akses ke GitHub Actions dan isi repositori ini, di GitHub.                                    |
+| File workflow yang lebih baru diperlukan            | Tekan **Perbarui workflow lewat pull request**, atau salin file baru lewat **Tampilkan file workflow**, lalu deploy lagi. |
+| Server tidak memasang build                         | Log deploy menyebutkan alasan dari server. Pastikan server bisa menghubungi GitHub, lalu deploy lagi.                     |
+| GitHub Actions dimatikan                            | Nyalakan GitHub Actions di pengaturan repositori di GitHub.                                                               |
+| Tidak ada runner yang mengambil build dalam 3 menit | Pastikan label runner cocok dengan runner yang Anda punya, dan akun masih punya menit GitHub Actions.                     |
+| Menunggu persetujuan, atau persetujuan habis waktu  | Setujui run environment GitHub di GitHub.                                                                                 |
+| Salah satu langkah build Anda gagal                 | Buka **Tampilkan baris terakhir log** atau **Buka run di GitHub**, perbaiki langkahnya di repositori, lalu deploy lagi.   |
+| Terlalu lama                                        | Naikkan [batas waktu build](./build-timeout.md) atau percepat build.                                                      |
+| GitHub tidak bisa membangun untuk sistem server ini | Pilih **Di server Anda** untuk aplikasi ini.                                                                              |
+| Repository berubah                                  | Simpan lagi tempat build di **Pengaturan**.                                                                               |
 
 ## Biaya
 
-Build di GitHub Actions memakai **menit GitHub Actions** milik akun atau organisasi pemilik repositori, sesuai paket GitHub Anda, dan build yang disimpan dihitung ke penyimpanan Actions-nya selama 1 sampai 3 hari. Setiap deploy menjalankan satu build. Build di runner self-hosted milik Anda tidak memakai menit runner GitHub, dan deploy yang beralih ke server juga tidak memakainya.
+Build di GitHub Actions memakai **menit GitHub Actions** milik akun atau organisasi pemilik repositori, sesuai paket GitHub Anda. Setiap build baru berjalan sekali per platform server, dan rilis ulang atau rollback dari build yang sudah ada tidak memakai menit. Build disimpan sebagai file release, yang tidak dihitung ke penyimpanan GitHub Actions. Build di runner self-hosted milik Anda tidak memakai menit runner GitHub, dan deploy yang beralih ke server juga tidak memakainya.
 
 ## Pertanyaan yang sering diajukan
 
@@ -298,4 +317,4 @@ Aplikasi kembali ke **Di server Anda**, karena konfirmasi GitHub tadi milik repo
 
 ### Apakah dPanel melihat kode sumber saya?
 
-dPanel tidak mendapat salinan baru. GitHub mengambil kode di runner-nya, dan hasil build masuk ke penyimpanan GitHub Actions milik Anda lalu ke server Anda. dPanel menerima status, ukuran, dan checksum build, serta baris terakhir log saat sebuah langkah gagal.
+dPanel tidak mendapat salinan baru. GitHub mengambil kode di runner-nya, dan hasil build masuk ke draft release di repositori Anda sendiri lalu ke server Anda. dPanel menerima status, ukuran, dan checksum build, serta baris terakhir log saat sebuah langkah gagal.

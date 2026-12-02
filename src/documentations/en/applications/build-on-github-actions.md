@@ -97,10 +97,14 @@ You deploy exactly as before, with **Build and release** or **Redeploy**. See [D
 
 1. dPanel asks GitHub to run the workflow for the commit you are deploying.
 2. GitHub checks out that commit and runs **your own build steps**, in order, on a machine that matches your server (see [Built for your server](#built-for-your-server)).
-3. The finished build is stored in your repository's GitHub Actions storage for a short time.
+3. The finished build is uploaded to a **draft release** in your repository, named `dpanel-build-<build ID>` after the build in dPanel, as one file per server platform. A draft release creates no tag, notifies no one, and only people who can push to the repository see it.
 4. Your server downloads it, checks that it is complete, unchanged and made for this server, then installs and starts it. The server does not build anything.
 
-The deploy stays in progress while GitHub builds, then continues as usual. Rollback works exactly as before: it uses builds you already have, so nothing is built again.
+The deploy stays in progress while GitHub builds, then continues as usual. The build stays in the draft release until you delete that build in dPanel (**Delete** on the **Deployments** tab), which deletes the draft release too. So a redeploy, a new server of the same platform or a rollback reuses it without running GitHub Actions again.
+
+### Servers with different platforms
+
+One application can run on servers of different kinds, for example Ubuntu 24.04 on `amd64`, Ubuntu 26.04 on `arm64` and Debian 13 on `arm64`. dPanel then makes **one build per server platform**, each on a matching GitHub machine, and every server installs the build made for it. Servers of the same platform share one build. This works the same for a deploy to one server and for a server group. If one platform cannot be built on GitHub, only its servers follow the [If GitHub cannot build](#if-github-cannot-build) choice.
 
 ### Follow the build
 
@@ -116,18 +120,20 @@ On the **Deployments** tab, **Builds on GitHub Actions** lists the latest builds
 | Stopped responding, Took too long | GitHub stopped reporting, or the build passed the time limit.                                     |
 | Replaced by a newer deploy        | You deployed again before this build finished.                                                    |
 
-A second line says what the deploy did with it: **Built on GitHub**, **Fell back to the server**, or **Deploy stopped**.
+From the terminal, `dnocs application remote-builds --id <application ID>` lists the same builds with what each deploy did with them; see [Use the terminal](#use-the-terminal).
 
 The application's [build time limit](./build-timeout.md) applies on GitHub too.
 
 ## If GitHub cannot build
 
-Sometimes GitHub cannot run the build at all: GitHub is down, the workflow file is missing, no machine picked up the build within 3 minutes, or the dPanel GitHub app lacks a permission. **If GitHub cannot build** decides what happens then:
+Sometimes a deploy cannot use a build from GitHub: GitHub is down, the workflow file is missing, no machine picked up the build within 3 minutes, the dPanel GitHub app lacks a permission, the build failed outside your own build steps (for example while uploading), or the server refused to install the downloaded build. **If GitHub cannot build** decides what happens then:
 
-| Choice                                    | What happens                                                                                                   |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Build on the server instead** (default) | The deploy goes on and your server builds the app, as before. The build list says **Fell back to the server**. |
-| **Stop the deploy**                       | Nothing changes on your server, and the current version keeps running. The deploy says why.                    |
+| Choice                                    | What happens                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Build on the server instead** (default) | The deploy goes on and your server builds the app, as before.                               |
+| **Stop the deploy**                       | Nothing changes on your server, and the current version keeps running. The deploy says why. |
+
+Either way, dPanel never falls back silently. The deploy's log says why the build from GitHub was not used, with a short code and a link to the run on GitHub, and `dnocs application deploy` ends with a `Build:` line that says where the build came from or why the server built it instead.
 
 A build step that fails never moves to the server: it would fail there too. Fix the step in your repository and deploy again.
 
@@ -162,7 +168,7 @@ The start command still runs on your server, exactly as before.
 
 ## Use the terminal
 
-The [dnocs CLI](../ai/ai-in-the-terminal.md) (v0.1.44 or later) changes the same setting with `dnocs application update`:
+The [dnocs CLI](../ai/ai-in-the-terminal.md) (v0.1.45 or later) changes the same setting with `dnocs application update`:
 
 ```bash
 dnocs application update --id 76                                    # show the setting and the workflow status
@@ -170,10 +176,13 @@ dnocs application update --id 76 --build-on github-actions --workflow-pr
 dnocs application update --id 76 --build-fallback none              # stop the deploy when GitHub cannot build
 dnocs application update --id 76 --print-workflow > .github/workflows/dpanel-build.yml
 dnocs application update --id 76 --build-on server                  # back to building on the server
+dnocs application remote-builds --id 76                             # latest builds on GitHub Actions
+dnocs application remote-builds --id 76 --build-id rb_d4c3b2a1      # one build, with its whole log tail
 ```
 
 - `--workflow-pr` asks the dPanel GitHub app to open the pull request. When it may not, the answer says so; use `--print-workflow` to get the file and commit it yourself.
 - `--build-fallback server` (default) or `none` is the same choice as **If GitHub cannot build**.
+- `remote-builds` shows each build's status, the server platform it was built for, its size, commit and run on GitHub, and what each deploy did with it: built on GitHub, fell back to the server, stopped, or replaced by a newer deploy. A build that did not succeed also shows the failed step, its code and the last lines of its log. Add `--json` for scripts, or `--artifact-id <build ID>` for the builds made for one build on the **Deployments** tab.
 - The options for strict organizations are below: `--build-runner`, `--build-environment`, `--build-action` and `--build-allow-workflow`.
 
 The same rules apply as in the web app: a workspace admin, and a connected GitHub account that administers the repository.
@@ -186,7 +195,7 @@ This part is for the people who review what runs in your GitHub organization. Ev
 
 The **Where the build runs** block has a list called **What your GitHub organization must allow**, written for your repository and options, so you can paste it into a security review. Organizations with strict rules block some of these by default; ask an owner of the organization to allow them before the first build. It reads, for example:
 
-- The dPanel GitHub app is installed on your organization with access to this repository.
+- The dPanel GitHub app is installed on your organization with access to this repository, including its contents (it creates and deletes the draft releases that hold the builds).
 - GitHub Actions is allowed for this repository.
 - The workflow may use the action `dPanel-ID/build-action` at one exact commit, or your own copy of it.
 
@@ -195,7 +204,7 @@ If you use your own runners or a GitHub environment (see below), those must exis
 ### What runs
 
 - **The workflow file** in your repository. It starts only when dPanel asks for a build; pushes and pull requests never start it.
-- **dPanel's build step**, [dPanel-ID/build-action](https://github.com/dPanel-ID/build-action): a public, open-source (Apache-2.0) action, pinned to a full 40-character commit, so you can review exactly the code that runs. It is a shell script that uses common tools and GitHub's own `actions/upload-artifact`, also pinned to a full commit.
+- **dPanel's build step**, [dPanel-ID/build-action](https://github.com/dPanel-ID/build-action): a public, open-source (Apache-2.0) action, pinned to a full 40-character commit, so you can review exactly the code that runs. It is one shell script that uses common tools and no other action.
 - **A container image** of your server's distribution, such as `ubuntu:24.04`, from its public registry, plus that distribution's own packages and the language runtimes your application declares.
 - **Your own build steps.**
 
@@ -203,12 +212,20 @@ If you use your own runners or a GitHub environment (see below), those must exis
 
 The workflow asks for two permissions and nothing else:
 
-| Permission        | Why                                                           |
-| ----------------- | ------------------------------------------------------------- |
-| `contents: read`  | Check out the commit to build.                                |
-| `id-token: write` | Get a short-lived GitHub token that proves the run to dPanel. |
+| Permission        | Why                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contents: write` | Check out the commit, and upload the build to the draft release dPanel made. GitHub allows uploads to a release only with this permission. |
+| `id-token: write` | Get a short-lived GitHub token that proves the run to dPanel.                                                                              |
 
-The build never writes to your repository, never creates tags or releases and never reads other repositories.
+**What `contents: write` means.** While the job runs, its token could also push commits and tags or change releases in the repository. dPanel's build step uses it for exactly two things: the checkout, and one upload to the draft release dPanel made, after checking that the address is that release in this repository. It never pushes, never creates, edits or deletes a release, tag or other file, and never calls another repository. The token expires when the job ends.
+
+What keeps it in check, and what a strict organization can add:
+
+- The workflow runs only when dPanel starts it for a deploy of this repository, never on a push or pull request, so forks never get the token.
+- The build step is pinned to a full commit, or is your own reviewed copy, so the code holding the token is exactly the code you reviewed.
+- The build steps are your repository's own: anyone who can change them can already push to the repository.
+- Branch protection and rulesets still apply to the job's token, so it cannot push past them.
+- A GitHub environment with required reviewers or allowed branches can gate every run. See [Approvals with GitHub environments](#approvals-with-github-environments).
 
 ### No secrets in your repository
 
@@ -218,17 +235,17 @@ Your build-time variables travel only from dPanel to the run, are hidden in the 
 
 ### What leaves your organization
 
-| Data                                                    | Goes to                                           | When              |
-| ------------------------------------------------------- | ------------------------------------------------- | ----------------- |
-| Your source code                                        | Nowhere new: it is checked out on the runner only |                   |
-| GitHub's signed token for the run                       | dPanel                                            | Every call        |
-| The runner's system and processor type                  | dPanel                                            | At the start      |
-| Step names and status                                   | dPanel                                            | While building    |
-| The last 50 lines of a failed step, with secrets hidden | dPanel                                            | When a step fails |
-| The build's size and checksum                           | dPanel                                            | At the end        |
-| The built application                                   | Your own GitHub Actions storage, kept 1 to 3 days | At the end        |
+| Data                                                    | Goes to                                                                           | When              |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------- |
+| Your source code                                        | Nowhere new: it is checked out on the runner only                                 |                   |
+| GitHub's signed token for the run                       | dPanel                                                                            | Every call        |
+| The runner's system and processor type                  | dPanel                                                                            | At the start      |
+| Step names and status                                   | dPanel                                                                            | While building    |
+| The last 50 lines of a failed step, with secrets hidden | dPanel                                                                            | When a step fails |
+| The build's size and checksum                           | dPanel                                                                            | At the end        |
+| The built application                                   | A draft release in your own repository, kept until you delete the build in dPanel | At the end        |
 
-Your servers then download the build from GitHub.
+Your servers then download the build from GitHub and check its checksum. If your servers can only reach allowed addresses, allow `api.github.com` and `release-assets.githubusercontent.com` on port 443.
 
 ### Pin, fork or mirror the action
 
@@ -241,7 +258,7 @@ To find the full commit of a release: `git ls-remote https://github.com/dPanel-I
 
 A runner is the machine GitHub uses to run the build. dPanel picks GitHub's standard runner that matches your server's processor (`ubuntu-24.04` for `amd64`, `ubuntu-24.04-arm` for `arm64`). To use your own machines, set **Advanced options → Runners** for each processor type, for example `["self-hosted", "linux", "arm64"]`. From the terminal: `--build-runner arm64='["self-hosted","linux","arm64"]'`, and `--build-runner arm64=` goes back to GitHub's runners.
 
-A self-hosted runner needs Linux with Docker (or a Docker-compatible tool), `bash`, `curl`, `jq`, `git`, GNU `tar`, `sha256sum` and `timeout`, and network access to dPanel, the container registry, your distribution's package mirrors and the download sites of your language runtimes.
+A self-hosted runner needs Linux with Docker (or a Docker-compatible tool), `bash`, `curl`, `jq`, `git`, GNU `tar`, `sha256sum` and `timeout`, and network access to dPanel, GitHub (to check out the code and upload the build), the container registry, your distribution's package mirrors and the download sites of your language runtimes.
 
 ### Approvals with GitHub environments
 
@@ -269,7 +286,9 @@ To have someone approve every build, create a GitHub environment with required r
 | What you see                                   | What to do                                                                                                                 |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | The workflow file is missing                   | Add the file from **Settings**, on both the default branch and the branch you deploy.                                      |
-| The app needs access to GitHub Actions         | Give the dPanel GitHub app access to GitHub Actions on this repository, on GitHub.                                         |
+| The app needs access to GitHub Actions         | Give the dPanel GitHub app access to GitHub Actions and contents on this repository, on GitHub.                            |
+| A newer workflow file is needed                | Press **Update the workflow by pull request**, or copy the new file with **Show the workflow file**, then deploy again.    |
+| The server did not install the build           | The deploy's log names the server's reason. Check that the server can reach GitHub, then deploy again.                     |
 | GitHub Actions is turned off                   | Turn GitHub Actions on in the repository's settings on GitHub.                                                             |
 | No runner picked up the build within 3 minutes | Check that your runner labels match a runner you have, and that the account still has GitHub Actions minutes.              |
 | Waiting for approval, or approval timed out    | Approve the run of the GitHub environment on GitHub.                                                                       |
@@ -280,7 +299,7 @@ To have someone approve every build, create a GitHub environment with required r
 
 ## Cost
 
-Builds on GitHub Actions use the **GitHub Actions minutes** of the account or organization that owns the repository, under your GitHub plan, and the stored build counts toward its Actions storage for 1 to 3 days. Each deploy runs one build. Builds on your own self-hosted runners use no GitHub-hosted minutes, and a deploy that falls back to your server uses none either.
+Builds on GitHub Actions use the **GitHub Actions minutes** of the account or organization that owns the repository, under your GitHub plan. Each new build runs once per server platform, and a redeploy or rollback of a build you already have uses no minutes. The builds are kept as release files, which do not count toward GitHub Actions storage. Builds on your own self-hosted runners use no GitHub-hosted minutes, and a deploy that falls back to your server uses none either.
 
 ## Frequently asked questions
 
@@ -298,4 +317,4 @@ The application goes back to **On your server**, because the GitHub confirmation
 
 ### Does dPanel see my source code?
 
-It gets no new copy of it. GitHub checks the code out on its runner, and the finished build goes to your own GitHub Actions storage and from there to your servers. dPanel receives the build's status, size and checksum, and the last lines of the log when a step fails.
+It gets no new copy of it. GitHub checks the code out on its runner, and the finished build goes to a draft release in your own repository and from there to your servers. dPanel receives the build's status, size and checksum, and the last lines of the log when a step fails.

@@ -116,7 +116,7 @@ Open **Applications** and press **Create Application**. The form has five steps:
 
 The form is filled in. Check it:
 
-1. **Application name**: type `Laravel` (letters, numbers and spaces only).
+1. **Application name**: type `Laravel`.
 2. **Required binaries**: **PHP** and **Node.js** are both selected. **Other dependencies** lists FrankenPHP, PostgreSQL and Redis.
 
    ![Application name, with PHP 8.5 and Node.js selected](../../assets/tutorials/laravel-app-setup.webp)

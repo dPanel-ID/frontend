@@ -42,7 +42,7 @@ If a module is already on the server, it appears under **Installed on selected s
 
 ## Step 3: App setup
 
-1. **Application name**: how the application appears in dPanel. Use letters, numbers and spaces only.
+1. **Application name**: how the application appears in dPanel. Use letters, numbers, spaces, hyphens or underscores, starting and ending with a letter or number (for example `go-example`).
 2. **Required binaries**: the language runtime from the modules you picked. It is selected for you.
 3. **Build steps**: one or more commands run inside the cloned repository. **Choose file** picks a script from the repository; **Add step** adds another command.
 4. **Runtime command**: the command systemd (the part of Linux that keeps programs running) uses to start the application. It must keep running and not return to the prompt, so do not end it with `&` or start a background manager such as `pm2 start`.
@@ -51,8 +51,8 @@ If a module is already on the server, it appears under **Installed on selected s
 
 ![Step 3 of the form: the application name, the Go runtime, the build step, the runtime command and the application port](../../assets/applications/apps-create-app-setup.webp)
 
-:::warning[Letters, numbers and spaces]
-dPanel rejects a name with hyphens or other symbols, such as `go-example`. The field turns red and explains why, and the flow stays incomplete until you fix it. Use a name like `Go Example`.
+:::warning[Allowed characters]
+dPanel rejects a name with dots, slashes or other symbols, or one that starts or ends with a space, hyphen or underscore, such as `my.app` or `-app`. The field turns red and explains why, and the flow stays incomplete until you fix it. Use a name like `Go Example`, `go-example` or `go_example`.
 :::
 
 :::tip
@@ -85,6 +85,17 @@ You can also ask **Ask dPanel** to do this for you; see [Prompt cookbook](../ai/
 A new application listens on its port on the server. Until you add a load balancer, it has no public address, so **Running** on the Overview tab is how you know it started. To serve it on a domain with HTTPS, put a load balancer in front of it. See [Load balancers](../networking/load-balancers.md).
 :::
 
+## From the terminal
+
+The [dnocs CLI](../ai/ai-in-the-terminal.md) creates and deploys an application too:
+
+```bash
+dnocs application create --name go-example --repo your-org/go-example
+dnocs application deploy --id <application ID> --server-id <server ID> --meta-file .devetek/app.yml
+```
+
+If your repository already has a `.devetek/*.yml` file, deploy with `dnocs application deploy --id N --server-id S --meta-file .devetek/app.yml`. dPanel reads the file from your repository and saves it with the application, so you don't need a local copy. Later deploys use the saved definition.
+
 ## Frequently asked questions
 
 ### Which languages and frameworks can I deploy?
@@ -97,7 +108,7 @@ Add every runtime as a module in step 2, such as PHP and Node.js for a Laravel a
 
 ### Why does the form refuse my application name?
 
-The name may only contain letters, numbers and spaces. `my-app` or `my_app` is refused; use `My App` instead.
+Use letters, numbers, spaces, hyphens or underscores, starting and ending with a letter or number (for example `go-example`). A name such as `my.app` or `my app!` is refused; use `my-app` instead. The name also becomes the application's folder on the server, with spaces turned into hyphens.
 
 ### Why is my server not in the list?
 

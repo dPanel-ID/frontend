@@ -89,7 +89,7 @@ Pasang satu modul setiap kali dan biarkan selesai: dPanel menjalankan pemasangan
    ![Terinstal di server terpilih: FrankenPHP dan PHP 8.5 terpilih, MariaDB tidak](../../assets/tutorials/wordpress-dependencies.webp)
 
 4. **Setup aplikasi**:
-   - **Nama aplikasi**: `WordPress` (huruf, angka, dan spasi saja).
+   - **Nama aplikasi**: `WordPress`.
    - **Binary yang dibutuhkan** menampilkan **PHP 8.5**, dan **Dependency lainnya** menampilkan **FrankenPHP**, dari langkah sebelumnya.
    - **Langkah build**: `./scripts/build.sh`.
    - **Perintah runtime**: `./scripts/start.sh`.

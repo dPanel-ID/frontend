@@ -67,7 +67,7 @@ Agen dPanel di server itu sudah lama tidak melapor. Server mungkin mati, kelebih
 
 ### Tombol Lanjut tetap nonaktif di langkah Setup aplikasi
 
-Periksa **Nama aplikasi**. Nama hanya boleh berisi huruf, angka, dan spasi. Nama seperti `my-app` atau `my_app` ditolak, dan kolomnya menjelaskan alasannya di bawahnya. Gunakan `My App` sebagai gantinya. Bilah di bagian bawah formulir mencantumkan apa saja yang masih kurang.
+Periksa **Nama aplikasi**. Gunakan huruf, angka, spasi, tanda hubung (-) atau garis bawah (_), diawali dan diakhiri huruf atau angka (contoh `go-example`). Nama seperti `my.app` ditolak, dan kolomnya menjelaskan alasannya di bawahnya. Gunakan `my-app` sebagai gantinya. Bilah di bagian bawah formulir mencantumkan apa saja yang masih kurang.
 
 ### "Tidak ada server yang siap" saat memilih server
 
