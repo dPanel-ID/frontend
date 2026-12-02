@@ -1434,7 +1434,10 @@
             "portUsed": "Port {port} is already used on this server.",
             "usedPorts": "Ports already in use",
             "noPorts": "No used ports were reported.",
-            "portLocked": "Fixed once the application exists: load balancers and deployed servers use this port."
+            "portLocked": "Fixed once the application exists: load balancers and deployed servers use this port.",
+            "buildTimeout": "Build time limit",
+            "buildTimeoutHint": "The first build is the slowest: nothing is cached yet, and compiled languages such as Rust, Go or a large Node build can take 20 minutes or more. Automatic allows up to 1 hour for the first deployment and 20 minutes after that. A deployment that takes longer is stopped. You can change it later under Settings.",
+            "buildTimeoutAutomatic": "Automatic"
           }
         },
         "step5": {
@@ -1525,7 +1528,9 @@
             "processesNone": "Off",
             "releaseFolders": "Release folders",
             "releaseFoldersOn": "On, keeps {count, plural, one {# release} other {# releases}}",
-            "releaseFoldersOff": "Off"
+            "releaseFoldersOff": "Off",
+            "buildTimeout": "Build time limit",
+            "buildTimeoutAutomatic": "Automatic (up to 1 h for the first build)"
           }
         }
       },

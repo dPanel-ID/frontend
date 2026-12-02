@@ -2,6 +2,8 @@ import { RocketIcon, WarehouseIcon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 
+import { formatBuildTimeout } from '@/entities/application/lib/build-timeout';
+
 import { Checkbox } from '@/shared/presentation/atoms/Checkbox';
 
 import { useFormStore } from '../../../-model/store/form';
@@ -28,7 +30,10 @@ export default function Step6Preview() {
   const t = useDevetekTranslations(
     'page.applicationsCreate.wizard.step6.preview',
   );
-  const [flowMode] = useFormStore((s) => [s.flowMode]);
+  const [flowMode, buildTimeout] = useFormStore((s) => [
+    s.flowMode,
+    s.buildTimeout,
+  ]);
   const { isSubmitting } = useSubmitFlow();
   const [
     appName,
@@ -118,6 +123,16 @@ export default function Step6Preview() {
               .filter((command) => command.trim())
               .join(' && ')}
           />
+          {flowMode === 'create' && (
+            <SummaryRow
+              label={t('buildTimeout')}
+              value={
+                buildTimeout
+                  ? formatBuildTimeout(buildTimeout)
+                  : t('buildTimeoutAutomatic')
+              }
+            />
+          )}
           <SummaryRow label={t('runCommand')} value={appRunCommand} />
           <SummaryRow label={t('port')} value={appPort} />
           {releaseCommands.length > 0 && (

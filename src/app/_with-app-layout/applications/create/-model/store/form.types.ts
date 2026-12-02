@@ -40,6 +40,8 @@ export interface FormStore {
   appBuildCommand: string[];
   appRunCommand: string;
   appPort: string;
+  /** build.timeout chosen in the wizard; empty lets dPanel decide. */
+  buildTimeout: string;
   /** Set by the port field: the chosen port is already taken on the server. */
   portConflict: boolean;
   buildEnvText: string;
@@ -82,6 +84,7 @@ export interface FormActions {
   setAppBuildCommand: (appBuildCommand: string[]) => void;
   setAppRunCommand: (appRunCommand: string) => void;
   setAppPort: (appPort: string) => void;
+  setBuildTimeout: (buildTimeout: string) => void;
   setPortConflict: (portConflict: boolean) => void;
   setBuildEnvText: (buildEnvText: string) => void;
   setRuntimeEnvText: (runtimeEnvText: string) => void;
@@ -199,8 +202,4 @@ export interface RequiredBinaryConfig {
 }
 
 export type Progress =
-  | '1-source'
-  | '2-server-dependencies'
-  | '3-details'
-  | '4-env'
-  | '5-preview';
+  '1-source' | '2-server-dependencies' | '3-details' | '4-env' | '5-preview';

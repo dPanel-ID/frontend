@@ -48,6 +48,7 @@ export const [FormStoreProvider, useFormStore] = buildZustandStore(
       appBuildCommand: ['./scripts/build.sh'],
       appRunCommand: './scripts/start.sh',
       appPort: '',
+      buildTimeout: '',
       buildEnvText: '',
       runtimeEnvText: '',
       appSourceMode: 'github',
@@ -153,6 +154,9 @@ export const [FormStoreProvider, useFormStore] = buildZustandStore(
       },
       setAppPort: (appPort) => {
         set({ appPort });
+      },
+      setBuildTimeout: (buildTimeout) => {
+        set({ buildTimeout });
       },
       setBuildEnvText: (buildEnvText) => {
         set({ buildEnvText });

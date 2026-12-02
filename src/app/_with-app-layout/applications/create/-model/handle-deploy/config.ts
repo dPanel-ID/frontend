@@ -239,6 +239,8 @@ interface GitVars {
   appName: string;
   appPort?: number;
   appBuildCommand: string[];
+  /** build.timeout such as 90m; empty lets dPanel pick its default. */
+  buildTimeout?: string;
   appRunCommand: string;
   repoName: string;
   repoOrganization: string;
@@ -286,6 +288,7 @@ export const getVarsGit = (vars: GitVars) => {
     appProgLangVersion,
     appName,
     appBuildCommand,
+    buildTimeout,
     appRunCommand,
     appPort,
     repoName,
@@ -383,6 +386,7 @@ export const getVarsGit = (vars: GitVars) => {
                 })),
               },
               build: {
+                ...(buildTimeout ? { timeout: buildTimeout } : {}),
                 target: {
                   machine: {
                     workir: '.',

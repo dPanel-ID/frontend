@@ -1,13 +1,6 @@
 import { z } from 'zod';
 
-/** Build time limits offered in the panel, as Go durations (the API allows 1m to 3h). */
-export const BUILD_TIMEOUT_PRESETS = [
-  '15m',
-  '30m',
-  '60m',
-  '120m',
-  '180m',
-] as const;
+export { BUILD_TIMEOUT_PRESETS } from '@/entities/application/lib/build-timeout';
 
 export const schemaAutoDeploy = z.object({
   isEnabled: z.boolean(),
