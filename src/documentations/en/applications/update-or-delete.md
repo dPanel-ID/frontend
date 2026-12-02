@@ -10,7 +10,7 @@ You can change how a dPanel application is built and run at any time, from one s
 
 ## Review the setup
 
-Open the application and go to **Settings**. **How this application is set up** shows five blocks.
+Open the application and go to **Settings**. **How this application is set up** shows five blocks, and **Where the build runs** chooses between building on your server and with GitHub Actions in your repository; see [Build on GitHub Actions](./build-on-github-actions.md).
 
 | Block                 | Shows                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------- |

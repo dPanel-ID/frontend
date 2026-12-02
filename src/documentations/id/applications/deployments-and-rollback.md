@@ -90,6 +90,10 @@ dPanel men-deploy rilis itu lagi: memasang bahasanya di runtime baru jika belum 
 
 Dari terminal: `dnocs application runtime upgrade --id <ID aplikasi> --server-id <ID server>`, tambahkan `--back` untuk kembali.
 
+### Build di GitHub Actions
+
+Jika aplikasi [dibangun di GitHub Actions](./build-on-github-actions.md), tab Rilis juga menampilkan **Build di GitHub Actions**: setiap build yang dijalankan repositori Anda untuk dPanel, untuk apa build itu dibuat, statusnya, dan tautan **Buka run di GitHub**. Deploy yang tidak bisa dibangun di GitHub menulis **Beralih ke server** atau **Deploy dihentikan**.
+
 ### Menghapus build
 
 Tekan **Hapus** pada sebuah build untuk mengeluarkannya dari daftar. dPanel meminta konfirmasi lebih dulu.

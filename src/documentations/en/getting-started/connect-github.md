@@ -51,7 +51,7 @@ You can also ask **Ask dPanel** which repositories and branches it can see, or t
 
 ### Does dPanel change my code on GitHub?
 
-No. dPanel reads your repositories and branches to build them on your server. It does not push to them.
+No. dPanel reads your repositories and branches to build them. It does not push to them. When you choose to [build on GitHub Actions](../applications/build-on-github-actions.md), dPanel can open a pull request that adds one workflow file, and you decide whether to merge it.
 
 ### Do I connect GitHub once per workspace?
 

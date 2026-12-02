@@ -90,6 +90,10 @@ dPanel deploys the release again: it installs the language on the new runtime if
 
 From the terminal: `dnocs application runtime upgrade --id <application ID> --server-id <server ID>`, with `--back` to move back.
 
+### Builds on GitHub Actions
+
+When the application [builds on GitHub Actions](./build-on-github-actions.md), the Deployments tab also shows **Builds on GitHub Actions**: each build your repository ran for dPanel, what it was built for, its status, and a link to **Open the run on GitHub**. A deploy that could not build on GitHub says **Fell back to the server** or **Deploy stopped**.
+
 ### Delete a build
 
 Press **Delete** on a build to remove it from the list. dPanel asks you to confirm first.

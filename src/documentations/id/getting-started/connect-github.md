@@ -51,7 +51,7 @@ Anda juga bisa bertanya kepada **Ask dPanel** repositori dan branch mana yang bi
 
 ### Apakah dPanel mengubah kode saya di GitHub?
 
-Tidak. dPanel hanya membaca repositori dan branch Anda untuk membangunnya di server. dPanel tidak melakukan push.
+Tidak. dPanel hanya membaca repositori dan branch Anda untuk membangunnya. dPanel tidak melakukan push. Jika Anda memilih [build di GitHub Actions](../applications/build-on-github-actions.md), dPanel bisa membuka pull request yang menambahkan satu file workflow, dan Anda yang memutuskan untuk me-merge-nya atau tidak.
 
 ### Apakah GitHub harus dihubungkan di setiap ruang kerja?
 
