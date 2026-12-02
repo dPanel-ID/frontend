@@ -10,11 +10,10 @@ import {
 import { useDevetekTranslations } from '@/services/i18n';
 
 import { resolveServerModuleLogo } from '@/entities/server-modules/config/registry';
-import {
-  SERVER_MODULE_CATEGORY_LABELS,
-  titleizeModuleValue,
-} from '@/entities/server-modules/lib/catalog';
+import { categoryLabel } from '@/entities/server-modules/lib/catalog-index';
+import { useModuleCatalog } from '@/entities/server-modules/model/use-module-catalog';
 
+import type { DTOs } from '@/shared/api';
 import { cn } from '@/shared/libs/tailwind/cn';
 import { ErrorInline } from '@/shared/presentation/atoms/ErrorInline';
 import { Input } from '@/shared/presentation/atoms/Input';
@@ -71,21 +70,16 @@ function dependencyDisplayName(dependency: DependencyConfig) {
 }
 
 function dependencyLogoUrl(dependency: DependencyConfig) {
-  return (
-    dependency.logoUrl ||
-    resolveServerModuleLogo({
-      id: dependencyModuleId(dependency),
-    })
-  );
+  return resolveServerModuleLogo({ logoUrl: dependency.logoUrl });
 }
 
-function dependencyCategoryLabels(dependency: DependencyConfig) {
-  return (dependency.category ?? ['utilities']).map((category) => {
-    return (
-      SERVER_MODULE_CATEGORY_LABELS.get(category) ??
-      titleizeModuleValue(category)
-    );
-  });
+function dependencyCategoryLabels(
+  dependency: DependencyConfig,
+  categories: DTOs.ModuleCategoryV1[] | undefined,
+) {
+  return (dependency.category ?? ['utilities']).map((category) =>
+    categoryLabel(categories, category),
+  );
 }
 
 function groupLanguageDependencies(
@@ -184,6 +178,7 @@ function buildRequiredBinaryConfig(
 }
 
 function OtherDependenciesInfo(props: { dependencies: OtherDependencyItem[] }) {
+  const moduleCatalog = useModuleCatalog();
   const { dependencies } = props;
   const t = useDevetekTranslations(
     'page.applicationsCreate.wizard.step3.sectionDetails',
@@ -211,7 +206,10 @@ function OtherDependenciesInfo(props: { dependencies: OtherDependencyItem[] }) {
         {dependencies.map(({ dependencyId, dependency }) => {
           const name = dependencyDisplayName(dependency);
           const versionLabel = dependencyVersionLabel(dependency);
-          const categoryLabels = dependencyCategoryLabels(dependency);
+          const categoryLabels = dependencyCategoryLabels(
+            dependency,
+            moduleCatalog.categories,
+          );
 
           return (
             <article

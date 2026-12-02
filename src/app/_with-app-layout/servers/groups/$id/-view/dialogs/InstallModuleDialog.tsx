@@ -4,11 +4,8 @@ import { ChevronRightIcon, PuzzleIcon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 
-import {
-  SERVER_MODULE_CATEGORY_LABELS,
-  titleizeModuleValue,
-  toServerModuleFromCatalog,
-} from '@/entities/server-modules/lib/catalog';
+import { toServerModuleFromCatalog } from '@/entities/server-modules/lib/catalog';
+import { categoryLabel } from '@/entities/server-modules/lib/catalog-index';
 import type { ServerModule } from '@/entities/server-modules/model/types';
 
 import { useRetainedResponseData } from '@/features/server-groups/usecase/use-retained-response-data';
@@ -136,9 +133,10 @@ export function InstallModuleDialog() {
                   {module.name}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {SERVER_MODULE_CATEGORY_LABELS.get(
-                    module.category[0] ?? '',
-                  ) ?? titleizeModuleValue(module.category[0] ?? 'utilities')}
+                  {categoryLabel(
+                    catalog.data?.categories,
+                    module.category[0] ?? 'utilities',
+                  )}
                 </span>
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />

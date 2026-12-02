@@ -353,11 +353,6 @@ export function sortPreflightChecks(
   ];
 }
 
-/** The module input that holds a runtime's version. */
-export function versionInputName(moduleName: string) {
-  return moduleName === 'go' ? 'golang_version' : `${moduleName}_version`;
-}
-
 /**
  * Install variables for a catalog module the preset asks for: every
  * input's default, with the version input set to the option that fits
@@ -368,6 +363,8 @@ export function versionInputName(moduleName: string) {
 export function presetModuleVariables(
   module: DTOs.ApplicationPresetModuleV1,
   inputs: DTOs.ModuleInputV1[],
+  /** The module's version input, from its manifest. */
+  versionInputName = `${module.name}_version`,
 ): Record<string, unknown> | null {
   const variables: Record<string, unknown> = {};
   for (const input of inputs) {
@@ -381,9 +378,7 @@ export function presetModuleVariables(
   }
   const wanted = module.version?.trim();
   if (!wanted) return variables;
-  const versionInput = inputs.find(
-    (input) => input.name === versionInputName(module.name),
-  );
+  const versionInput = inputs.find((input) => input.name === versionInputName);
   if (!versionInput) return variables;
   const options = versionInput.options ?? [];
   const picked = options.length ? pickVersionOption(wanted, options) : wanted;

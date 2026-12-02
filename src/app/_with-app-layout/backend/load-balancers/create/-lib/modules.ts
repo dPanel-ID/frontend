@@ -1,5 +1,6 @@
 import { LOAD_BALANCER_WEBSERVER_ENGINE } from '@/entities/load-balancer/ui/constants/webserver';
 import type { ServerCard } from '@/entities/server/rules/schema';
+import { installationVersion } from '@/entities/server-modules/lib/catalog-index';
 import type { ServerModule } from '@/entities/server-modules/model/types';
 
 import type { DTOs } from '@/shared/api';
@@ -136,10 +137,6 @@ export function normalizeModuleAlias(value?: string) {
     return 'caddyserver';
   }
 
-  if (['go', 'golang'].includes(normalized)) {
-    return 'go';
-  }
-
   return normalized;
 }
 
@@ -231,8 +228,8 @@ export function runtimeItemFromInfrastructureModule(
   const variables = buildDefaultModuleVariables(detail.inputs);
   const name = moduleInfo.installerName || detail.id || moduleInfo.id;
   const version =
-    getModuleVersion(name, variables) ||
-    getModuleVersion(moduleInfo.id, variables);
+    getModuleVersion(name, variables, detail.version_input) ||
+    getModuleVersion(moduleInfo.id, variables, detail.version_input);
   const installationKey = buildModuleInstallationKey(
     name,
     version,
@@ -296,33 +293,13 @@ export function buildModuleInstallationKey(
   return moduleName;
 }
 
+/** The version a module's variables choose, by its manifest's version input. */
 export function getModuleVersion(
   moduleId: string,
   variables: Record<string, unknown>,
+  versionInput?: string,
 ) {
-  const id = moduleId.toLowerCase();
-  const get = (key: string) => {
-    const value = variables[key];
-    if (value == null) return '';
-    if (Array.isArray(value)) return String(value[0] ?? '').trim();
-    return String(value).trim();
-  };
-
-  const directVersion = get(`${id}_version`);
-  if (directVersion) return directVersion;
-  if (id === 'go' || id.includes('golang')) return get('golang_version');
-  if (id === 'nodejs' || id.includes('node')) return get('nodejs_version');
-  if (id === 'php' || id.includes('php')) return get('php_version');
-  if (id === 'python') return get('python_version');
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (!key.endsWith('_version') || value == null) continue;
-
-    const version = Array.isArray(value)
-      ? String(value[0] ?? '').trim()
-      : String(value).trim();
-    if (version) return version;
-  }
-
-  return '';
+  return installationVersion(moduleId.toLowerCase(), variables, {
+    versionInput,
+  });
 }

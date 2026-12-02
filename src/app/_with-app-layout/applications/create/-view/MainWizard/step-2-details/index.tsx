@@ -18,13 +18,14 @@ import {
 import { useDevetekTranslations } from '@/services/i18n';
 
 import {
-  SERVER_MODULE_CATEGORY_LABELS,
   titleizeModuleValue,
   toServerModuleFromCatalog,
 } from '@/entities/server-modules/lib/catalog';
 import {
+  categoryLabel,
   childModuleIds,
   indexCatalogModules,
+  installationVersion,
 } from '@/entities/server-modules/lib/catalog-index';
 import type { ServerModule } from '@/entities/server-modules/model/types';
 
@@ -94,44 +95,20 @@ function isHiddenInput(input: DTOs.ModuleInputV1) {
   return input.type === 'hidden';
 }
 
+/** The version a dependency's variables choose, by its version input. */
 function getDependencyVersion(
-  moduleId: string,
+  moduleInfo: Pick<ServerModule, 'id' | 'versionInput'>,
   variables: Record<string, unknown>,
 ) {
-  const id = moduleId.toLowerCase();
-  const get = (key: string) => {
-    const value = variables[key];
-    if (value == null) return '';
-    if (Array.isArray(value)) return String(value[0] ?? '').trim();
-    return String(value).trim();
-  };
-
-  const directVersion = get(`${id}_version`);
-  if (directVersion) return directVersion;
-  if (id === 'go' || id.includes('golang')) return get('golang_version');
-  if (id === 'nodejs' || id.includes('node') || id.includes('nvm')) {
-    return get('nodejs_version');
-  }
-  if (id === 'php' || id.includes('php')) return get('php_version');
-  if (id === 'bun') return get('bun_version');
-  if (id === 'ruby' || id.includes('rbenv')) return get('default_ruby');
-  if (id === 'docker') return get('docker_version');
-
-  const pyenvGlobal = variables.pyenv_global;
-  if (Array.isArray(pyenvGlobal)) return String(pyenvGlobal[0] ?? '');
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (!key.endsWith('_version') || value == null) continue;
-    const version = Array.isArray(value)
-      ? String(value[0] ?? '').trim()
-      : String(value).trim();
-    if (version) return version;
-  }
-
-  return '';
+  return installationVersion(moduleInfo.id.toLowerCase(), variables, {
+    versionInput: moduleInfo.versionInput,
+  });
 }
 
-function groupInstalledModules(modules: DTOs.ModuleInstallationV1[]) {
+function groupInstalledModules(
+  modules: DTOs.ModuleInstallationV1[],
+  moduleById?: Map<string, ServerModule>,
+) {
   const groups = new Map<
     string,
     {
@@ -165,46 +142,35 @@ function groupInstalledModules(modules: DTOs.ModuleInstallationV1[]) {
     .map((group) => ({
       ...group,
       installations: group.installations.sort((left, right) =>
-        moduleInstanceLabel(left).localeCompare(moduleInstanceLabel(right)),
+        moduleInstanceLabel(left, moduleById).localeCompare(
+          moduleInstanceLabel(right, moduleById),
+        ),
       ),
     }))
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-function moduleVersion(installation: DTOs.ModuleInstallationV1) {
-  const variables = installation.variables ?? {};
-  const moduleName = installation.module_name;
-  const preferredKeys = [
-    `${moduleName}_version`,
-    moduleName === 'go' ? 'golang_version' : '',
-    moduleName === 'nodejs' ? 'nodejs_version' : '',
-    moduleName === 'python' ? 'python_version' : '',
-    moduleName === 'ruby' ? 'ruby_version' : '',
-    moduleName === 'bun' ? 'bun_version' : '',
-    moduleName === 'php' ? 'php_version' : '',
-    moduleName === 'postgresql' ? 'postgresql_version' : '',
-    moduleName === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
-  ].filter(Boolean);
-
-  for (const key of preferredKeys) {
-    const value = variables[key];
-    if (value != null && String(value).trim() !== '') {
-      return String(value);
-    }
-  }
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (key.endsWith('_version') && value != null && String(value).trim()) {
-      return String(value);
-    }
-  }
+/** The installed version: the manifest's version input first. */
+function moduleVersion(
+  installation: DTOs.ModuleInstallationV1,
+  moduleById?: Map<string, ServerModule>,
+) {
+  const version = installationVersion(
+    installation.module_name,
+    installation.variables,
+    { versionInput: moduleById?.get(installation.module_name)?.versionInput },
+  );
+  if (version) return version;
 
   const keyVersion = installation.installation_key?.match(/@([^:]+)(?::|$)/);
   return keyVersion?.[1] ?? '';
 }
 
-function moduleInstanceLabel(installation: DTOs.ModuleInstallationV1) {
-  const version = moduleVersion(installation);
+function moduleInstanceLabel(
+  installation: DTOs.ModuleInstallationV1,
+  moduleById?: Map<string, ServerModule>,
+) {
+  const version = moduleVersion(installation, moduleById);
   if (version) return version;
 
   const key = installation.installation_key || installation.module_name;
@@ -236,7 +202,12 @@ function buildInstalledDependencyConfig(
     resolvedCommit?: string;
   },
 ): DependencyConfig {
-  const version = moduleVersion(installation);
+  const version = moduleVersion(
+    installation,
+    options.catalogModule
+      ? new Map([[installation.module_name, options.catalogModule]])
+      : undefined,
+  );
   const selectionId = installedDependencySelectionId(installation);
 
   return {
@@ -274,30 +245,12 @@ function dependencyModuleId(dependency: DependencyConfig) {
   return (dependency.moduleId || dependency.id).toLowerCase();
 }
 
-function moduleIdAliases(moduleId: string) {
-  switch (moduleId) {
-    case 'golang':
-      return ['go'];
-    case 'node':
-      return ['nodejs'];
-    default:
-      return [];
-  }
-}
-
 function findCatalogModuleForDependency(
   dependency: DependencyConfig,
   moduleById: Map<string, ServerModule>,
 ) {
-  const moduleId = dependencyModuleId(dependency);
-  const candidates = [moduleId, ...moduleIdAliases(moduleId)];
-
-  for (const candidate of candidates) {
-    const module = moduleById.get(candidate);
-    if (module) return module;
-  }
-
-  return null;
+  // moduleById also holds each module's aliases (golang finds go).
+  return moduleById.get(dependencyModuleId(dependency)) ?? null;
 }
 
 function buildCatalogFallbackDependencyConfig(
@@ -324,9 +277,10 @@ function buildCatalogFallbackDependencyConfig(
     source: 'catalog',
     status: undefined,
     title: moduleInfo.name || dependency.title,
+    versionParts: moduleInfo.versionParts,
     version:
       dependency.version ||
-      getDependencyVersion(moduleInfo.id, dependency.variables),
+      getDependencyVersion(moduleInfo, dependency.variables),
   };
 }
 
@@ -766,7 +720,8 @@ function DependencyConfigurator(props: {
         moduleId: moduleInfo.id,
         name: moduleInfo.name,
         title: moduleInfo.name,
-        version: getDependencyVersion(moduleInfo.id, variables),
+        version: getDependencyVersion(moduleInfo, variables),
+        versionParts: moduleInfo.versionParts,
         category: moduleInfo.category,
         logoUrl: moduleInfo.logoUrl,
         source: 'catalog',
@@ -905,8 +860,15 @@ const SectionDependencies = () => {
     );
   }, [catalog]);
 
+  // By module ID, and by alias where no module has that ID.
   const moduleById = useMemo(() => {
-    return new Map(modules.map((module) => [module.id, module]));
+    const byId = new Map(modules.map((module) => [module.id, module]));
+    for (const module of modules) {
+      for (const alias of module.aliases ?? []) {
+        if (!byId.has(alias)) byId.set(alias, module);
+      }
+    }
+    return byId;
   }, [modules]);
 
   const filteredModules = useMemo(() => {
@@ -960,8 +922,9 @@ const SectionDependencies = () => {
               ),
           )
         : [],
+      moduleById,
     );
-  }, [catalog, inventoryResponse]);
+  }, [catalog, inventoryResponse, moduleById]);
   const installedSelectionIds = useMemo(() => {
     return new Set(
       installedModuleGroups.flatMap((moduleGroup) =>
@@ -1039,7 +1002,7 @@ const SectionDependencies = () => {
           const selectionId = installedDependencySelectionId(installation);
           return {
             moduleName: moduleGroup.id.toLowerCase(),
-            version: moduleVersion(installation),
+            version: moduleVersion(installation, moduleById),
             selected: selectedDependencyIds.includes(selectionId),
             onUse: () => {
               if (selectedDependencyIds.includes(selectionId)) return;
@@ -1292,9 +1255,7 @@ const SectionDependencies = () => {
                   </div>
                 ) : categories.length ? (
                   categories.map((category) => {
-                    const label =
-                      SERVER_MODULE_CATEGORY_LABELS.get(category) ??
-                      titleizeModuleValue(category);
+                    const label = categoryLabel(catalog?.categories, category);
                     return (
                       <section key={category} className="grid gap-2">
                         <h4 className="text-sm font-semibold text-muted-foreground">

@@ -34,11 +34,11 @@ import {
 } from '@/entities/server/lib/describeServer';
 import { ServerCreator } from '@/entities/server/ui/ServerCreator';
 import {
-  CREATED_DATABASE_MODULE_IDS,
-  DATABASE_MODULE_IDS,
+  countCreatedDatabases,
+  countDatabaseServers,
   groupModules,
-  moduleInstanceLabel,
 } from '@/entities/server-modules/lib/installations';
+import { useModuleCatalog } from '@/entities/server-modules/model/use-module-catalog';
 import { OwnerLink } from '@/entities/user/ui/OwnerLink';
 
 import { ApiApplication, ApiLoadBalancer } from '@/shared/api';
@@ -97,6 +97,7 @@ export default function OverviewTab() {
   const applicationsData = responseData(applicationsResponse);
   const loadBalancersData = responseData(loadBalancersResponse);
   const modulesData = responseData(modulesState);
+  const moduleCatalog = useModuleCatalog();
 
   const overview = useMemo(() => {
     const applications = applicationsData?.applications ?? [];
@@ -129,17 +130,19 @@ export default function OverviewTab() {
         0,
       // Databases people created, not the engines that hold them: a fresh
       // PostgreSQL install has no database of its own yet.
-      databases: installed.filter((module) =>
-        CREATED_DATABASE_MODULE_IDS.has(module.module_name),
-      ).length,
-      databaseServers: installed.filter((module) =>
-        DATABASE_MODULE_IDS.has(module.module_name),
-      ).length,
+      databases: countCreatedDatabases(installed, moduleCatalog.index),
+      databaseServers: countDatabaseServers(installed, moduleCatalog.index),
       installedModules: installed.length,
       trackedModules: modules.length,
-      moduleGroups: groupModules(modules),
+      moduleGroups: groupModules(modules, moduleCatalog.index),
     };
-  }, [applicationsData, loadBalancersData, modulesData, serverId]);
+  }, [
+    applicationsData,
+    loadBalancersData,
+    modulesData,
+    moduleCatalog,
+    serverId,
+  ]);
 
   const goToModules = () =>
     navigate({
@@ -377,8 +380,7 @@ export default function OverviewTab() {
                     <span className="text-muted-foreground">
                       {group.installations.length > 1
                         ? `${group.installations.length}x`
-                        : (real?.installed ??
-                          moduleInstanceLabel(group.installations[0]))}
+                        : (real?.installed ?? group.instanceLabel)}
                     </span>
                     {down.length === 0 && mismatch && (
                       <span className="text-xs font-medium text-amber-700 dark:text-amber-300">

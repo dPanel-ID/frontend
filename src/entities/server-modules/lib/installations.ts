@@ -1,24 +1,35 @@
 import type { DTOs } from '@/shared/api';
 
 import { resolveServerModuleLogo } from '../config/registry';
-import { getModuleInfoByFind } from '../model/getModuleInfo';
 
-export const DATABASE_MODULE_IDS = new Set([
-  'mariadb',
-  'mongodb',
-  'mysql',
-  'postgresql',
-  'redis',
-]);
+import {
+  installationVersion,
+  isCreatedDatabaseModule,
+  isDatabaseServerModule,
+} from './catalog-index';
+import type { CatalogModuleLook } from './catalog-index';
 
-/**
- * Modules that each record one database created on a database server, as
- * opposed to the server engines above.
- */
-export const CREATED_DATABASE_MODULE_IDS = new Set([
-  'mariadb-database',
-  'postgresql-database',
-]);
+type Catalog = Map<string, CatalogModuleLook> | undefined;
+
+/** Installations of database server engines, such as MariaDB. */
+export function countDatabaseServers(
+  modules: DTOs.ModuleInstallationV1[],
+  catalog: Catalog,
+) {
+  return modules.filter((module) =>
+    isDatabaseServerModule(catalog?.get(module.module_name)),
+  ).length;
+}
+
+/** Databases created on a database server, one installation each. */
+export function countCreatedDatabases(
+  modules: DTOs.ModuleInstallationV1[],
+  catalog: Catalog,
+) {
+  return modules.filter((module) =>
+    isCreatedDatabaseModule(catalog?.get(module.module_name)),
+  ).length;
+}
 
 /** One module with every installation of it on a server. */
 export type OverviewModuleGroup = {
@@ -26,10 +37,15 @@ export type OverviewModuleGroup = {
   name: string;
   logoUrl: string;
   installations: DTOs.ModuleInstallationV1[];
+  /** What tells the first installation apart, such as its version. */
+  instanceLabel: string;
 };
 
 /** Groups installations by module so "PHP 8.3, 8.4" is one chip. */
-export function groupModules(modules: DTOs.ModuleInstallationV1[]) {
+export function groupModules(
+  modules: DTOs.ModuleInstallationV1[],
+  catalog?: Catalog,
+) {
   const groups = new Map<string, OverviewModuleGroup>();
 
   for (const module of modules) {
@@ -42,68 +58,44 @@ export function groupModules(modules: DTOs.ModuleInstallationV1[]) {
       continue;
     }
 
+    const look = catalog?.get(moduleName);
     groups.set(moduleName, {
       id: moduleName,
-      name: moduleDisplayName(module),
-      logoUrl: resolveServerModuleLogo({ id: moduleName }),
+      name: look?.name || module.display_name || module.name || moduleName,
+      logoUrl: resolveServerModuleLogo({ logoUrl: look?.iconUrl }),
       installations: [module],
+      instanceLabel: '',
     });
   }
 
   return Array.from(groups.values())
-    .map((group) => ({
-      ...group,
-      installations: group.installations.sort((left, right) =>
-        moduleInstanceLabel(left).localeCompare(moduleInstanceLabel(right)),
-      ),
-    }))
+    .map((group) => {
+      const installations = group.installations.sort((left, right) =>
+        moduleInstanceLabel(left, catalog).localeCompare(
+          moduleInstanceLabel(right, catalog),
+        ),
+      );
+      return {
+        ...group,
+        installations,
+        instanceLabel: moduleInstanceLabel(installations[0], catalog),
+      };
+    })
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-function moduleDisplayName(module: DTOs.ModuleInstallationV1) {
-  return (
-    getModuleInfoByFind({ id: module.module_name })?.name ||
-    module.display_name ||
-    module.name ||
-    module.module_name
-  );
-}
-
-function moduleVersion(module?: DTOs.ModuleInstallationV1) {
-  if (!module) return '';
-
-  const variables = module.variables ?? {};
-  const directKeys = [
-    `${module.module_name}_version`,
-    module.module_name === 'go' ? 'golang_version' : '',
-    module.module_name === 'nodejs' ? 'nodejs_version' : '',
-    module.module_name === 'python' ? 'python_version' : '',
-    module.module_name === 'ruby' ? 'ruby_version' : '',
-    module.module_name === 'bun' ? 'bun_version' : '',
-    module.module_name === 'php' ? 'php_version' : '',
-    module.module_name === 'postgresql' ? 'postgresql_version' : '',
-    module.module_name === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
-  ].filter(Boolean);
-
-  for (const key of directKeys) {
-    const value = variables[key];
-    if (value != null && String(value).trim() !== '') return String(value);
-  }
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (key.endsWith('_version') && value != null && String(value).trim()) {
-      return String(value);
-    }
-  }
-
-  return '';
-}
-
 /** The version, installation key or status that tells one install apart. */
-export function moduleInstanceLabel(module?: DTOs.ModuleInstallationV1) {
+export function moduleInstanceLabel(
+  module?: DTOs.ModuleInstallationV1,
+  catalog?: Catalog,
+) {
   if (!module) return 'Default';
 
-  const version = moduleVersion(module);
+  const version = installationVersion(
+    module.module_name,
+    module.variables,
+    catalog?.get(module.module_name),
+  );
   if (version) return version;
 
   const key = module.installation_key || module.module_name;

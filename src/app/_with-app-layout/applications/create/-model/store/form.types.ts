@@ -177,6 +177,11 @@ export interface DependencyConfig {
   source?: 'catalog' | 'installed';
   installationId?: string;
   installationKey?: string;
+  /**
+   * A runtime installs only this many parts of a version (PHP: 2, so
+   * 8.4.27 installs 8.4), from its manifest; unset keeps it whole.
+   */
+  versionParts?: number;
   status?: string;
   variables: Record<string, unknown>;
   roles: string[];

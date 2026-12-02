@@ -61,6 +61,27 @@ export interface ModuleCatalogItemV1 {
   parent?: string;
   /** Modules offered only from this one; the catalog nests them here. */
   children?: ModuleCatalogItemV1[];
+  /**
+   * What the module is, from its manifest: runtime, database, container,
+   * cluster, router, firewall or tool. Missing on older APIs.
+   */
+  module_type?: string;
+  /** Other names for the module, such as golang for go. */
+  aliases?: string[];
+  /** The input that holds the version the module installs. */
+  version_input?: string;
+  /** Set on runtime modules. */
+  runtime?: {
+    /** A version is cut to this many parts (PHP: 2); 0 keeps it whole. */
+    version_parts?: number;
+  };
+}
+
+/** A module category group, named in the module source. */
+export interface ModuleCategoryV1 {
+  id: string;
+  title: string;
+  order?: number;
 }
 
 export interface ModuleInstallationSummaryV1 {

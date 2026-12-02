@@ -5,15 +5,15 @@ import { DatabaseIcon, ShieldIcon, Trash2Icon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
 
+import { resolveServerModuleLogo } from '@/entities/server-modules/config/registry';
 import {
-  SERVER_MODULES_CATEGORY,
-  resolveServerModuleLogo,
-} from '@/entities/server-modules/config/registry';
-import { indexCatalogModules } from '@/entities/server-modules/lib/catalog-index';
+  categoryLabel,
+  indexCatalogModules,
+  installationVersion,
+} from '@/entities/server-modules/lib/catalog-index';
 import type { CatalogModuleLook } from '@/entities/server-modules/lib/catalog-index';
 import { runtimeInstaller } from '@/entities/server-modules/lib/runtime';
 import { useModuleVersionLabel } from '@/entities/server-modules/lib/version';
-import { getModuleInfoByFind } from '@/entities/server-modules/model/getModuleInfo';
 
 import { ApiExecution, ApiModule } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
@@ -54,6 +54,8 @@ import type { ModulesListProps } from './types';
 
 type InstalledModuleGroup = {
   id: string;
+  /** What the module catalog says about this module, from its manifest. */
+  look?: CatalogModuleLook;
   categoryID: string;
   name: string;
   description: string;
@@ -69,8 +71,7 @@ type SelectedInstallation = {
 type GroupStatus = 'installed' | 'installing' | 'failed' | 'mixed';
 
 const DB_MANAGER_HOST = import.meta.env.VITE_DB_MANAGER_HOST as
-  | string
-  | undefined;
+  string | undefined;
 
 /** One row per module, its installations as version chips. */
 export default function ModulesList(props: ModulesListProps) {
@@ -80,15 +81,17 @@ export default function ModulesList(props: ModulesListProps) {
   const [selectedInstallation, setSelectedInstallation] =
     useState<SelectedInstallation | null>(null);
 
-  // The catalog names each module's category and icon; the frontend
-  // registry only knows the modules it was written for.
+  // The catalog (the module manifests) names each module, its category,
+  // icon, type and version input.
   const [catalogResponse] = ApiModule.Find.useGet({ serverId });
-  const catalogModules =
+  const catalogData =
     catalogResponse.$status === 'success'
-      ? catalogResponse.modules
+      ? catalogResponse
       : catalogResponse.$status === 'loading'
-        ? catalogResponse.prevData?.modules
+        ? catalogResponse.prevData
         : undefined;
+  const catalogModules = catalogData?.modules;
+  const catalogCategories = catalogData?.categories;
   const catalog = useMemo(
     () => indexCatalogModules(catalogModules),
     [catalogModules],
@@ -144,9 +147,7 @@ export default function ModulesList(props: ModulesListProps) {
         <TableBody>
           {groupedModules.map((group) => {
             const status = groupStatus(group.installations);
-            const category = SERVER_MODULES_CATEGORY.find(
-              (item) => item.id === group.categoryID,
-            );
+            const category = categoryLabel(catalogCategories, group.categoryID);
             const databaseUrl = firstDbManagerUrl(
               DB_MANAGER_HOST,
               serverId,
@@ -194,7 +195,7 @@ export default function ModulesList(props: ModulesListProps) {
                         {group.name}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {category?.name ?? group.categoryID}
+                        {category}
                       </span>
                     </span>
                   </div>
@@ -222,7 +223,7 @@ export default function ModulesList(props: ModulesListProps) {
                           <span className="truncate">
                             {versionLabel(
                               real?.installed ??
-                                moduleInstanceLabel(installation),
+                                moduleInstanceLabel(installation, group.look),
                             )}
                           </span>
                           {real?.mismatch && real.chosen && (
@@ -238,7 +239,8 @@ export default function ModulesList(props: ModulesListProps) {
                               {t('chosenVersion', { chosen: real.chosen })}
                             </span>
                           )}
-                          {runtimeInstaller(installation) === 'previous' && (
+                          {runtimeInstaller(installation, group.look) ===
+                            'previous' && (
                             <span
                               className="shrink-0 rounded-full bg-amber-500/10 px-1.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
                               title={t('previousRuntimeHelp')}
@@ -444,13 +446,11 @@ function groupInstalledModules(
     const moduleName = installation.module_name || installation.name;
     if (!moduleName) continue;
 
-    const staticModule = getModuleInfoByFind({ id: moduleName });
     const catalogModule = catalog.get(moduleName);
     // A child module, such as a database created on MariaDB, is shown in
     // its parent's Manage view, not as a module of its own.
     if (catalogModule?.parent) continue;
-    const categoryID =
-      catalogModule?.category ?? staticModule?.category[0] ?? 'utilities';
+    const categoryID = catalogModule?.category ?? 'utilities';
     const current = groups.get(moduleName);
     if (current) {
       current.installations.push(installation);
@@ -459,24 +459,22 @@ function groupInstalledModules(
 
     groups.set(moduleName, {
       id: moduleName,
+      look: catalogModule,
       categoryID,
-      name:
-        staticModule?.name ||
-        catalogModule?.name ||
-        installation.display_name ||
-        moduleName,
-      description: staticModule?.description || '',
-      logoUrl: resolveServerModuleLogo({
-        id: moduleName,
-        logoUrl: staticModule?.logoUrl || catalogModule?.iconUrl,
-      }),
+      name: catalogModule?.name || installation.display_name || moduleName,
+      description: catalogModule?.description || '',
+      logoUrl: resolveServerModuleLogo({ logoUrl: catalogModule?.iconUrl }),
       installations: [installation],
     });
   }
 
   return Array.from(groups.values()).map((group) => ({
     ...group,
-    installations: group.installations.sort(compareInstallations),
+    installations: group.installations.sort((left, right) =>
+      moduleInstanceLabel(left, group.look).localeCompare(
+        moduleInstanceLabel(right, group.look),
+      ),
+    ),
   }));
 }
 
@@ -485,15 +483,11 @@ function releaseOf(version: string) {
   return version.split('.').slice(0, 2).join('.');
 }
 
-function compareInstallations(
-  left: DTOs.ModuleInstallationV1,
-  right: DTOs.ModuleInstallationV1,
+function moduleInstanceLabel(
+  installation: DTOs.ModuleInstallationV1,
+  look: CatalogModuleLook | undefined,
 ) {
-  return moduleInstanceLabel(left).localeCompare(moduleInstanceLabel(right));
-}
-
-function moduleInstanceLabel(installation: DTOs.ModuleInstallationV1) {
-  const version = moduleVersion(installation);
+  const version = moduleVersion(installation, look);
   if (version) return version;
 
   const key = installation.installation_key || installation.module_name;
@@ -503,44 +497,28 @@ function moduleInstanceLabel(installation: DTOs.ModuleInstallationV1) {
 }
 
 /** The version input a new-runtime language version is uninstalled with. */
-function runtimeUninstallVersion(installation: DTOs.ModuleInstallationV1) {
-  if (runtimeInstaller(installation) !== 'new') return undefined;
+function runtimeUninstallVersion(
+  installation: DTOs.ModuleInstallationV1,
+  look: CatalogModuleLook | undefined,
+) {
+  if (runtimeInstaller(installation, look) !== 'new') return undefined;
   const version = installation.installation_key?.match(/@([^:]+):/)?.[1];
   if (!version) return undefined;
-  const input =
-    installation.module_name === 'go'
-      ? 'golang_version'
-      : `${installation.module_name}_version`;
+  const input = look?.versionInput || `${installation.module_name}_version`;
   return { input, value: version };
 }
 
-function moduleVersion(installation: DTOs.ModuleInstallationV1) {
-  const variables = installation.variables ?? {};
-  const moduleName = installation.module_name;
-  const preferredKeys = [
-    `${moduleName}_version`,
-    moduleName === 'go' ? 'golang_version' : '',
-    moduleName === 'nodejs' ? 'nodejs_version' : '',
-    moduleName === 'python' ? 'python_version' : '',
-    moduleName === 'ruby' ? 'ruby_version' : '',
-    moduleName === 'bun' ? 'bun_version' : '',
-    moduleName === 'php' ? 'php_version' : '',
-    moduleName === 'postgresql' ? 'postgresql_version' : '',
-    moduleName === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
-  ].filter(Boolean);
-
-  for (const key of preferredKeys) {
-    const value = variables[key];
-    if (value != null && String(value).trim() !== '') {
-      return String(value);
-    }
-  }
-
-  for (const [key, value] of Object.entries(variables)) {
-    if (key.endsWith('_version') && value != null && String(value).trim()) {
-      return String(value);
-    }
-  }
+/** The installed version: the manifest's version input first. */
+function moduleVersion(
+  installation: DTOs.ModuleInstallationV1,
+  look: CatalogModuleLook | undefined,
+) {
+  const version = installationVersion(
+    installation.module_name,
+    installation.variables,
+    look,
+  );
+  if (version) return version;
 
   const keyVersion = installation.installation_key?.match(/@([^:]+)(?::|$)/);
   return keyVersion?.[1] ?? '';
@@ -561,7 +539,9 @@ function InstalledModuleDialog(props: {
     deletingInstallationId != null &&
     deletingInstallationId === selected?.installation.id;
   const installationLabel = selected
-    ? versionLabel(moduleInstanceLabel(selected.installation))
+    ? versionLabel(
+        moduleInstanceLabel(selected.installation, selected.group.look),
+      )
     : '';
   const databaseUrl = selected
     ? dbManagerUrl(DB_MANAGER_HOST, serverId, selected.installation)
@@ -577,7 +557,10 @@ function InstalledModuleDialog(props: {
       installationId: selected.installation.id,
       moduleName: selected.group.name,
       onSuccess: onDeleted,
-      runtimeVersion: runtimeUninstallVersion(selected.installation),
+      runtimeVersion: runtimeUninstallVersion(
+        selected.installation,
+        selected.group.look,
+      ),
       serverId,
       versionLabel: installationLabel,
     });
