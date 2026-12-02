@@ -42,7 +42,7 @@ Jika modul sudah terpasang di server, modul itu muncul di **Terinstal di server 
 
 ## Langkah 3: Setup aplikasi
 
-1. **Nama aplikasi**: nama yang tampil di dPanel. Gunakan huruf, angka, dan spasi saja.
+1. **Nama aplikasi**: nama yang tampil di dPanel. Gunakan huruf, angka, spasi, tanda hubung (-) atau garis bawah (_), diawali dan diakhiri huruf atau angka (contoh `go-example`).
 2. **Binary yang dibutuhkan**: runtime bahasa dari modul yang Anda pilih. Sudah terpilih otomatis.
 3. **Langkah build**: satu atau beberapa perintah yang dijalankan di dalam repositori hasil clone. **Pilih file** memilih skrip dari repositori; **Tambah langkah** menambah perintah lain.
 4. **Perintah runtime**: perintah yang dipakai systemd (bagian dari Linux yang menjaga program tetap berjalan) untuk menjalankan aplikasi. Perintah ini harus terus berjalan dan tidak kembali ke prompt, jadi jangan akhiri dengan `&` atau memulai pengelola latar belakang seperti `pm2 start`.
@@ -51,8 +51,8 @@ Jika modul sudah terpasang di server, modul itu muncul di **Terinstal di server 
 
 ![Langkah 3 formulir: nama aplikasi, runtime Go, langkah build, perintah runtime, dan port aplikasi](../../assets/applications/apps-create-app-setup.webp)
 
-:::warning[Huruf, angka, dan spasi]
-dPanel menolak nama yang memakai tanda hubung atau simbol lain, seperti `go-example`. Kolomnya menjadi merah dan menjelaskan alasannya, dan alur belum dianggap lengkap sampai nama diperbaiki. Pakai nama seperti `Go Example`.
+:::warning[Karakter yang diizinkan]
+dPanel menolak nama yang memakai titik, garis miring, atau simbol lain, atau yang diawali atau diakhiri spasi, tanda hubung, atau garis bawah, seperti `my.app` atau `-app`. Kolomnya menjadi merah dan menjelaskan alasannya, dan alur belum dianggap lengkap sampai nama diperbaiki. Pakai nama seperti `Go Example`, `go-example`, atau `go_example`.
 :::
 
 :::tip
@@ -85,6 +85,17 @@ Anda juga bisa meminta **Ask dPanel** mengerjakannya untuk Anda; lihat [Kumpulan
 Aplikasi baru mendengarkan di port-nya di server. Sampai Anda menambahkan load balancer, aplikasi belum punya alamat publik, jadi **Berjalan** di tab Ringkasan adalah tanda bahwa aplikasi sudah jalan. Untuk menyajikannya di domain dengan HTTPS, pasang load balancer di depannya. Lihat [Load balancer](../networking/load-balancers.md).
 :::
 
+## Dari terminal
+
+[CLI dnocs](../ai/ai-in-the-terminal.md) juga bisa membuat dan men-deploy aplikasi:
+
+```bash
+dnocs application create --name go-example --repo org-anda/go-example
+dnocs application deploy --id <ID aplikasi> --server-id <ID server> --meta-file .devetek/app.yml
+```
+
+Jika repositori Anda sudah punya berkas `.devetek/*.yml`, jalankan `dnocs application deploy --id N --server-id S --meta-file .devetek/app.yml`. dPanel membaca berkas itu dari repositori Anda dan menyimpannya bersama aplikasi, jadi Anda tidak perlu menyalinnya ke komputer. Deploy berikutnya memakai definisi yang tersimpan.
+
 ## Pertanyaan yang sering diajukan
 
 ### Bahasa dan framework apa saja yang bisa saya deploy?
@@ -97,7 +108,7 @@ Tambahkan setiap runtime sebagai modul di langkah 2, misalnya PHP dan Node.js un
 
 ### Mengapa formulir menolak nama aplikasi saya?
 
-Nama hanya boleh berisi huruf, angka, dan spasi. `my-app` atau `my_app` ditolak; pakai `My App` sebagai gantinya.
+Gunakan huruf, angka, spasi, tanda hubung (-) atau garis bawah (_), diawali dan diakhiri huruf atau angka (contoh `go-example`). Nama seperti `my.app` atau `my app!` ditolak; pakai `my-app` sebagai gantinya. Nama ini juga menjadi nama folder aplikasi di server, dengan spasi diubah menjadi tanda hubung.
 
 ### Mengapa server saya tidak ada di daftar?
 

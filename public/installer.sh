@@ -5,7 +5,7 @@
 #   curl --proto '=https' --tlsv1.2 -sSf https://dnocs.devetek.app/installer.sh | sh
 #
 # Optional settings:
-#   DNOCS_VERSION      A release to install, such as v0.1.44. Default: the newest.
+#   DNOCS_VERSION      A release to install, such as v0.1.45. Default: the newest.
 #   DNOCS_INSTALL_DIR  Where to put dnocs. Default: /usr/local/bin, or
 #                      ~/.local/bin when that cannot be written.
 #

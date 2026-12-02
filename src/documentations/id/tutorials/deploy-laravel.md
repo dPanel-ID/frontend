@@ -116,7 +116,7 @@ Buka **Aplikasi** dan tekan **Buat Aplikasi**. Formulirnya punya lima langkah: *
 
 Formulir sudah terisi. Periksa:
 
-1. **Nama aplikasi**: ketik `Laravel` (huruf, angka, dan spasi saja).
+1. **Nama aplikasi**: ketik `Laravel`.
 2. **Binary yang dibutuhkan**: **PHP** dan **Node.js** sama-sama terpilih. **Dependency lainnya** berisi FrankenPHP, PostgreSQL, dan Redis.
 
    ![Nama aplikasi, dengan PHP 8.5 dan Node.js terpilih](../../assets/tutorials/laravel-app-setup.webp)

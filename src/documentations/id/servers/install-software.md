@@ -41,6 +41,8 @@ Node.js, Go, Python, Ruby, Bun, uv, dan PHP dipasang **sekali per server** dan d
 - **Set As Default** menjadikan sebuah versi yang dipakai saat Anda mengetik `node`, `php`, atau `python3` di terminal server. Opsi ini mati secara bawaan: terminal tetap memakai versi yang dipakainya sekarang, bahkan pada pemasangan pertama. Aplikasi selalu memakai versi yang dimintanya.
 - Pengguna server tidak bisa mengunduh salinan bahasa sendiri: semuanya berasal dari pemasangan bersama, sehingga server tetap bersih.
 
+dPanel hanya memasang runtime siap pakai (prebuilt). Beberapa rilis lama tidak punya versi siap pakai. Dalam hal itu dPanel menolak deploy sebelum dimulai dan menyebutkan versi tertua yang bisa dipakai, misalnya Python 3.10.16 atau lebih baru. Jika Anda hanya menulis jalur versinya (misalnya `3.12`), rilis terbarunya selalu dipasang.
+
 ### Runtime lama
 
 Di server yang sudah memiliki bahasa sebelum perubahan ini, versi-versi tersebut diberi tanda **Runtime lama** di tab Modul. Semuanya tetap berjalan, dan aplikasi yang memakainya tetap di sana. Untuk memindahkan aplikasi, buka aplikasinya, masuk ke **Deployments**, lalu pilih **Runtime** → **Pindah ke runtime baru** pada deployment-nya. dPanel memasang bahasanya di runtime baru jika perlu, membangun ulang aplikasi di atasnya, lalu memulai ulang aplikasi. **Kembali ke runtime lama** mengembalikannya dengan cara yang sama.

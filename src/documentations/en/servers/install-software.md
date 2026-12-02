@@ -41,6 +41,8 @@ Node.js, Go, Python, Ruby, Bun, uv and PHP are installed **once per server** and
 - **Set As Default** makes a version the one you get when you type `node`, `php` or `python3` in the server's terminal. It is off by default: the terminal keeps the version it uses now, even on the first install. Applications always use the version they ask for.
 - Users of the server cannot download their own copies of a language: everything comes from the shared install, which keeps the server clean.
 
+dPanel installs prebuilt runtimes only. Some older releases have no prebuilt build. dPanel then refuses the deploy before it starts and tells you the oldest version you can use, for example Python 3.10.16 or newer. Writing only the version line (such as `3.12`) always installs its newest release.
+
 ### Previous runtime
 
 On a server that had languages before this change, those versions show a **Previous runtime** tag on the Modules tab. They keep working, and the applications on them stay on them. To move an application, open it, go to **Deployments**, and choose **Runtime** → **Move to the new runtime** on its deployment. dPanel installs the language on the new runtime if needed, rebuilds the application on it and restarts it. **Move back to the previous runtime** returns it the same way.
