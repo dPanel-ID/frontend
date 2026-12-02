@@ -20,6 +20,10 @@ export interface ChoiceTileProps {
   className?: string;
   /** Accessible name when the title is not plain text. */
   ariaLabel?: string;
+  /** Lets a long title and subtitle wrap instead of cutting them off. */
+  wrapText?: boolean;
+  /** For a radio group that moves focus with the arrow keys. */
+  tabIndex?: number;
 }
 
 /**
@@ -37,7 +41,9 @@ export function ChoiceTile(props: ChoiceTileProps) {
     onSelect,
     selected,
     subtitle,
+    tabIndex,
     title,
+    wrapText = false,
   } = props;
   const tone = FLOW_ACCENTS[accent];
 
@@ -48,6 +54,7 @@ export function ChoiceTile(props: ChoiceTileProps) {
       aria-checked={selected}
       aria-label={ariaLabel}
       disabled={disabled}
+      tabIndex={tabIndex}
       onClick={onSelect}
       className={cn(
         'relative flex w-full items-center gap-3 rounded-xl border bg-background/60 p-3 text-left transition-all',
@@ -65,9 +72,21 @@ export function ChoiceTile(props: ChoiceTileProps) {
     >
       {leading && <span className="shrink-0">{leading}</span>}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{title}</span>
+        <span
+          className={cn(
+            'block text-sm font-semibold',
+            wrapText ? 'leading-snug' : 'truncate',
+          )}
+        >
+          {title}
+        </span>
         {subtitle && (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+          <span
+            className={cn(
+              'mt-0.5 block text-xs text-muted-foreground',
+              wrapText ? 'leading-snug' : 'truncate',
+            )}
+          >
             {subtitle}
           </span>
         )}
