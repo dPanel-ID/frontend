@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import en from '@/services/i18n/config/dict-en.json';
 import id from '@/services/i18n/config/dict-id.json';
 
-import { WORKFLOW_STATES } from '../-rules/build-location';
+import {
+  BUILD_REFUSAL_REASONS,
+  REMOTE_BUILD_ERROR_CODES,
+  WORKFLOW_STATES,
+} from '../-rules/build-location';
 
 import {
   REMOTE_BUILD_HANDOFF_TONE,
@@ -49,6 +53,13 @@ describe('build location strings', () => {
       }
       for (const handoff of Object.keys(REMOTE_BUILD_HANDOFF_TONE)) {
         if (handoff !== 'pending') expect(all).toContain(`handoff.${handoff}`);
+      }
+      for (const reason of BUILD_REFUSAL_REASONS) {
+        expect(all).toContain(`refusal.${reason}`);
+      }
+      for (const code of REMOTE_BUILD_ERROR_CODES) {
+        // A replaced build is named by its status instead.
+        if (code !== 'superseded') expect(all).toContain(`errorHint.${code}`);
       }
       for (const buildOn of ['server', 'github_actions']) {
         expect(all).toContain(`save.saved.${buildOn}`);

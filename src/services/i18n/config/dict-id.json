@@ -1298,7 +1298,6 @@
             "server": "Tersimpan. Deploy berikutnya dibangun di server Anda.",
             "github_actions": "Tersimpan. Deploy berikutnya dibangun di GitHub Actions."
           },
-          "forbidden": "Hanya admin workspace yang bisa mengubah tempat build berjalan.",
           "failed": "dPanel tidak bisa menyimpan tempat build. Coba lagi.",
           "failedTitle": "Tempat build tidak tersimpan",
           "connectGithub": "Hubungkan akun GitHub Anda"
@@ -1350,7 +1349,27 @@
         "requirements": {
           "title": "Yang harus diizinkan organisasi GitHub Anda",
           "description": "Organisasi dengan aturan ketat memblokir sebagian dari ini secara bawaan. Minta pemilik organisasi mengizinkannya sebelum build pertama."
-        }
+        },
+        "refusal": {
+          "invalid_request": "Muat ulang halaman lalu coba lagi. Jika terus terjadi, hubungi dukungan dPanel.",
+          "invalid_setting": "Periksa nilai di Opsi lanjutan, lalu simpan lagi.",
+          "application_not_found": "Aplikasi ini mungkin sudah dihapus atau dipindah ke workspace lain. Muat ulang halaman.",
+          "workspace_admin_required": "Minta admin workspace ini melakukan perubahan ini.",
+          "workspace_not_allowed": "Build di GitHub Actions masih akses awal. Minta dukungan dPanel menambahkan workspace ini.",
+          "not_github": "Hanya aplikasi dari repository GitHub yang bisa dibangun di GitHub Actions. Tetap build di server Anda.",
+          "github_actions_unavailable": "dPanel ini belum bisa membangun di GitHub Actions. Tetap build di server Anda.",
+          "app_not_installed": "Pasang aplikasi GitHub dPanel pada akun atau organisasi pemilik repository, lalu simpan lagi.",
+          "app_no_repository_access": "Di pengaturan aplikasi GitHub dPanel di GitHub, beri akses ke repository ini, lalu simpan lagi.",
+          "github_not_connected": "Hubungkan akun GitHub yang menjadi admin repository, lalu simpan lagi.",
+          "repository_admin_required": "Minta admin repository di GitHub melakukan perubahan ini di dPanel.",
+          "repository_push_required": "Minta orang yang bisa push ke repository, atau tambahkan file sendiri lewat Tampilkan file.",
+          "repository_changed": "Repository berubah di GitHub saat dPanel memeriksanya. Coba lagi.",
+          "github_unavailable": "GitHub tidak menjawab. Coba lagi sebentar lagi.",
+          "sign_in_required": "Sesi Anda berakhir. Masuk lagi, lalu coba lagi.",
+          "workflow_unavailable": "dPanel tidak bisa membuat file workflow untuk opsi ini. Periksa langkah build di Opsi lanjutan.",
+          "internal_error": "Terjadi masalah di sisi dPanel. Coba lagi sebentar lagi."
+        },
+        "installGithubApp": "Buka aplikasi GitHub dPanel di GitHub"
       },
       "remoteBuilds": {
         "title": "Build di GitHub Actions",
@@ -1382,6 +1401,22 @@
           "server": "Beralih ke server",
           "stopped": "Deploy dihentikan",
           "superseded": "Digantikan oleh deploy yang lebih baru"
+        },
+        "errorHint": {
+          "workflow_missing": "Tambahkan file workflow ke repository Anda dari Pengaturan, di branch utama dan branch yang Anda deploy.",
+          "app_permissions": "Beri aplikasi GitHub dPanel akses ke GitHub Actions di repository ini.",
+          "actions_disabled": "Nyalakan GitHub Actions untuk repository ini di pengaturannya di GitHub.",
+          "dispatch_failed": "dPanel tidak bisa memulai workflow di GitHub. Deploy lagi.",
+          "no_claim": "Tidak ada runner GitHub yang mengambil build dalam 3 menit. Pastikan label runner cocok dengan runner yang Anda punya.",
+          "no_progress": "Build berhenti melaporkan kemajuan. Buka run di GitHub untuk melihat di mana berhentinya.",
+          "timed_out": "Build lebih lama dari batas waktu build aplikasi. Naikkan batasnya atau percepat build.",
+          "run_ended": "Run di GitHub berakhir sebelum melaporkan hasil. Buka run di GitHub untuk melihat sebabnya.",
+          "build_failed": "Salah satu langkah build Anda gagal. Perbaiki di repository Anda, lalu deploy lagi.",
+          "artifact_refused": "dPanel menolak hasil yang diunggah. Deploy lagi; jika terus terjadi, hubungi dukungan dPanel.",
+          "approval_timed_out": "Tidak ada yang menyetujui environment GitHub tepat waktu. Setujui di GitHub saat deploy berikutnya.",
+          "approval_rejected": "Persetujuan environment GitHub ditolak.",
+          "target_unsupported": "GitHub tidak bisa membangun untuk sistem server ini. Build di server Anda saja.",
+          "repository_changed": "Repository berubah di GitHub. Simpan lagi tempat build di Pengaturan."
         }
       }
     },

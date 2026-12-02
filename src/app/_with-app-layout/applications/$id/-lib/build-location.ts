@@ -1,9 +1,15 @@
 import type { DTOs } from '@/shared/api';
-import { getApiErrorStatus } from '@/shared/libs/api-client/lib/error';
+import {
+  BaseResponseError,
+  getApiErrorReason,
+  getApiErrorStatus,
+} from '@/shared/libs/api-client/lib/error';
 import type { ResponseError } from '@/shared/libs/api-client/rules/types';
 import type { StatusTone } from '@/shared/presentation/molecules/StatusPill';
 
 import {
+  BUILD_REFUSAL_REASONS,
+  REMOTE_BUILD_ERROR_CODES,
   RUNNER_ARCHES,
   schemaBuildEnvironment,
   schemaBuildFallback,
@@ -20,6 +26,8 @@ import type {
   BuildFlavour,
   BuildLocationDraft,
   BuildOn,
+  BuildRefusalReason,
+  RemoteBuildErrorCode,
   RunnerArch,
   WorkflowDelivery,
   WorkflowState,
@@ -133,13 +141,45 @@ export function isBuildSettingsHidden(error: ResponseError): boolean {
   );
 }
 
+/** What the card offers next to a refusal, beyond the hint text. */
+export type BuildRefusalAction = 'connect_github' | 'install_github_app';
+
+export interface BuildRefusal {
+  /** The API's plain sentence, or our generic one when it sent none. */
+  message: string;
+  /** The stable code; empty when the API sent none or an unknown one. */
+  reason: BuildRefusalReason | '';
+  action: BuildRefusalAction | null;
+}
+
+const REFUSAL_ACTIONS: Partial<Record<BuildRefusalReason, BuildRefusalAction>> =
+  {
+    github_not_connected: 'connect_github',
+    app_not_installed: 'install_github_app',
+    app_no_repository_access: 'install_github_app',
+  };
+
 /**
- * True when a refusal asks the person to connect (or reconnect) their GitHub
- * account in dPanel. The API answers this with a plain sentence and no code,
- * so the sentence is the signal.
+ * Reads a refused build setting call: the plain `error` stays the message
+ * (dPanel writes it for people), and the stable `reason` picks the next
+ * step. The wording is never matched.
  */
-export function asksToConnectGithub(message: string): boolean {
-  return /connect your github account/i.test(message);
+export function toBuildRefusal(
+  error: unknown,
+  fallbackMessage: string,
+): BuildRefusal {
+  const code = getApiErrorReason(error);
+  const reason = (BUILD_REFUSAL_REASONS as readonly string[]).includes(code)
+    ? (code as BuildRefusalReason)
+    : '';
+  const message =
+    error instanceof BaseResponseError ? error.rawError.trim() : '';
+
+  return {
+    message: message || fallbackMessage,
+    reason,
+    action: reason ? (REFUSAL_ACTIONS[reason] ?? null) : null,
+  };
 }
 
 // =============================================================================
@@ -422,6 +462,8 @@ export interface RemoteBuildView {
   logTail: string;
   sizeBytes: number | null;
   executionId: string;
+  /** Why it did not succeed, when the code is one dPanel documents. */
+  errorCode: RemoteBuildErrorCode | '';
   /** The newest time the build has: finished, claimed, dispatched or created. */
   at: string;
 }
@@ -439,6 +481,13 @@ function toRemoteBuildHandoff(value: unknown): RemoteBuildHandoff {
     handoff === 'superseded'
     ? handoff
     : 'pending';
+}
+
+function toRemoteBuildErrorCode(value: unknown): RemoteBuildErrorCode | '' {
+  const code = text(value).toLowerCase();
+  return (REMOTE_BUILD_ERROR_CODES as readonly string[]).includes(code)
+    ? (code as RemoteBuildErrorCode)
+    : '';
 }
 
 export function toRemoteBuildView(dto: DTOs.RemoteBuildV1): RemoteBuildView {
@@ -464,6 +513,7 @@ export function toRemoteBuildView(dto: DTOs.RemoteBuildV1): RemoteBuildView {
     logTail: typeof dto.log_tail === 'string' ? dto.log_tail.trimEnd() : '',
     sizeBytes: Number.isFinite(size) && size > 0 ? size : null,
     executionId: text(dto.execution_id),
+    errorCode: toRemoteBuildErrorCode(dto.error_code),
     at:
       text(dto.finished_at) ||
       text(dto.claimed_at) ||

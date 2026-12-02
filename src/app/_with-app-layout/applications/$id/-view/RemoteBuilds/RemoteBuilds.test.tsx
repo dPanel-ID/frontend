@@ -45,6 +45,7 @@ describe('RemoteBuilds', () => {
           id: 'rb_failed',
           status: 'failed',
           handoff: 'stopped',
+          error_code: 'build_failed',
           message: 'The build step Build failed on GitHub.',
           commit: 'db951b0d96b1f8ad5dfa18901f4e63f81ce52c44',
           ref: 'refs/heads/main',
@@ -67,7 +68,12 @@ describe('RemoteBuilds', () => {
           handoff: 'prebuilt',
           size_bytes: 48211337,
         },
-        { id: 'rb_old', status: 'superseded', handoff: 'superseded' },
+        {
+          id: 'rb_old',
+          status: 'superseded',
+          handoff: 'superseded',
+          error_code: 'superseded',
+        },
       ],
     };
     render(<RemoteBuilds applicationId="145" />);
@@ -76,6 +82,8 @@ describe('RemoteBuilds', () => {
     expect(screen.getByText(`${NS}.handoff.stopped`)).toBeTruthy();
     expect(screen.getByText(`${NS}.handoff.server`)).toBeTruthy();
     expect(screen.getByText(`${NS}.handoff.prebuilt`)).toBeTruthy();
+    expect(screen.getByText(`${NS}.errorHint.build_failed`)).toBeTruthy();
+    expect(screen.queryByText(`${NS}.errorHint.superseded`)).toBeNull();
     // A replaced build says so once, not twice.
     expect(screen.getByText(`${NS}.status.superseded`)).toBeTruthy();
     expect(screen.queryByText(`${NS}.handoff.superseded`)).toBeNull();

@@ -8,6 +8,8 @@ export interface BaseResponse<D> {
   status: string;
   error?: unknown;
   error_detail?: ExecutionErrorDetail | null;
+  /** A stable code next to `error`, on APIs that send one. */
+  reason?: string;
 }
 
 export interface ExecutionErrorDetail {

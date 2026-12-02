@@ -83,3 +83,47 @@ export type BuildDraftIssues = Partial<
 
 /** How the workflow file reached the repository, after a pull request request. */
 export type WorkflowDelivery = 'pull_request' | 'manual' | 'present';
+
+/** Stable refusal codes of the build setting API (contract §4.7). */
+export const BUILD_REFUSAL_REASONS = [
+  'invalid_request',
+  'invalid_setting',
+  'application_not_found',
+  'workspace_admin_required',
+  'workspace_not_allowed',
+  'not_github',
+  'github_actions_unavailable',
+  'app_not_installed',
+  'app_no_repository_access',
+  'github_not_connected',
+  'repository_admin_required',
+  'repository_push_required',
+  'repository_changed',
+  'github_unavailable',
+  'sign_in_required',
+  'workflow_unavailable',
+  'internal_error',
+] as const;
+
+export type BuildRefusalReason = (typeof BUILD_REFUSAL_REASONS)[number];
+
+/** Why a build on GitHub Actions did not succeed (contract §4.5). */
+export const REMOTE_BUILD_ERROR_CODES = [
+  'workflow_missing',
+  'app_permissions',
+  'actions_disabled',
+  'dispatch_failed',
+  'no_claim',
+  'no_progress',
+  'timed_out',
+  'run_ended',
+  'build_failed',
+  'artifact_refused',
+  'approval_timed_out',
+  'approval_rejected',
+  'target_unsupported',
+  'repository_changed',
+  'superseded',
+] as const;
+
+export type RemoteBuildErrorCode = (typeof REMOTE_BUILD_ERROR_CODES)[number];

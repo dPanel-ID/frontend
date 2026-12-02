@@ -32,6 +32,7 @@ import type { BuildWorkflowState } from '../../-usecase/build-workflow';
 
 import { AdvancedOptions } from './_Advanced';
 import { ChoiceGroup } from './_ChoiceGroup';
+import { RefusalNote } from './_RefusalNote';
 import { BuildRequirements, WorkflowStatus } from './_Workflow';
 
 export interface BuildLocationFormProps {
@@ -222,23 +223,10 @@ export function BuildLocationForm(props: BuildLocationFormProps) {
           <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-h-5 text-xs leading-relaxed">
               {saveState.status === 'failed' ? (
-                <div role="alert" className="flex flex-col items-start gap-1.5">
-                  <p className="text-red-600 dark:text-red-400">
-                    {saveState.message}
-                  </p>
-                  {saveState.connectGithub && (
-                    <Button
-                      type="button"
-                      size="xs"
-                      buttonStyle="outline"
-                      buttonColor="secondary"
-                      onClick={onConnectGithub}
-                    >
-                      <GithubIcon aria-hidden />
-                      {t('save.connectGithub')}
-                    </Button>
-                  )}
-                </div>
+                <RefusalNote
+                  refusal={saveState}
+                  onConnectGithub={onConnectGithub}
+                />
               ) : (
                 <p
                   role="status"
@@ -295,6 +283,7 @@ export function BuildLocationForm(props: BuildLocationFormProps) {
             onOpenPullRequest={onOpenPullRequest}
             onShowFile={onShowFile}
             onHideFile={onHideFile}
+            onConnectGithub={onConnectGithub}
           />
           <BuildRequirements requirements={view.requirements} />
         </>

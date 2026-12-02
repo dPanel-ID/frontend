@@ -149,6 +149,12 @@ export function RemoteBuildRow(props: { build: RemoteBuildView }) {
         <p className="text-sm leading-relaxed">{build.message}</p>
       )}
 
+      {build.errorCode && build.errorCode !== 'superseded' && (
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t(`errorHint.${build.errorCode}`)}
+        </p>
+      )}
+
       <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
         {build.targetKey && (
           <>

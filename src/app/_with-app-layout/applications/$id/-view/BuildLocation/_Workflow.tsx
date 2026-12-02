@@ -19,6 +19,7 @@ import {
 import type { BuildSettingsView } from '../../-lib/build-location';
 import type { BuildWorkflowState } from '../../-usecase/build-workflow';
 
+import { RefusalNote } from './_RefusalNote';
 import { WorkflowFile } from './_WorkflowFile';
 
 /**
@@ -33,9 +34,17 @@ export function WorkflowStatus(props: {
   onOpenPullRequest: () => void;
   onShowFile: () => void;
   onHideFile: () => void;
+  onConnectGithub: () => void;
 }) {
-  const { onHideFile, onOpenPullRequest, onShowFile, saved, state, view } =
-    props;
+  const {
+    onConnectGithub,
+    onHideFile,
+    onOpenPullRequest,
+    onShowFile,
+    saved,
+    state,
+    view,
+  } = props;
   const t = useDevetekTranslations(
     'page.applicationDetail.buildLocation.workflow',
   );
@@ -84,12 +93,11 @@ export function WorkflowStatus(props: {
         </p>
 
         {state.error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-red-400/30 bg-red-500/10 p-2.5 text-xs leading-relaxed text-red-700 dark:text-red-300"
-          >
-            {state.error}
-          </p>
+          <RefusalNote
+            refusal={state.error}
+            onConnectGithub={onConnectGithub}
+            className="rounded-lg border border-red-400/30 bg-red-500/10 p-2.5"
+          />
         )}
 
         {result?.delivery === 'present' && (

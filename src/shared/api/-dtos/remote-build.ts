@@ -111,6 +111,8 @@ export interface RemoteBuildV1 {
   handoff?: RemoteBuildHandoffV1 | string;
   /** Plain reason written by dPanel; never upstream text. */
   message?: string;
+  /** Stable reason of a build that did not succeed, e.g. `workflow_missing`. */
+  error_code?: string;
   failed_step?: string;
   /** The last lines of the failed step, already masked by the action. */
   log_tail?: string;

@@ -5,20 +5,17 @@ import { useToaster } from '@/services/toaster';
 
 import { ApiApplication } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
-import {
-  getApiErrorDetail,
-  getApiErrorStatus,
-} from '@/shared/libs/api-client/lib/error';
 import useHandler from '@/shared/libs/react-hooks/useHandler';
 
-import { asksToConnectGithub } from '../-lib/build-location';
+import { toBuildRefusal } from '../-lib/build-location';
+import type { BuildRefusal } from '../-lib/build-location';
 import type { BuildOn } from '../-rules/build-location';
 
 export type BuildSettingsSaveState =
   | { status: 'idle' }
   | { status: 'saving' }
   | { status: 'saved'; buildOn: BuildOn }
-  | { status: 'failed'; message: string; connectGithub: boolean };
+  | ({ status: 'failed' } & BuildRefusal);
 
 interface Params {
   applicationId: string;
@@ -27,13 +24,13 @@ interface Params {
 }
 
 /**
- * Saves a change to where the application builds. The API's refusal is a
- * plain sentence written by dPanel (for example "Install the dPanel GitHub
- * app on acme first." or "Only an admin of the GitHub repository acme/shop
- * can …"), so it is shown as is. Turning GitHub Actions on, or changing its
- * runners, environment or action, needs proof that the person administers
- * the repository on GitHub; a refusal that asks them to connect GitHub is
- * flagged so the form can offer the connect flow.
+ * Saves a change to where the application builds. A refusal keeps the
+ * API's plain sentence as the message (dPanel writes it for people, for
+ * example "Install the dPanel GitHub app on acme first.") and its stable
+ * `reason` code, which picks the next step the form offers, such as
+ * connecting GitHub. Turning GitHub Actions on, or changing its runners,
+ * environment or action, needs proof that the person administers the
+ * repository on GitHub.
  */
 export default function useBuildSettingsSave(params: Params) {
   const { applicationId, onSaved } = params;
@@ -52,22 +49,12 @@ export default function useBuildSettingsSave(params: Params) {
       });
 
       if (response.$status === 'failed') {
-        const code = getApiErrorStatus(response.error);
-        const detail =
-          code === 400 || code === 403 || code === 422 || code === 503
-            ? getApiErrorDetail(response.error).trim()
-            : '';
-        const message =
-          detail || (code === 403 ? t('save.forbidden') : t('save.failed'));
-        setState({
-          status: 'failed',
-          message,
-          connectGithub: code === 403 && asksToConnectGithub(message),
-        });
+        const refusal = toBuildRefusal(response.error, t('save.failed'));
+        setState({ status: 'failed', ...refusal });
         openToaster({
           variant: 'error',
           title: t('save.failedTitle'),
-          message,
+          message: refusal.message,
         });
         return;
       }

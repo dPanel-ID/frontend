@@ -1298,7 +1298,6 @@
             "server": "Saved. The next deploy builds on your server.",
             "github_actions": "Saved. The next deploy builds on GitHub Actions."
           },
-          "forbidden": "Only workspace admins can change where the build runs.",
           "failed": "dPanel could not save the build location. Try again.",
           "failedTitle": "Build location not saved",
           "connectGithub": "Connect your GitHub account"
@@ -1350,7 +1349,27 @@
         "requirements": {
           "title": "What your GitHub organization must allow",
           "description": "Organizations with strict rules block some of these by default. Ask an owner of the organization to allow them before the first build."
-        }
+        },
+        "refusal": {
+          "invalid_request": "Reload the page and try again. If it keeps happening, contact dPanel support.",
+          "invalid_setting": "Check the values under Advanced options, then save again.",
+          "application_not_found": "This application may have been deleted or moved to another workspace. Reload the page.",
+          "workspace_admin_required": "Ask an admin of this workspace to make this change.",
+          "workspace_not_allowed": "Building on GitHub Actions is in early access. Ask dPanel support to add this workspace.",
+          "not_github": "Only applications from a GitHub repository can build on GitHub Actions. Keep building on your server.",
+          "github_actions_unavailable": "This dPanel cannot build on GitHub Actions yet. Keep building on your server.",
+          "app_not_installed": "Install the dPanel GitHub app on the account or organization that owns the repository, then save again.",
+          "app_no_repository_access": "In the dPanel GitHub app's settings on GitHub, give it access to this repository, then save again.",
+          "github_not_connected": "Connect a GitHub account that administers the repository, then save again.",
+          "repository_admin_required": "Ask an admin of the repository on GitHub to make this change in dPanel.",
+          "repository_push_required": "Ask someone who can push to the repository, or add the file yourself with Show the file.",
+          "repository_changed": "The repository changed on GitHub while dPanel checked it. Try again.",
+          "github_unavailable": "GitHub did not answer. Try again in a moment.",
+          "sign_in_required": "Your session ended. Sign in again, then try again.",
+          "workflow_unavailable": "dPanel cannot make the workflow file for these options. Check the build step under Advanced options.",
+          "internal_error": "Something went wrong on dPanel's side. Try again in a moment."
+        },
+        "installGithubApp": "Open the dPanel GitHub app on GitHub"
       },
       "remoteBuilds": {
         "title": "Builds on GitHub Actions",
@@ -1382,6 +1401,22 @@
           "server": "Fell back to the server",
           "stopped": "Deploy stopped",
           "superseded": "Replaced by a newer deploy"
+        },
+        "errorHint": {
+          "workflow_missing": "Add the workflow file to your repository from Settings, on both the default branch and the branch you deploy.",
+          "app_permissions": "Give the dPanel GitHub app access to GitHub Actions on this repository.",
+          "actions_disabled": "Turn GitHub Actions on for this repository in its settings on GitHub.",
+          "dispatch_failed": "dPanel could not start the workflow on GitHub. Deploy again.",
+          "no_claim": "No GitHub runner picked up the build within 3 minutes. Check that the runner labels match a runner you have.",
+          "no_progress": "The build stopped reporting progress. Open the run on GitHub to see where it stopped.",
+          "timed_out": "The build took longer than the application's build time limit. Raise the limit or make the build faster.",
+          "run_ended": "The run on GitHub ended before it reported a result. Open the run on GitHub to see why.",
+          "build_failed": "One of your build steps failed. Fix it in your repository, then deploy again.",
+          "artifact_refused": "dPanel refused the uploaded result. Deploy again; if it keeps happening, contact dPanel support.",
+          "approval_timed_out": "Nobody approved the GitHub environment in time. Approve it on GitHub during the next deploy.",
+          "approval_rejected": "The GitHub environment approval was rejected.",
+          "target_unsupported": "GitHub cannot build for this server's system. Build on your server instead.",
+          "repository_changed": "The repository changed on GitHub. Save the build location again in Settings."
         }
       }
     },

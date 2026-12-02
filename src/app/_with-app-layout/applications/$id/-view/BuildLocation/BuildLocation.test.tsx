@@ -329,7 +329,7 @@ describe('BuildLocation', () => {
     ).toBeNull();
   });
 
-  it('offers to connect GitHub when the repository admin proof needs it', async () => {
+  it('offers to connect GitHub on the github_not_connected reason', async () => {
     doPut.mockResolvedValue({
       $status: 'failed',
       kind: 'api',
@@ -338,6 +338,7 @@ describe('BuildLocation', () => {
         status: 'failed',
         error:
           'Connect your GitHub account in dPanel with an account that administers acme/shop, then try again.',
+        reason: 'github_not_connected',
       }),
     });
     render(<BuildLocation applicationId="145" />);
@@ -354,6 +355,7 @@ describe('BuildLocation', () => {
     expect(screen.getByRole('alert').textContent).toContain(
       'Connect your GitHub account in dPanel with an account that administers acme/shop',
     );
+    expect(screen.getByText(`${NS}.refusal.github_not_connected`)).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', { name: `${NS}.save.connectGithub` }),
     );
@@ -363,7 +365,7 @@ describe('BuildLocation', () => {
     );
   });
 
-  it('shows a repository admin refusal as is, without the connect button', async () => {
+  it('shows a repository admin refusal as is, with its next step', async () => {
     const message =
       'Only an admin of the GitHub repository acme/shop can turn GitHub Actions builds on or choose their runners.';
     doPut.mockResolvedValue({
@@ -373,6 +375,7 @@ describe('BuildLocation', () => {
         code: 403,
         status: 'failed',
         error: message,
+        reason: 'repository_admin_required',
       }),
     });
     render(<BuildLocation applicationId="145" />);
@@ -385,10 +388,81 @@ describe('BuildLocation', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByRole('alert').textContent).toBe(message);
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(
+      screen.getByText(`${NS}.refusal.repository_admin_required`),
+    ).toBeTruthy();
     expect(
       screen.queryByRole('button', { name: `${NS}.save.connectGithub` }),
     ).toBeNull();
+  });
+
+  it('never reads the wording: no reason, no connect button', async () => {
+    doPut.mockResolvedValue({
+      $status: 'failed',
+      kind: 'api',
+      error: new BaseResponseError({
+        code: 403,
+        status: 'failed',
+        error: 'Connect your GitHub account in dPanel, then try again.',
+      }),
+    });
+    render(<BuildLocation applicationId="145" />);
+
+    fireEvent.click(radio(`${NS}.options.githubActions.title`));
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: `${NS}.save.action` }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Connect your GitHub account in dPanel, then try again.',
+    );
+    expect(
+      screen.queryByRole('button', { name: `${NS}.save.connectGithub` }),
+    ).toBeNull();
+  });
+
+  it('shows the next step when the pull request is refused', async () => {
+    settings = answer({
+      build_on: 'github_actions',
+      workflow: {
+        path: '.github/workflows/dpanel-build.yml',
+        version: 1,
+        state: 'missing',
+        message: '',
+        pull_request_url: '',
+      },
+    });
+    doPostPullRequest.mockResolvedValue({
+      $status: 'failed',
+      kind: 'api',
+      error: new BaseResponseError({
+        code: 403,
+        status: 'failed',
+        error: 'Your GitHub account must be able to push to this repository.',
+        reason: 'repository_push_required',
+      }),
+    });
+    render(<BuildLocation applicationId="145" />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: `${NS}.workflow.addByPullRequest` }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByText(
+        'Your GitHub account must be able to push to this repository.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(`${NS}.refusal.repository_push_required`),
+    ).toBeTruthy();
   });
 
   it('names who confirmed admin rights on the repository', () => {

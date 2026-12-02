@@ -4,17 +4,15 @@ import { useDevetekTranslations } from '@/services/i18n';
 import { useToaster } from '@/services/toaster';
 
 import { ApiApplication } from '@/shared/api';
-import {
-  getApiErrorDetail,
-  getApiErrorStatus,
-} from '@/shared/libs/api-client/lib/error';
 import useHandler from '@/shared/libs/react-hooks/useHandler';
 
 import {
+  toBuildRefusal,
   toWorkflowFileView,
   toWorkflowPullRequestView,
 } from '../-lib/build-location';
 import type {
+  BuildRefusal,
   WorkflowFileView,
   WorkflowPullRequestView,
 } from '../-lib/build-location';
@@ -25,7 +23,8 @@ export interface BuildWorkflowState {
   result: WorkflowPullRequestView | null;
   /** The file shown for copy-paste, from either action. */
   file: WorkflowFileView | null;
-  error: string | null;
+  /** Why the last action was refused, with the API's next step. */
+  error: BuildRefusal | null;
 }
 
 interface Params {
@@ -54,12 +53,6 @@ export default function useBuildWorkflow(params: Params) {
   const [openToaster] = useToaster();
   const [state, setState] = useState<BuildWorkflowState>(INITIAL);
 
-  const errorMessage = (error: Parameters<typeof getApiErrorDetail>[0]) => {
-    const code = getApiErrorStatus(error);
-    if (code === 403 || code === 422) return getApiErrorDetail(error);
-    return t('failed');
-  };
-
   const openPullRequest = useHandler(async () => {
     setState((current) => ({
       ...current,
@@ -71,9 +64,13 @@ export default function useBuildWorkflow(params: Params) {
     });
 
     if (response.$status === 'failed') {
-      const message = errorMessage(response.error);
-      setState((current) => ({ ...current, pending: null, error: message }));
-      openToaster({ variant: 'error', title: t('failedTitle'), message });
+      const refusal = toBuildRefusal(response.error, t('failed'));
+      setState((current) => ({ ...current, pending: null, error: refusal }));
+      openToaster({
+        variant: 'error',
+        title: t('failedTitle'),
+        message: refusal.message,
+      });
       return;
     }
 
@@ -101,8 +98,8 @@ export default function useBuildWorkflow(params: Params) {
     });
 
     if (response.$status === 'failed') {
-      const message = errorMessage(response.error);
-      setState((current) => ({ ...current, pending: null, error: message }));
+      const refusal = toBuildRefusal(response.error, t('failed'));
+      setState((current) => ({ ...current, pending: null, error: refusal }));
       return;
     }
 
@@ -111,7 +108,9 @@ export default function useBuildWorkflow(params: Params) {
       ...current,
       pending: null,
       file,
-      error: file ? null : t('fileEmpty'),
+      error: file
+        ? null
+        : { message: t('fileEmpty'), reason: '', action: null },
     }));
   });
 

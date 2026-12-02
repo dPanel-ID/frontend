@@ -4,10 +4,10 @@ import type { DTOs } from '@/shared/api';
 import { BaseResponseError } from '@/shared/libs/api-client/lib/error';
 
 import {
-  asksToConnectGithub,
   isBuildSettingsHidden,
   parseRunnerLabels,
   toBuildDraft,
+  toBuildRefusal,
   toBuildSettingsPayload,
   toBuildSettingsView,
   toRemoteBuildList,
@@ -247,6 +247,7 @@ describe('toRemoteBuildList', () => {
           id: 'rb_one',
           status: 'failed',
           handoff: 'stopped',
+          error_code: 'build_failed',
           commit: 'db951b0d96b1f8ad5dfa18901f4e63f81ce52c44',
           ref: 'refs/heads/main',
           runner_labels: ['ubuntu-24.04'],
@@ -257,8 +258,13 @@ describe('toRemoteBuildList', () => {
           created_at: '2026-12-02T11:00:00Z',
           finished_at: '2026-12-02T11:05:00Z',
         },
-        { id: 'rb_two', status: 'brand-new', handoff: '' },
-        { id: 'rb_three', status: 'superseded', handoff: 'superseded' },
+        { id: 'rb_two', status: 'brand-new', handoff: '', error_code: 'new' },
+        {
+          id: 'rb_three',
+          status: 'superseded',
+          handoff: 'superseded',
+          error_code: 'superseded',
+        },
         null as unknown as DTOs.RemoteBuildV1,
       ],
     });
@@ -267,6 +273,7 @@ describe('toRemoteBuildList', () => {
     expect(builds[2]).toMatchObject({
       status: 'superseded',
       handoff: 'superseded',
+      errorCode: 'superseded',
       active: false,
     });
     expect(builds[0]).toMatchObject({
@@ -280,7 +287,12 @@ describe('toRemoteBuildList', () => {
       sizeBytes: null,
       at: '2026-12-02T11:05:00Z',
     });
-    expect(builds[1]).toMatchObject({ status: 'unknown', handoff: 'pending' });
+    expect(builds[0]?.errorCode).toBe('build_failed');
+    expect(builds[1]).toMatchObject({
+      status: 'unknown',
+      handoff: 'pending',
+      errorCode: '',
+    });
     expect(toRemoteBuildList({ builds: null })).toEqual([]);
     expect(toRemoteBuildList(undefined)).toEqual([]);
   });
@@ -293,18 +305,57 @@ describe('toRemoteBuildList', () => {
   });
 });
 
-describe('asksToConnectGithub', () => {
-  it('spots a refusal that asks to connect GitHub', () => {
+describe('toBuildRefusal', () => {
+  const refused = (error: string, reason?: string) =>
+    new BaseResponseError({ code: 403, status: 'failed', error, reason });
+
+  it('keeps the plain error and picks the next step by reason', () => {
     expect(
-      asksToConnectGithub(
-        'Connect your GitHub account in dPanel with an account that administers acme/shop, then try again.',
+      toBuildRefusal(
+        refused('Connect your GitHub account …', 'github_not_connected'),
+        'fallback',
       ),
-    ).toBe(true);
+    ).toEqual({
+      message: 'Connect your GitHub account …',
+      reason: 'github_not_connected',
+      action: 'connect_github',
+    });
     expect(
-      asksToConnectGithub(
-        'Only an admin of the GitHub repository acme/shop can …',
+      toBuildRefusal(
+        refused(
+          'Install the dPanel GitHub app on acme first.',
+          'app_not_installed',
+        ),
+        'fallback',
+      ).action,
+    ).toBe('install_github_app');
+    expect(
+      toBuildRefusal(
+        refused('Only an admin …', 'repository_admin_required'),
+        'fallback',
       ),
-    ).toBe(false);
+    ).toMatchObject({ reason: 'repository_admin_required', action: null });
+  });
+
+  it('ignores unknown reasons and never reads the wording', () => {
+    expect(
+      toBuildRefusal(refused('Connect your GitHub account …'), 'fallback'),
+    ).toEqual({
+      message: 'Connect your GitHub account …',
+      reason: '',
+      action: null,
+    });
+    expect(
+      toBuildRefusal(refused('x', 'brand_new_code'), 'fallback').reason,
+    ).toBe('');
+  });
+
+  it('falls back to our sentence when the call never reached the API', () => {
+    expect(toBuildRefusal(new Error('Network Error'), 'fallback')).toEqual({
+      message: 'fallback',
+      reason: '',
+      action: null,
+    });
   });
 });
 
