@@ -19,7 +19,7 @@ dPanel memasang perangkat lunak di server lewat modul: buka tab **Modul** server
 | **Containers**                    | Docker, serta k3s atau RKE2 untuk Kubernetes satu server          |
 | **Databases**                     | MariaDB, PostgreSQL, MongoDB, Redis                               |
 | **Infrastructure**                | Caddy Server, Apache APISIX dan HAProxy, engine load balancer     |
-| **Programming Languages Runtime** | Node.js, Bun, Go, PHP, Python, Ruby, UV                           |
+| **Programming Languages Runtime** | Node.js, Bun, Go, PHP, Python, Ruby, Rust, UV                     |
 | **Security**                      | Firewall, dikelola dari tampilan [Firewall](./firewall.md) server |
 | **Utilities**                     | FFmpeg, FrankenPHP                                                |
 
@@ -35,7 +35,7 @@ Butuh rilis yang tidak ada di daftar? Kalau daftarnya diakhiri **Custom versionâ
 
 ## Bahasa pemrograman
 
-Node.js, Go, Python, Ruby, Bun, uv, dan PHP dipasang **sekali per server** dan dipakai bersama oleh semua pengguna dan semua aplikasi di server itu. dPanel mengunduhnya dalam bentuk siap pakai, jadi pemasangan hanya butuh beberapa detik sampai beberapa menit dan tidak memasang compiler di server Anda. Beberapa versi bisa terpasang berdampingan; setiap aplikasi memakai versi yang dimintanya.
+Node.js, Go, Python, Ruby, Bun, uv, Rust, dan PHP dipasang **sekali per server** dan dipakai bersama oleh semua pengguna dan semua aplikasi di server itu. dPanel mengunduhnya dalam bentuk siap pakai, jadi pemasangan hanya butuh beberapa detik sampai beberapa menit dan tidak ada yang dikompilasi di server Anda. Beberapa versi bisa terpasang berdampingan; setiap aplikasi memakai versi yang dimintanya.
 
 - **PHP** hanya menyediakan versi tetap: 8.5, 8.4, 8.3, 8.2, 8.1, 8.0, 7.4, 7.3, dan 5.6, masing-masing rilis terbaru di jalurnya. PHP-FPM, Composer, dan ekstensi umum (OPcache, Redis, Imagick, Memcached, APCu, GD, intl, â€¦) sudah disertakan. Versi 8.0 ke bawah sudah tidak didukung lagi: pakai hanya untuk aplikasi yang belum bisa pindah. Tambahkan ekstensi lain lewat **PHP Extensions**.
 - **Set As Default** menjadikan sebuah versi yang dipakai saat Anda mengetik `node`, `php`, atau `python3` di terminal server. Opsi ini mati secara bawaan: terminal tetap memakai versi yang dipakainya sekarang, bahkan pada pemasangan pertama. Aplikasi selalu memakai versi yang dimintanya.

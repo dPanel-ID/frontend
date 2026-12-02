@@ -9,6 +9,7 @@ import LogoNodejs from '@/shared/assets/server-modules/module-pl-nodejs.svg';
 import LogoPHP from '@/shared/assets/server-modules/module-pl-php.svg';
 import LogoPython from '@/shared/assets/server-modules/module-pl-python.svg';
 import LogoRuby from '@/shared/assets/server-modules/module-pl-ruby.png';
+import LogoRust from '@/shared/assets/server-modules/module-pl-rust.svg';
 import LogoAPISIX from '@/shared/assets/server-modules/module-ut-apisix.svg';
 import LogoCaddyServer from '@/shared/assets/server-modules/module-ut-caddyserver.svg';
 import LogoDocker from '@/shared/assets/server-modules/module-ut-docker.svg';
@@ -41,6 +42,7 @@ export const SERVER_MODULE_LOGOS: Record<string, string> = {
   python: LogoPython,
   redis: LogoRedis,
   ruby: LogoRuby,
+  rust: LogoRust,
 };
 
 export function resolveServerModuleLogo(module: {
@@ -112,6 +114,16 @@ export const HARDCODED_SERVER_MODULES: ServerModule[] = [
     description:
       'Bun is an all-in-one toolkit for JavaScript and TypeScript apps.',
     logoUrl: LogoBun,
+    has_submodule: true,
+  },
+  {
+    category: ['language'],
+    platform: ['vm'],
+    id: 'rust',
+    name: 'Rust',
+    description:
+      'Rust is a fast, memory-safe language for web servers, tools and services. Includes cargo.',
+    logoUrl: LogoRust,
     has_submodule: true,
   },
   {

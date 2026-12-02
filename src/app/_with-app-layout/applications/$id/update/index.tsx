@@ -441,6 +441,7 @@ function runtimeItemVersion(
     normalizedId === 'python' ? 'python_version' : '',
     normalizedId === 'ruby' ? 'ruby_version' : '',
     normalizedId === 'bun' ? 'bun_version' : '',
+    normalizedId === 'rust' ? 'rust_version' : '',
     normalizedId === 'php' ? 'php_version' : '',
     normalizedId === 'postgresql' ? 'postgresql_version' : '',
     normalizedId === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
@@ -509,6 +510,7 @@ function isLanguageModuleName(name: string) {
     'php',
     'python',
     'ruby',
+    'rust',
   ].includes(name);
 }
 

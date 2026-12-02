@@ -81,7 +81,7 @@ From the terminal: `dnocs application detail --id <application ID> deployment ba
 
 ### Move to the new runtime
 
-The **runtime** is the language an application runs on, such as Node.js, Python, Go, Ruby, Bun, uv or PHP. dPanel now installs each language version once per server, ready to run and shared by every user. Applications on servers set up before this keep their previous runtime until you move them. See [Install software](../servers/install-software.md#previous-runtime).
+The **runtime** is the language an application runs on, such as Node.js, Python, Go, Ruby, Bun, uv, Rust or PHP. dPanel now installs each language version once per server, ready to run and shared by every user. Applications on servers set up before this keep their previous runtime until you move them. See [Install software](../servers/install-software.md#previous-runtime).
 
 1. In **On servers**, press **Runtime** on the release. It appears on releases of applications that declare a language.
 2. In **Move to the new runtime?**, press **Move to the new runtime**.

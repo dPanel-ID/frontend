@@ -80,6 +80,7 @@ function moduleVersion(module?: DTOs.ModuleInstallationV1) {
     module.module_name === 'python' ? 'python_version' : '',
     module.module_name === 'ruby' ? 'ruby_version' : '',
     module.module_name === 'bun' ? 'bun_version' : '',
+    module.module_name === 'rust' ? 'rust_version' : '',
     module.module_name === 'php' ? 'php_version' : '',
     module.module_name === 'postgresql' ? 'postgresql_version' : '',
     module.module_name === 'mariadb' ? 'mariadb_use_official_repo_version' : '',

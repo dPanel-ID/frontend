@@ -19,7 +19,7 @@ The **Module catalog** groups what is available. Filter by category or type in *
 | **Containers**                    | Docker, and k3s or RKE2 for a one-server Kubernetes                |
 | **Databases**                     | MariaDB, PostgreSQL, MongoDB, Redis                                |
 | **Infrastructure**                | Caddy Server, Apache APISIX and HAProxy, the load balancer engines |
-| **Programming Languages Runtime** | Node.js, Bun, Go, PHP, Python, Ruby, UV                            |
+| **Programming Languages Runtime** | Node.js, Bun, Go, PHP, Python, Ruby, Rust, UV                      |
 | **Security**                      | Firewall, managed from the server's [Firewall](./firewall.md) view |
 | **Utilities**                     | FFmpeg, FrankenPHP                                                 |
 
@@ -35,7 +35,7 @@ Need a release that is not listed? If the list ends with **Custom version…**, 
 
 ## Programming languages
 
-Node.js, Go, Python, Ruby, Bun, uv and PHP are installed **once per server** and shared by every user and every application on it. dPanel downloads them ready to run, so an install takes seconds to a couple of minutes and puts no compiler on your server. Several versions can live side by side; each application uses the version it asks for.
+Node.js, Go, Python, Ruby, Bun, uv, Rust and PHP are installed **once per server** and shared by every user and every application on it. dPanel downloads them ready to run, so an install takes seconds to a couple of minutes and nothing is compiled on your server. Several versions can live side by side; each application uses the version it asks for.
 
 - **PHP** offers fixed versions only: 8.5, 8.4, 8.3, 8.2, 8.1, 8.0, 7.4, 7.3 and 5.6, each the newest release of its line. PHP-FPM, Composer and common extensions (OPcache, Redis, Imagick, Memcached, APCu, GD, intl, …) come with it. 8.0 and older are end of life: use them only for applications that cannot move yet. Add another extension with **PHP Extensions**.
 - **Set As Default** makes a version the one you get when you type `node`, `php` or `python3` in the server's terminal. It is off by default: the terminal keeps the version it uses now, even on the first install. Applications always use the version they ask for.

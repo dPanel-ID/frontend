@@ -81,7 +81,7 @@ Dari terminal: `dnocs application detail --id <ID aplikasi> deployment backup-to
 
 ### Pindah ke runtime baru
 
-**Runtime** adalah bahasa yang dipakai aplikasi untuk berjalan, misalnya Node.js, Python, Go, Ruby, Bun, uv, atau PHP. Kini dPanel memasang setiap versi bahasa sekali per server, siap pakai, dan dipakai bersama oleh semua pengguna. Aplikasi di server yang disiapkan sebelum perubahan ini tetap memakai runtime lama sampai Anda memindahkannya. Lihat [Memasang perangkat lunak](../servers/install-software.md#runtime-lama).
+**Runtime** adalah bahasa yang dipakai aplikasi untuk berjalan, misalnya Node.js, Python, Go, Ruby, Bun, uv, Rust, atau PHP. Kini dPanel memasang setiap versi bahasa sekali per server, siap pakai, dan dipakai bersama oleh semua pengguna. Aplikasi di server yang disiapkan sebelum perubahan ini tetap memakai runtime lama sampai Anda memindahkannya. Lihat [Memasang perangkat lunak](../servers/install-software.md#runtime-lama).
 
 1. Di **Di server**, tekan **Runtime** pada rilisnya. Tombol ini muncul pada rilis aplikasi yang memakai sebuah bahasa.
 2. Di **Pindah ke runtime baru?**, tekan **Pindah ke runtime baru**.

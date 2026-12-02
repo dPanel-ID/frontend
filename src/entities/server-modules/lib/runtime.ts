@@ -2,8 +2,8 @@
  * Which runtime installer a language module installation comes from. The
  * new runtime (installed once per server, prebuilt) records keys ending in
  * ":mise"; the previous installers (nvm, pyenv, rbenv, the Go, Bun and uv
- * roles, apt PHP) recorded ":system". Users only ever see "new runtime" and
- * "previous runtime".
+ * roles, apt PHP) recorded ":system". Rust only ever comes from the new
+ * runtime. Users only ever see "new runtime" and "previous runtime".
  */
 export type RuntimeInstaller = 'new' | 'previous';
 
@@ -14,6 +14,7 @@ const LANGUAGE_MODULES = new Set([
   'ruby',
   'bun',
   'uv',
+  'rust',
   'php',
 ]);
 

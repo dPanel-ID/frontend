@@ -114,6 +114,7 @@ function getDependencyVersion(
   }
   if (id === 'php' || id.includes('php')) return get('php_version');
   if (id === 'bun') return get('bun_version');
+  if (id === 'rust') return get('rust_version');
   if (id === 'ruby' || id.includes('rbenv')) return get('default_ruby');
   if (id === 'docker') return get('docker_version');
 
@@ -181,6 +182,7 @@ function moduleVersion(installation: DTOs.ModuleInstallationV1) {
     moduleName === 'python' ? 'python_version' : '',
     moduleName === 'ruby' ? 'ruby_version' : '',
     moduleName === 'bun' ? 'bun_version' : '',
+    moduleName === 'rust' ? 'rust_version' : '',
     moduleName === 'php' ? 'php_version' : '',
     moduleName === 'postgresql' ? 'postgresql_version' : '',
     moduleName === 'mariadb' ? 'mariadb_use_official_repo_version' : '',
