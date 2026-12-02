@@ -92,7 +92,7 @@ build:
   timeout: 90m
 ```
 
-Open the application's **Settings**, press **Edit** on **Deployment** and set **Time limit**. A larger server also shortens the build. See [Build timeout](../applications/build-timeout.md).
+Open the application's **Settings**, press **Edit** on **Deployment** and set **Time limit**. A larger server also shortens the build, or [build on GitHub Actions](../applications/build-on-github-actions.md) to keep it off the server. See [Build timeout](../applications/build-timeout.md).
 
 ### "GitHub session expired" or "Reconnect GitHub"
 

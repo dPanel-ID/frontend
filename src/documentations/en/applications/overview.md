@@ -12,11 +12,11 @@ A **service** here means a systemd service: a program Linux starts for you, keep
 ## The three steps
 
 1. **Point at a repository.** Connect GitHub and pick the repository and branch to build from.
-2. **dPanel builds it.** Each build is kept, so you can see what shipped and roll back to an earlier one.
+2. **dPanel builds it.** By default on your server, or with GitHub Actions in your repository if you choose. Each build is kept, so you can see what shipped and roll back to an earlier one.
 3. **It runs on your server.** dPanel installs the build and starts it as a systemd service.
 
-:::info[Builds stay on the server]
-A build is not shared between machines. Each server builds and installs the application on its own.
+:::info[Where builds run]
+By default each server builds and installs the application on its own. To keep heavy builds off your live server, let GitHub Actions in your repository build it instead; the server then only installs the result. See [Build on GitHub Actions](./build-on-github-actions.md).
 :::
 
 ## What you need first
@@ -60,13 +60,14 @@ People are shown by name: who ran each build, who owns the application. Select a
 - [Create an application](./create-an-application.md) from a GitHub repository.
 - [Deployments and rollback](./deployments-and-rollback.md): release a new commit, or go back to an earlier build.
 - [Environment variables](./environment-variables.md) for settings and secrets.
+- [Build on GitHub Actions](./build-on-github-actions.md) to keep heavy builds off your server.
 - Publish it on a domain with HTTPS through a [load balancer](../networking/load-balancers.md).
 
 ## Frequently asked questions
 
 ### Does dPanel host my code?
 
-No. Your code stays in your GitHub repository, and it runs on a server you own. dPanel connects the two: it clones the repository on the server, builds it there and starts it.
+No. Your code stays in your GitHub repository, and it runs on a server you own. dPanel connects the two: it clones the repository on the server, builds it there and starts it. If you [build on GitHub Actions](./build-on-github-actions.md), your repository's own GitHub Actions builds it and the server installs the result.
 
 ### Can one application run on several servers?
 

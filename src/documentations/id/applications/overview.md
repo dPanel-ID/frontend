@@ -12,11 +12,11 @@ Aplikasi di dPanel adalah kode Anda dari repositori GitHub, yang dibangun dan be
 ## Tiga langkahnya
 
 1. **Tunjuk repositori.** Hubungkan GitHub, lalu pilih repositori dan branch yang akan dibangun.
-2. **dPanel membangunnya.** Setiap build disimpan, jadi Anda bisa melihat apa yang dirilis dan kembali ke build sebelumnya.
+2. **dPanel membangunnya.** Secara bawaan di server Anda, atau dengan GitHub Actions di repositori Anda jika Anda memilihnya. Setiap build disimpan, jadi Anda bisa melihat apa yang dirilis dan kembali ke build sebelumnya.
 3. **Aplikasi berjalan di server Anda.** dPanel memasang hasil build dan menjalankannya sebagai layanan systemd.
 
-:::info[Build tetap di server]
-Build tidak dibagikan antar mesin. Setiap server membangun dan memasang aplikasinya sendiri.
+:::info[Tempat build berjalan]
+Secara bawaan, setiap server membangun dan memasang aplikasinya sendiri. Agar build berat tidak membebani server yang sedang melayani, biarkan GitHub Actions di repositori Anda yang membangunnya; server lalu hanya memasang hasilnya. Lihat [Build di GitHub Actions](./build-on-github-actions.md).
 :::
 
 ## Yang perlu disiapkan
@@ -60,13 +60,14 @@ Orang ditampilkan dengan namanya: siapa yang menjalankan setiap build, siapa pem
 - [Membuat aplikasi](./create-an-application.md) dari repositori GitHub.
 - [Rilis dan rollback](./deployments-and-rollback.md): rilis commit baru, atau kembali ke build sebelumnya.
 - [Variabel environment](./environment-variables.md) untuk pengaturan dan rahasia.
+- [Build di GitHub Actions](./build-on-github-actions.md) agar build berat tidak membebani server Anda.
 - Publikasikan di domain dengan HTTPS lewat [load balancer](../networking/load-balancers.md).
 
 ## Pertanyaan yang sering diajukan
 
 ### Apakah dPanel menyimpan kode saya?
 
-Tidak. Kode Anda tetap di repositori GitHub, dan berjalan di server milik Anda. dPanel menghubungkan keduanya: meng-clone repositori di server, membangunnya di sana, lalu menjalankannya.
+Tidak. Kode Anda tetap di repositori GitHub, dan berjalan di server milik Anda. dPanel menghubungkan keduanya: meng-clone repositori di server, membangunnya di sana, lalu menjalankannya. Jika Anda memilih [build di GitHub Actions](./build-on-github-actions.md), GitHub Actions milik repositori Anda yang membangunnya dan server memasang hasilnya.
 
 ### Bisakah satu aplikasi berjalan di beberapa server?
 

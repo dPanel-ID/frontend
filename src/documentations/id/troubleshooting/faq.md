@@ -92,7 +92,7 @@ build:
   timeout: 90m
 ```
 
-Buka **Pengaturan** aplikasi, tekan **Ubah** di **Deployment**, lalu isi **Batas waktu**. Server yang lebih besar juga mempersingkat build. Lihat [Batas waktu build](../applications/build-timeout.md).
+Buka **Pengaturan** aplikasi, tekan **Ubah** di **Deployment**, lalu isi **Batas waktu**. Server yang lebih besar juga mempersingkat build, atau pakai [build di GitHub Actions](../applications/build-on-github-actions.md) agar build tidak berjalan di server. Lihat [Batas waktu build](../applications/build-timeout.md).
 
 ### "Sesi GitHub kedaluwarsa" atau "Hubungkan ulang GitHub"
 

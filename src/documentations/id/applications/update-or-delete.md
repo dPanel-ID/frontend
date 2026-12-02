@@ -10,7 +10,7 @@ Anda bisa mengubah cara aplikasi dPanel dibangun dan dijalankan kapan saja, dari
 
 ## Meninjau pengaturannya
 
-Buka aplikasinya dan masuk ke **Pengaturan**. **Cara aplikasi ini disiapkan** menampilkan lima bagian.
+Buka aplikasinya dan masuk ke **Pengaturan**. **Cara aplikasi ini disiapkan** menampilkan lima bagian, dan **Tempat build berjalan** memilih antara build di server Anda atau dengan GitHub Actions di repositori Anda; lihat [Build di GitHub Actions](./build-on-github-actions.md).
 
 | Bagian           | Isinya                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------- |
