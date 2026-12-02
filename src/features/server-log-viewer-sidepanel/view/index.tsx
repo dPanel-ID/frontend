@@ -34,6 +34,7 @@ import {
 } from '@/shared/presentation/atoms/Select';
 import { Spinner } from '@/shared/presentation/atoms/Spinner';
 
+import { levelFromText } from '../lib/text-level';
 import {
   SERVER_LOG_DISCOVERY_DIRECTORIES,
   SERVER_LOG_DISCOVERY_PATHS,
@@ -405,19 +406,9 @@ function normalizeLevel(value: unknown, raw: string): LogLevel {
     if (/\b(info|running|ok|healthy|ready)\b/.test(explicit)) return 'info';
   }
 
-  const normalized = raw.toLowerCase();
-
-  if (/\b(fatal|panic|critical|crit)\b/.test(normalized)) return 'fatal';
-  if (/\b(error|err|failed|failure|denied|exception)\b/.test(normalized)) {
-    return 'error';
-  }
-  if (/\b(warn|warning)\b/.test(normalized)) return 'warn';
-  if (/\b(notice|success|succeeded|started|stopped)\b/.test(normalized)) {
-    return 'notice';
-  }
-  if (/\b(debug|trace|verbose)\b/.test(normalized)) return 'debug';
-
-  return 'info';
+  // Words in file names, such as Vite's "assets/Error-CdK3x9.js", do not
+  // count.
+  return levelFromText(raw);
 }
 
 function parsePlainLogLine(raw: string) {
