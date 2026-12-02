@@ -7,12 +7,12 @@ import { runtimeInstaller } from './runtime';
 
 // The type comes from the module manifests: rust and zig need no code here.
 const catalog = indexCatalogModules([
-  { id: 'nodejs', module_type: 'runtime' },
-  { id: 'php', module_type: 'runtime' },
-  { id: 'python', module_type: 'runtime' },
-  { id: 'rust', module_type: 'runtime' },
-  { id: 'redis', module_type: 'database' },
-  { id: 'mariadb', module_type: 'database' },
+  { id: 'nodejs', name: 'nodejs', module_type: 'runtime' },
+  { id: 'php', name: 'php', module_type: 'runtime' },
+  { id: 'python', name: 'python', module_type: 'runtime' },
+  { id: 'rust', name: 'rust', module_type: 'runtime' },
+  { id: 'redis', name: 'redis', module_type: 'database' },
+  { id: 'mariadb', name: 'mariadb', module_type: 'database' },
 ] as DTOs.ModuleCatalogItemV1[]);
 
 describe('runtimeInstaller', () => {
