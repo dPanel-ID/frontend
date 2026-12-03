@@ -1,5 +1,7 @@
 import { useDevetekTranslations } from '@/services/i18n';
 
+import { buildPlaceOf } from '@/entities/remote-build/lib/place';
+
 import { useArtifactLogsModal } from '@/features/artifact-logs-modal';
 import { useItemStatusLogModal } from '@/features/item-status-log-modal';
 
@@ -14,7 +16,7 @@ import { ArtifactCard } from './_presentation';
 import type { ArtifactsHistoryListProps } from './types';
 
 export function ArtifactsHistoryList(props: ArtifactsHistoryListProps) {
-  const { list, deploymentList, lastDeployment } = props;
+  const { buildPlaces, list, deploymentList, lastDeployment } = props;
 
   const emit = useEmit();
   const t = useDevetekTranslations('page.applicationDetail');
@@ -24,18 +26,27 @@ export function ArtifactsHistoryList(props: ArtifactsHistoryListProps) {
   const [openItemStatusLogModal] = useItemStatusLogModal();
 
   return list.map((artifact) => {
+    const related = deploymentList.filter(
+      (d) => d.pointerIds.artifact === artifact.id,
+    );
+
     const openLogsForMachine = (machineId: string) => {
       openArtifactLogsModal({
         applicationId: artifact.pointerIds.application,
         artifactId: artifact.id,
         serverId: machineId,
         commitHead: artifact.commitMetadata.head,
+        branch: artifact.commitMetadata.fromBranch,
+        buildStatus: artifact.state.status,
+        buildSeconds: artifact.timestamp.buildTimeInSeconds,
+        deploys: related.map((d) => ({
+          deploymentId: d.id,
+          serverId: d.pointerIds.machine,
+          serverName: d.serverSnapshot.hostName,
+          status: d.state.status,
+        })),
       });
     };
-
-    const related = deploymentList.filter(
-      (d) => d.pointerIds.artifact === artifact.id,
-    );
 
     const logsOptions =
       related.length > 1
@@ -107,6 +118,10 @@ export function ArtifactsHistoryList(props: ArtifactsHistoryListProps) {
       <ArtifactCard
         key={artifact.id}
         data={artifact}
+        buildPlace={buildPlaceOf(buildPlaces, {
+          id: artifact.id,
+          createdAt: artifact.timestamp.created,
+        })}
         releaseStatus={releaseStatus}
         isUsed={isUsed}
         isDeploying={isDeploying}

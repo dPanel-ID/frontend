@@ -1064,18 +1064,86 @@
         "checkingService": "Checking the service",
         "installer": "Installer",
         "pageOf": "Page {page} of {total}",
-        "storageNote": "Builds are not shared between machines. Each server builds and installs the application on its own.",
+        "storageNote": {
+          "server": "Each server builds and installs the application on its own, so builds are not shared between servers.",
+          "github_actions": "This application builds on GitHub Actions: one build per server platform, shared by every server on that platform. Each server only installs it."
+        },
+        "builtOn": {
+          "label": "Where this build ran",
+          "server": "Built on your server",
+          "github_actions": "Built on GitHub Actions"
+        },
+        "fellBack": "A deploy built on the server instead",
         "notEligibleTitle": "This application is not built from a repository",
         "notEligibleDescription": "dNocs installed it directly, so there are no builds to show. Use the server page to start, stop or reinstall it.",
         "emptyBuildsTitle": "Nothing built yet",
         "emptyBuildsDescription": "Build the latest commit and dNocs will install it on your server. The first build usually takes a few minutes.",
         "emptyServersTitle": "Not on any server yet",
         "emptyServersDescription": "Once a build is released, the server it runs on appears here with its service state.",
-        "artifactLogsTitle": "Artifact Logs",
-        "artifactLogsDescription": "Commit {commit}",
+        "artifactLogsTitle": "Build details and logs",
+        "artifactLogsDescription": "Where this build ran, how each deploy went, and what it printed.",
         "artifactLogOutput": "Artifact log output",
         "artifactLogEmpty": "No build logs yet.",
         "artifactLogSource": "Build",
+        "buildDetails": {
+          "close": "Close",
+          "commit": "Commit",
+          "copyCommit": "Copy the full commit ID",
+          "copied": "Copied",
+          "branch": "Branch",
+          "place": "Built on",
+          "status": "Status",
+          "totalTime": "Total time",
+          "overall": {
+            "waiting": "Waiting",
+            "running": "In progress",
+            "succeeded": "Finished",
+            "failed": "Failed",
+            "cancelled": "Cancelled",
+            "unknown": "Unknown"
+          },
+          "loading": "Loading the build details",
+          "failed": "The build details could not be loaded.",
+          "retry": "Try again",
+          "build": {
+            "title": "Build",
+            "where": "Where",
+            "serverName": "Server #{id}",
+            "time": "Build time",
+            "reused": "Made earlier for this build and reused, so GitHub did not run again.",
+            "platforms": "{count, plural, one {# server platform} other {# server platforms}}",
+            "platformHint": "Showing the build for the platform of the server you opened."
+          },
+          "deploys": {
+            "title": "Deploys",
+            "description": "Every server this build went to, and how it went.",
+            "empty": "This build has not gone to a server yet.",
+            "outcome": {
+              "pending": "Waiting",
+              "ready": "Released",
+              "progress": "Deploying",
+              "failed": "Failed",
+              "cancelled": "Cancelled",
+              "deleted": "Removed",
+              "deleting": "Removing",
+              "unknown": "Unknown"
+            }
+          },
+          "tabsLabel": "Build timeline and log output",
+          "timeline": {
+            "github": "Build on GitHub Actions",
+            "server": "On the server",
+            "prebuilt": "This server installed the build made on GitHub Actions. No build commands ran on the server.",
+            "fallback": "GitHub Actions did not give this server a build it could use, so the server built it itself.",
+            "stopped": "The build on GitHub Actions did not finish, so this deploy stopped. The server kept what it was running.",
+            "waiting": "The server starts once the build on GitHub Actions is ready.",
+            "githubOutput": "What the build printed on GitHub is on the run page. Log output shows what the server printed."
+          },
+          "log": {
+            "copy": "Copy the lines shown",
+            "copied": "{count, plural, one {Copied # line} other {Copied # lines}}"
+          }
+        },
         "buildProgress": {
           "tabSteps": "Steps",
           "tabOutput": "Log output",
@@ -1372,9 +1440,6 @@
         "installGithubApp": "Open the dPanel GitHub app on GitHub"
       },
       "remoteBuilds": {
-        "title": "Builds on GitHub Actions",
-        "description": "The latest builds your repository ran for dPanel, newest first.",
-        "refresh": "Refresh builds on GitHub Actions",
         "target": "Built for",
         "runner": "Runner",
         "size": "Size",
@@ -1419,13 +1484,12 @@
           "target_unsupported": "GitHub cannot build for this server's system. Build on your server instead.",
           "repository_changed": "The repository changed on GitHub. Save the build location again in Settings.",
           "action_failed": "The build step failed outside your own commands. Open the run on GitHub; the message names what failed.",
-          "output_refused": "dPanel refused the uploaded build. Deploy again; if it keeps happening, contact dPanel support."
+          "output_refused": "dPanel refused the uploaded build. Deploy again; if it keeps happening, contact dPanel support.",
+          "workflow_outdated": "The workflow file in your repository is older than dPanel accepts. Merge the update from Settings, then deploy again."
         },
         "deploys": {
-          "title": "Deploys waiting on this build",
           "deployment": "Deploy #{id}",
           "deploymentUnknown": "Deploy",
-          "server": "on server #{id}",
           "reused": "Made earlier, reused"
         },
         "output": {
@@ -1437,6 +1501,13 @@
         "duration": {
           "minutes": "{minutes} min {seconds} s",
           "seconds": "{seconds} s"
+        },
+        "installHint": {
+          "download_failed": "The server could not download the build from GitHub. Check that it can reach GitHub, then deploy again.",
+          "checksum_mismatch": "The downloaded build did not match the one GitHub made. Deploy again.",
+          "unsafe_archive": "The build holds files the server will not install, such as links outside the application folder. Check your build steps.",
+          "verify_timeout": "The server took too long to check the build. Deploy again.",
+          "check_timed_out": "The server took too long to check the build. Deploy again."
         }
       }
     },

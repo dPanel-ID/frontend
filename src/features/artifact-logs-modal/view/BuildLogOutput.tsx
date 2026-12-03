@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react';
 
+import { CheckIcon, CopyIcon } from 'lucide-react';
+
 import { useDevetekTranslations } from '@/services/i18n';
 
 import { ApiApplication } from '@/shared/api';
 import type { DTOs } from '@/shared/api';
+import { Button } from '@/shared/presentation/atoms/ButtonV2';
 import {
   DataPanelMeta,
   DataPanelSearch,
@@ -27,16 +30,23 @@ import {
 } from '@/widgets/log-viewer';
 import type { LogEntryInput, LogPageResult } from '@/widgets/log-viewer';
 
+import { useCopyText } from '../model/use-copy-text';
 import type { ArtifactLogsModalProps } from '../rules/types';
 
 /**
  * A build reads like a terminal: its last lines at the bottom, earlier output
  * loaded while scrolling up, never more than a few pages rendered at once.
  */
-export default function BuildLogOutput(props: ArtifactLogsModalProps) {
-  const { applicationId, artifactId, commitHead, serverId } = props;
+export default function BuildLogOutput(
+  props: ArtifactLogsModalProps & { className?: string },
+) {
+  const { applicationId, artifactId, className, commitHead, serverId } = props;
   const t = useDevetekTranslations('page.applicationDetail.releases');
+  const td = useDevetekTranslations(
+    'page.applicationDetail.releases.buildDetails',
+  );
   const tLog = useDevetekTranslations('common.logViewer');
+  const { copied, copy } = useCopyText();
   const [timeZoneLabel] = useState(() => formatUtcOffset(Date.now()));
 
   // The window ends when the log was opened or refreshed; builds are kept as
@@ -128,6 +138,25 @@ export default function BuildLogOutput(props: ArtifactLogsModalProps) {
               total: loadedRows.length,
             })}
           </DataPanelMeta>
+          <Button
+            size="icon-sm"
+            buttonStyle="outline"
+            buttonColor="secondary"
+            aria-label={td('log.copy')}
+            title={td('log.copy')}
+            disabled={filters.filteredEntries.length === 0}
+            onClick={() =>
+              copy(
+                filters.filteredEntries.map((row) => row.raw).join('\n'),
+                filters.filteredEntries.length,
+              )
+            }
+          >
+            {copied ? <CheckIcon className="text-emerald-500" /> : <CopyIcon />}
+          </Button>
+          <span role="status" aria-live="polite" className="sr-only">
+            {copied ? td('log.copied', { count: copied }) : ''}
+          </span>
           <LogDownloadMenu
             scope="loaded"
             page={1}
@@ -166,7 +195,7 @@ export default function BuildLogOutput(props: ArtifactLogsModalProps) {
             windowKey={windowKey}
             autoFill={autoFill}
             entryDetails="inline"
-            className="h-[65vh]"
+            className={className ?? 'h-[65vh]'}
             onLoadOlder={logWindow.loadOlder}
             onLoadNewer={logWindow.loadNewer}
             onFollowChange={setFollowing}

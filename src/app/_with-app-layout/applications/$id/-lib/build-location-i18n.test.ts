@@ -4,15 +4,18 @@ import en from '@/services/i18n/config/dict-en.json';
 import id from '@/services/i18n/config/dict-id.json';
 
 import {
-  BUILD_REFUSAL_REASONS,
-  REMOTE_BUILD_ERROR_CODES,
-  WORKFLOW_STATES,
-} from '../-rules/build-location';
-
-import {
   REMOTE_BUILD_HANDOFF_TONE,
   REMOTE_BUILD_STATUS_TONE,
-} from './build-location';
+} from '@/entities/remote-build/lib/view';
+import {
+  REMOTE_BUILD_ERROR_CODES,
+  REMOTE_INSTALL_ERROR_CODES,
+} from '@/entities/remote-build/rules';
+
+import {
+  BUILD_REFUSAL_REASONS,
+  WORKFLOW_STATES,
+} from '../-rules/build-location';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -27,6 +30,9 @@ function keys(tree: Tree, prefix = ''): string[] {
 const section = (dict: unknown, name: string) =>
   (dict as { page: { applicationDetail: Record<string, Tree> } }).page
     .applicationDetail[name] as Tree;
+
+const details = (dict: unknown) =>
+  section(dict, 'releases').buildDetails as Tree;
 
 describe('build location strings', () => {
   it.each(['buildLocation', 'remoteBuilds'])(
@@ -61,10 +67,12 @@ describe('build location strings', () => {
         // A replaced build is named by its status instead.
         if (code !== 'superseded') expect(all).toContain(`errorHint.${code}`);
       }
+      for (const code of REMOTE_INSTALL_ERROR_CODES) {
+        expect(all).toContain(`installHint.${code}`);
+      }
       for (const key of [
-        'deploys.title',
         'deploys.deployment',
-        'deploys.server',
+        'deploys.deploymentUnknown',
         'deploys.reused',
         'output.label',
         'output.inRelease',
@@ -81,12 +89,33 @@ describe('build location strings', () => {
     }
   });
 
+  it('has the same build details keys in English and Indonesian', () => {
+    const english = keys(details(en)).sort();
+    expect(english.length).toBeGreaterThan(0);
+    expect(keys(details(id)).sort()).toEqual(english);
+
+    for (const dict of [en, id]) {
+      const releases = section(dict, 'releases');
+      for (const place of ['server', 'github_actions']) {
+        expect(keys(releases)).toContain(`builtOn.${place}`);
+        expect(keys(releases)).toContain(`storageNote.${place}`);
+      }
+      expect(keys(releases)).toContain('fellBack');
+    }
+  });
+
   it('never names a language or framework', () => {
     const text = JSON.stringify([
       section(en, 'buildLocation'),
       section(id, 'buildLocation'),
       section(en, 'remoteBuilds'),
       section(id, 'remoteBuilds'),
+      details(en),
+      details(id),
+      section(en, 'releases').storageNote,
+      section(id, 'releases').storageNote,
+      section(en, 'releases').builtOn,
+      section(id, 'releases').builtOn,
     ]);
     expect(text).not.toMatch(
       /\b(node|npm|php|python|ruby|golang|java|laravel|wordpress|react|next\.js|django|rails)\b/i,

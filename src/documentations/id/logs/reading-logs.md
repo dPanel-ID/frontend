@@ -85,7 +85,13 @@ Log server membaca baris terbaru dari sebuah file, bukan jendela waktu. Rentang 
 
 ## Log build
 
-**Log Artefak** terbuka di atas halaman dengan dua tab.
+**Detail dan log build** terbuka di atas halaman. Tampilannya sama, baik build berjalan di server Anda maupun di [GitHub Actions](../applications/build-on-github-actions.md):
+
+- **Bagian atas** menunjukkan commit (dengan tombol untuk menyalinnya), branch, tempat build berjalan, statusnya, dan total waktunya.
+- **Build** menyebut untuk apa build dibuat, tempat build berjalan, lamanya, dan ukurannya. Build di GitHub Actions juga menyebut tempat build disimpan dan tautan **Buka run di GitHub**. Hal yang tidak berlaku tidak ditampilkan.
+- **Deploy** mendaftar setiap server yang menerima build ini dan hasilnya, beserta alasan dan langkah berikutnya bila sebuah deploy tidak memakai build seperti yang direncanakan.
+
+Di bawahnya ada dua tab.
 
 **Langkah** menunjukkan posisi build, dan terbuka lebih dulu. Tab ini memperbarui dirinya setiap beberapa detik selama build berjalan:
 
@@ -100,7 +106,9 @@ Log server membaca baris terbaru dari sebuah file, bukan jendela waktu. Rentang 
 
 Setiap baris menunjukkan status, jumlah langkah, dan lamanya. Tahap yang sedang berjalan, atau yang gagal, terbuka dengan sendirinya; pilih tahap mana pun untuk melihat langkah-langkahnya.
 
-**Keluaran log** berisi baris yang dicetak build, untuk seluruh build: gulir ke atas untuk keluaran yang lebih awal. Di sana ada **Saring baris yang dimuat**, chip level, **Unduh**, serta **Segarkan** dengan **Muat ulang otomatis**. Pilih sebuah baris untuk membukanya di tempat.
+Untuk build di GitHub Actions, **Langkah** dimulai dengan **Build di GitHub Actions**, beserta lamanya dan tautan ke run-nya, lalu menampilkan tahap-tahap di server. Saat server memasang build itu, tidak ada perintah build yang dijalankan di server, dan **Langkah** menyebutkannya.
+
+**Keluaran log** berisi baris yang dicetak build, untuk seluruh build: gulir ke atas untuk keluaran yang lebih awal. Di sana ada **Saring baris yang dimuat**, chip level, tombol untuk menyalin baris yang ditampilkan, **Unduh**, serta **Segarkan** dengan **Muat ulang otomatis**. Setiap baris punya nomornya. Keluaran build di GitHub Actions ada di halaman run di GitHub. Pilih sebuah baris untuk membukanya di tempat.
 
 :::note[Keluaran datang saat langkah selesai]
 Keluaran sebuah langkah build masuk ke **Keluaran log** saat langkah itu selesai, jadi langkah yang lama bisa tidak menampilkan apa pun di sana selama berjalan. **Langkah** memberi tahu bahwa build masih bekerja dan sudah berapa lama.
@@ -114,7 +122,7 @@ Log aplikasi dan load balancer bisa dibaca hingga 3 hari ke belakang. Log server
 
 ### Mengapa build yang berjalan tidak menampilkan baris log?
 
-Keluaran langkah build datang saat langkah itu selesai. Buka tab **Langkah** di **Log Artefak** untuk melihat langkah yang sedang berjalan dan lamanya.
+Keluaran langkah build datang saat langkah itu selesai. Buka tab **Langkah** di **Detail dan log build** untuk melihat langkah yang sedang berjalan dan lamanya.
 
 ### Bisakah saya melihat log satu server saja?
 

@@ -67,7 +67,7 @@ The button beside **Refresh** sets **Auto-refresh**. It is **Off** by default.
 
 Auto-refresh only runs while you are at the bottom of the list, following the newest lines. After you scroll up it pauses, so the lines do not move under you. It picks up again when you go back to the bottom or press **Jump to latest**.
 
-The server **Logs** tab and the **Log output** tab of **Artifact Logs** have the same **Refresh** and **Auto-refresh** controls.
+The server **Logs** tab and the **Log output** tab of **Build details and logs** have the same **Refresh** and **Auto-refresh** controls.
 
 ## Frequently asked questions
 

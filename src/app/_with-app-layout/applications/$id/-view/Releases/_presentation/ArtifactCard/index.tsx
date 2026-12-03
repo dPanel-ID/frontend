@@ -8,10 +8,13 @@ import {
   ClockIcon,
   CodeIcon,
   GitBranchIcon,
+  GithubIcon,
   GlobeIcon,
   HammerIcon,
   HashIcon,
+  ServerIcon,
   TerminalIcon,
+  TriangleAlertIcon,
   UserCogIcon,
 } from 'lucide-react';
 
@@ -46,6 +49,7 @@ export default function ArtifactCard(props: ArtifactCardProps) {
     data,
     isUsed,
     isDeploying,
+    buildPlace,
     onClickLogs,
     logsDisabled,
     logsOptions,
@@ -194,6 +198,28 @@ export default function ArtifactCard(props: ArtifactCardProps) {
                 <Calendar className="size-3" />
                 {artifactBuildFormattedDate}
               </p>
+
+              {buildPlace && (
+                <span
+                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border bg-background/60 px-2 text-[11px] font-semibold text-muted-foreground"
+                  title={t('page.applicationDetail.releases.builtOn.label')}
+                >
+                  {buildPlace.place === 'github_actions' ? (
+                    <GithubIcon aria-hidden className="size-3" />
+                  ) : (
+                    <ServerIcon aria-hidden className="size-3" />
+                  )}
+                  {t(
+                    `page.applicationDetail.releases.builtOn.${buildPlace.place}`,
+                  )}
+                </span>
+              )}
+              {buildPlace?.fellBack && (
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                  <TriangleAlertIcon aria-hidden className="size-3" />
+                  {t('page.applicationDetail.releases.fellBack')}
+                </span>
+              )}
             </div>
 
             {/* ── Config Snapshot ── */}

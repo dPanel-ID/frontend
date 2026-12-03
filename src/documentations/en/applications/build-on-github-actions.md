@@ -108,7 +108,7 @@ One application can run on servers of different kinds, for example Ubuntu 24.04 
 
 ### Follow the build
 
-On the **Deployments** tab, **Builds on GitHub Actions** lists the latest builds your repository ran for dPanel, newest first. Each one shows its status, what it was **Built for** (such as `linux/amd64`), the **Runner**, where it is **Kept in** (the file in the draft release), the **Time on GitHub**, the **Size**, and a link to **Open the run on GitHub**. Under it, every deploy waiting on that build says what the build meant for it: built on GitHub, fell back to the server, deploy stopped, or replaced by a newer deploy, with the reason when there is one. A build that did not succeed shows its code and what to do next.
+On the **Deployments** tab, a build made this way says **Built on GitHub Actions** in **Builds and releases**. Press its **Logs** to open **Build details and logs**, which shows the build's status, what it was **Built for** (such as `linux/amd64`), the **Runner**, where it is **Kept in** (the file in the draft release), the **Time on GitHub**, the **Size**, and a link to **Open the run on GitHub**. Under **Deploys**, every deploy waiting on that build says what the build meant for it: built on GitHub, fell back to the server, deploy stopped, or replaced by a newer deploy, with the reason when there is one. A build that did not succeed shows its code and what to do next.
 
 | Status                            | What it means                                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- |

@@ -108,7 +108,7 @@ Satu aplikasi bisa berjalan di server yang berbeda jenis, misalnya Ubuntu 24.04 
 
 ### Memantau build
 
-Di tab **Rilis**, **Build di GitHub Actions** menampilkan build terbaru yang dijalankan repositori Anda untuk dPanel, terbaru di atas. Masing-masing menunjukkan statusnya, **Dibangun untuk** apa (misalnya `linux/amd64`), **Runner**, tempatnya **Disimpan di** (file di draft release), **Waktu di GitHub**, **Ukuran**, dan tautan **Buka run di GitHub**. Di bawahnya, setiap deploy yang menunggu build itu menunjukkan arti build tersebut baginya: dibangun di GitHub, beralih ke server, deploy dihentikan, atau digantikan deploy yang lebih baru, beserta alasannya bila ada. Build yang tidak berhasil menunjukkan kodenya dan langkah berikutnya.
+Di tab **Rilis**, build yang dibuat dengan cara ini menulis **Dibangun di GitHub Actions** di **Build dan rilis**. Tekan **Log** pada build itu untuk membuka **Detail dan log build**, yang menunjukkan status build, **Dibangun untuk** apa (misalnya `linux/amd64`), **Runner**, tempatnya **Disimpan di** (file di draft release), **Waktu di GitHub**, **Ukuran**, dan tautan **Buka run di GitHub**. Di bagian **Deploy**, setiap deploy yang menunggu build itu menunjukkan arti build tersebut baginya: dibangun di GitHub, beralih ke server, deploy dihentikan, atau digantikan deploy yang lebih baru, beserta alasannya bila ada. Build yang tidak berhasil menunjukkan kodenya dan langkah berikutnya.
 
 | Status                                 | Artinya                                                                                                               |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |

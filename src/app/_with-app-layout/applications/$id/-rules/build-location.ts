@@ -106,27 +106,3 @@ export const BUILD_REFUSAL_REASONS = [
 ] as const;
 
 export type BuildRefusalReason = (typeof BUILD_REFUSAL_REASONS)[number];
-
-/** Why a build on GitHub Actions did not succeed (contract §4.5). */
-export const REMOTE_BUILD_ERROR_CODES = [
-  'workflow_missing',
-  'app_permissions',
-  'actions_disabled',
-  'dispatch_failed',
-  'no_claim',
-  'no_progress',
-  'timed_out',
-  'run_ended',
-  'build_failed',
-  'action_failed',
-  'output_refused',
-  // Builds made before the output moved to release assets.
-  'artifact_refused',
-  'approval_timed_out',
-  'approval_rejected',
-  'target_unsupported',
-  'repository_changed',
-  'superseded',
-] as const;
-
-export type RemoteBuildErrorCode = (typeof REMOTE_BUILD_ERROR_CODES)[number];
