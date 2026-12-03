@@ -41,7 +41,7 @@ Other log views hide text that looks like a password or token. A raw log does no
 
 ## Build logs
 
-In **Artifact Logs**, open the **Log output** tab and press **Download**. Choose **Loaded lines** or **Everything in this time range** for the whole build. The file name starts with the commit, such as `build-04ccf00a1b2c`.
+In **Build details and logs**, open the **Log output** tab and press **Download**. Choose **Loaded lines** or **Everything in this time range** for the whole build. The file name starts with the commit, such as `build-04ccf00a1b2c`.
 
 ## Before you share a log
 

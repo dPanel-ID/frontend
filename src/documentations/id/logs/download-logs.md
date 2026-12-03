@@ -41,7 +41,7 @@ Tampilan log lain menyembunyikan teks yang mirip kata sandi atau token. Log ment
 
 ## Log build
 
-Di **Log Artefak**, buka tab **Keluaran log** lalu tekan **Unduh**. Pilih **Baris yang dimuat** atau **Semua di rentang waktu ini** untuk seluruh build. Nama file-nya diawali commit, misalnya `build-04ccf00a1b2c`.
+Di **Detail dan log build**, buka tab **Keluaran log** lalu tekan **Unduh**. Pilih **Baris yang dimuat** atau **Semua di rentang waktu ini** untuk seluruh build. Nama file-nya diawali commit, misalnya `build-04ccf00a1b2c`.
 
 ## Sebelum membagikan log
 

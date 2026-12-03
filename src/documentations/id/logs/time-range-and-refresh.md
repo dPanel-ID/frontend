@@ -67,7 +67,7 @@ Tombol di sebelah **Segarkan** mengatur **Muat ulang otomatis**. Bawaannya **Mat
 
 Muat ulang otomatis hanya berjalan selama Anda berada di bagian bawah daftar, mengikuti baris terbaru. Setelah Anda menggulir ke atas, fitur ini berhenti sementara, supaya baris tidak bergeser saat dibaca. Fitur ini aktif lagi saat Anda kembali ke bawah atau menekan **Ke baris terbaru**.
 
-Tab **Log** di halaman server dan tab **Keluaran log** di **Log Artefak** juga punya kontrol **Segarkan** dan **Muat ulang otomatis** yang sama.
+Tab **Log** di halaman server dan tab **Keluaran log** di **Detail dan log build** juga punya kontrol **Segarkan** dan **Muat ulang otomatis** yang sama.
 
 ## Pertanyaan yang sering diajukan
 

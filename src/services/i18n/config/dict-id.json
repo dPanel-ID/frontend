@@ -1064,18 +1064,86 @@
         "checkingService": "Memeriksa layanan",
         "installer": "Pemasang",
         "pageOf": "Halaman {page} dari {total}",
-        "storageNote": "Build tidak dibagikan antar mesin. Setiap server membangun dan memasang aplikasi secara terpisah.",
+        "storageNote": {
+          "server": "Setiap server membangun dan memasang aplikasi sendiri, jadi build tidak dibagikan antar server.",
+          "github_actions": "Aplikasi ini dibangun di GitHub Actions: satu build per platform server, dipakai bersama oleh semua server di platform itu. Setiap server hanya memasangnya."
+        },
+        "builtOn": {
+          "label": "Tempat build ini berjalan",
+          "server": "Dibangun di server Anda",
+          "github_actions": "Dibangun di GitHub Actions"
+        },
+        "fellBack": "Ada deploy yang membangun di server",
         "notEligibleTitle": "Aplikasi ini tidak dibangun dari repositori",
         "notEligibleDescription": "dNocs memasangnya secara langsung, jadi tidak ada build yang bisa ditampilkan. Gunakan halaman server untuk menjalankan, menghentikan, atau memasang ulang.",
         "emptyBuildsTitle": "Belum ada yang dibangun",
         "emptyBuildsDescription": "Bangun commit terbaru dan dNocs akan memasangnya di server Anda. Build pertama biasanya butuh beberapa menit.",
         "emptyServersTitle": "Belum ada di server mana pun",
         "emptyServersDescription": "Setelah sebuah build dirilis, server tempatnya berjalan akan muncul di sini beserta status layanannya.",
-        "artifactLogsTitle": "Log Artefak",
-        "artifactLogsDescription": "Commit {commit}",
+        "artifactLogsTitle": "Detail dan log build",
+        "artifactLogsDescription": "Tempat build ini berjalan, hasil setiap deploy, dan keluarannya.",
         "artifactLogOutput": "Output log artefak",
         "artifactLogEmpty": "Belum ada log build.",
         "artifactLogSource": "Build",
+        "buildDetails": {
+          "close": "Tutup",
+          "commit": "Commit",
+          "copyCommit": "Salin ID commit lengkap",
+          "copied": "Disalin",
+          "branch": "Branch",
+          "place": "Dibangun di",
+          "status": "Status",
+          "totalTime": "Total waktu",
+          "overall": {
+            "waiting": "Menunggu",
+            "running": "Sedang berjalan",
+            "succeeded": "Selesai",
+            "failed": "Gagal",
+            "cancelled": "Dibatalkan",
+            "unknown": "Tidak diketahui"
+          },
+          "loading": "Memuat detail build",
+          "failed": "Detail build tidak bisa dimuat.",
+          "retry": "Coba lagi",
+          "build": {
+            "title": "Build",
+            "where": "Tempat",
+            "serverName": "Server #{id}",
+            "time": "Lama build",
+            "reused": "Dibuat sebelumnya untuk build ini lalu dipakai ulang, jadi GitHub tidak menjalankannya lagi.",
+            "platforms": "{count, plural, other {# platform server}}",
+            "platformHint": "Menampilkan build untuk platform server yang Anda buka."
+          },
+          "deploys": {
+            "title": "Deploy",
+            "description": "Setiap server yang menerima build ini, dan hasilnya.",
+            "empty": "Build ini belum dikirim ke server mana pun.",
+            "outcome": {
+              "pending": "Menunggu",
+              "ready": "Dirilis",
+              "progress": "Sedang deploy",
+              "failed": "Gagal",
+              "cancelled": "Dibatalkan",
+              "deleted": "Dihapus",
+              "deleting": "Menghapus",
+              "unknown": "Tidak diketahui"
+            }
+          },
+          "tabsLabel": "Linimasa build dan keluaran log",
+          "timeline": {
+            "github": "Build di GitHub Actions",
+            "server": "Di server",
+            "prebuilt": "Server ini memasang build yang dibuat di GitHub Actions. Tidak ada perintah build yang dijalankan di server.",
+            "fallback": "GitHub Actions tidak memberi server ini build yang bisa dipakai, jadi server membangunnya sendiri.",
+            "stopped": "Build di GitHub Actions tidak selesai, jadi deploy ini dihentikan. Server tetap menjalankan versi sebelumnya.",
+            "waiting": "Server mulai setelah build di GitHub Actions siap.",
+            "githubOutput": "Keluaran build di GitHub ada di halaman run. Keluaran log menampilkan keluaran dari server."
+          },
+          "log": {
+            "copy": "Salin baris yang ditampilkan",
+            "copied": "{count, plural, other {# baris disalin}}"
+          }
+        },
         "buildProgress": {
           "tabSteps": "Langkah",
           "tabOutput": "Keluaran log",
@@ -1372,9 +1440,6 @@
         "installGithubApp": "Buka aplikasi GitHub dPanel di GitHub"
       },
       "remoteBuilds": {
-        "title": "Build di GitHub Actions",
-        "description": "Build terbaru yang dijalankan repository Anda untuk dPanel, terbaru di atas.",
-        "refresh": "Muat ulang build di GitHub Actions",
         "target": "Dibangun untuk",
         "runner": "Runner",
         "size": "Ukuran",
@@ -1419,13 +1484,12 @@
           "target_unsupported": "GitHub tidak bisa membangun untuk sistem server ini. Build di server Anda saja.",
           "repository_changed": "Repository berubah di GitHub. Simpan lagi tempat build di Pengaturan.",
           "action_failed": "Langkah build gagal di luar perintah Anda sendiri. Buka run di GitHub; pesannya menyebut apa yang gagal.",
-          "output_refused": "dPanel menolak build yang diunggah. Deploy lagi; jika terus terjadi, hubungi dukungan dPanel."
+          "output_refused": "dPanel menolak build yang diunggah. Deploy lagi; jika terus terjadi, hubungi dukungan dPanel.",
+          "workflow_outdated": "File workflow di repository Anda lebih lama dari yang diterima dPanel. Gabungkan pembaruannya dari Pengaturan, lalu deploy lagi."
         },
         "deploys": {
-          "title": "Deploy yang menunggu build ini",
           "deployment": "Deploy #{id}",
           "deploymentUnknown": "Deploy",
-          "server": "di server #{id}",
           "reused": "Dibuat sebelumnya, dipakai ulang"
         },
         "output": {
@@ -1437,6 +1501,13 @@
         "duration": {
           "minutes": "{minutes} mnt {seconds} dtk",
           "seconds": "{seconds} dtk"
+        },
+        "installHint": {
+          "download_failed": "Server tidak bisa mengunduh build dari GitHub. Pastikan server bisa menjangkau GitHub, lalu deploy lagi.",
+          "checksum_mismatch": "Build yang diunduh tidak sama dengan yang dibuat GitHub. Deploy lagi.",
+          "unsafe_archive": "Build berisi file yang tidak mau dipasang server, misalnya tautan ke luar folder aplikasi. Periksa langkah build Anda.",
+          "verify_timeout": "Server terlalu lama memeriksa build. Deploy lagi.",
+          "check_timed_out": "Server terlalu lama memeriksa build. Deploy lagi."
         }
       }
     },

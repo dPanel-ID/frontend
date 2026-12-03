@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { CicdArtifact } from '@/entities/cicd-artifact/rules/schema';
+import type { ArtifactBuildPlace } from '@/entities/remote-build/lib/place';
 
 import type { ReleaseStatus } from '../../../../-lib/describe-detail';
 
@@ -15,6 +16,8 @@ export interface ArtifactCardProps {
   data: CicdArtifact;
   isUsed?: boolean;
   isDeploying?: boolean;
+  /** Where the build ran; null or left out while that is not known. */
+  buildPlace?: ArtifactBuildPlace | null;
 
   onClickLogs?: () => void;
   logsDisabled?: boolean;

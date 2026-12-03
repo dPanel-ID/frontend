@@ -14,11 +14,16 @@ export interface RecipeParams {
   applicationId: string;
   /** 1–50; the API defaults to 20. */
   limit?: number;
+  /** Only the builds made for this artifact, one per server platform. */
+  artifactId?: string;
 }
 
 export function recipe(params: RecipeParams): GetRequestRecipe {
-  const { applicationId, limit } = params;
-  const query = createQueryParams({ limit }).toString();
+  const { applicationId, artifactId, limit } = params;
+  const query = createQueryParams({
+    limit,
+    artifact_id: artifactId,
+  }).toString();
 
   return {
     url: `/v1/application/${encodeURIComponent(applicationId)}/remote-builds${query ? `?${query}` : ''}`,

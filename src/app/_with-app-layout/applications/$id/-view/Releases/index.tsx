@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useDevetekTranslations } from '@/services/i18n';
 
 import { usesReleaseFolders } from '@/entities/application/lib/release-folders';
+import { buildPlaceOf } from '@/entities/remote-build/lib/place';
 
 import { iife } from '@/shared/libs/browser/fn';
 import {
@@ -13,6 +14,7 @@ import { Pagination } from '@/shared/presentation/atoms/Pagination';
 
 import { useAppDataModel } from '../../-model/app-data';
 import { useArtifactHistoryModel } from '../../-model/artifact-history';
+import { useBuildPlaces } from '../../-model/build-places';
 import { useEmit } from '../../-model/events';
 import { useDeployNewBuild } from '../../-usecase/deploy-new-build';
 
@@ -37,7 +39,11 @@ export default guard(function Releases() {
   const emit = useEmit();
 
   const [appSource] = useAppDetail((s) => [s.identity.source]);
-  const [rawAppDefinition] = useAppDataModel((s) => [s.rawAppDefinition]);
+  const [rawAppDefinition, applicationId] = useAppDataModel((s) => [
+    s.rawAppDefinition,
+    s.applicationId,
+  ]);
+  const buildPlaces = useBuildPlaces(String(applicationId));
   const deploy = useDeployNewBuild();
 
   const [tab, setTab] = useState<ReleasesTab>('builds');
@@ -84,6 +90,7 @@ export default guard(function Releases() {
       return (
         <BuildList
           list={builds.list}
+          buildPlaces={buildPlaces}
           deploymentList={deployments?.list ?? []}
           lastDeployment={lastDeployment}
         />
@@ -115,6 +122,18 @@ export default guard(function Releases() {
 
   const pagination = tab === 'builds' ? builds?.pagination : undefined;
 
+  // The note describes how the newest build was made; while that is not
+  // known yet it says nothing rather than something that may be wrong.
+  const newest = builds?.list[0];
+  const newestPlace = newest
+    ? buildPlaceOf(buildPlaces, {
+        id: newest.id,
+        createdAt: newest.timestamp.created,
+      })?.place
+    : buildPlaces
+      ? 'server'
+      : undefined;
+
   return (
     <ReleasesSection
       activeTab={tab}
@@ -122,7 +141,7 @@ export default guard(function Releases() {
       ctaNewVisible={isRepository}
       ctaNewState={deploy.state}
       ctaNewOnClick={deploy.open}
-      withStorageNote={isRepository && tab === 'builds'}
+      storageNote={isRepository && tab === 'builds' ? newestPlace : undefined}
       footer={
         pagination && pagination.total_page > 1 ? (
           <div className="flex items-center justify-between gap-2">

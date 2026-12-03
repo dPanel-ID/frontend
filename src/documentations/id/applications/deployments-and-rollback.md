@@ -38,7 +38,7 @@ Build baru muncul di urutan teratas dengan status **Membangun**, lalu **Berhasil
 
 **Build dan rilis** punya dua tampilan.
 
-- **Build**: semua build, terbaru lebih dulu, dengan ID build, commit, branch, lama build-nya, siapa yang menjalankannya, dan kapan. Build yang sudah dirilis ke server diberi lencana **Digunakan**, dan build yang sedang dirilis diberi lencana **Dalam Proses**.
+- **Build**: semua build, terbaru lebih dulu, dengan ID build, commit, branch, lama build-nya, tempat build berjalan (**Dibangun di server Anda** atau **Dibangun di GitHub Actions**), siapa yang menjalankannya, dan kapan. Build yang sudah dirilis ke server diberi lencana **Digunakan**, dan build yang sedang dirilis diberi lencana **Dalam Proses**.
 - **Di server**: setiap server tempat aplikasi dirilis, beserta status layanannya.
 
 Pindah tampilan dengan tombol **Build** dan **Di server** di samping **Bangun dan rilis**.
@@ -51,7 +51,7 @@ Setiap kartu build menyebut orang yang memulainya, beserta avatarnya, misalnya s
 
 ### Membaca log build
 
-Tekan **Log** pada sebuah build lalu pilih server. **Log Artefak** terbuka pada **Langkah**, yang menunjukkan posisi build, tahap demi tahap, beserta lama setiap tahap. **Keluaran log** berisi yang dicetak build: clone, setiap langkah build, dan saat layanan dijalankan. Lihat [Membaca log](../logs/reading-logs.md#log-build).
+Tekan **Log** pada sebuah build lalu pilih server. **Detail dan log build** menunjukkan tempat build berjalan dan hasil setiap deploy, lalu terbuka pada **Langkah**, yang menunjukkan posisi build, tahap demi tahap, beserta lama setiap tahap. **Keluaran log** berisi yang dicetak build: clone, setiap langkah build, dan saat layanan dijalankan. Lihat [Membaca log](../logs/reading-logs.md#log-build).
 
 ### Rollback
 
@@ -92,7 +92,7 @@ Dari terminal: `dnocs application runtime upgrade --id <ID aplikasi> --server-id
 
 ### Build di GitHub Actions
 
-Jika aplikasi [dibangun di GitHub Actions](./build-on-github-actions.md), tab Rilis juga menampilkan **Build di GitHub Actions**: setiap build yang dijalankan repositori Anda untuk dPanel, untuk apa build itu dibuat, statusnya, dan tautan **Buka run di GitHub**. Deploy yang tidak bisa dibangun di GitHub menulis **Beralih ke server** atau **Deploy dihentikan**.
+Jika aplikasi [dibangun di GitHub Actions](./build-on-github-actions.md), build-nya menulis **Dibangun di GitHub Actions**, dan catatan di atas daftar menyebut bahwa satu build dibuat per platform server dan dipakai bersama oleh server di platform itu. Build yang salah satu deploy-nya membangun di server menyebutkannya di sampingnya. Tekan **Log** untuk melihat untuk apa build dibuat, run-nya di GitHub, dan hasil setiap deploy: **Dibangun di GitHub**, **Beralih ke server**, atau **Deploy dihentikan**.
 
 ### Menghapus build
 

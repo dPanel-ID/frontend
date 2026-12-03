@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 
-import { RocketIcon, TriangleAlertIcon } from 'lucide-react';
+import { InfoIcon, RocketIcon, TriangleAlertIcon } from 'lucide-react';
 
 import { useDevetekTranslations } from '@/services/i18n';
+
+import type { BuildPlace } from '@/entities/remote-build/rules';
 
 import { cn } from '@/shared/libs/tailwind/cn';
 import { Button } from '@/shared/presentation/atoms/Button';
@@ -17,8 +19,11 @@ interface ReleasesSectionProps {
   ctaNewVisible?: boolean;
   ctaNewState?: 'loading' | 'disabled';
   ctaNewOnClick: () => void;
-  /** Shown under the header on the builds tab only. */
-  withStorageNote?: boolean;
+  /**
+   * Where builds run, for the note under the header on the builds tab.
+   * Left out, there is no note.
+   */
+  storageNote?: BuildPlace;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -40,7 +45,7 @@ export default function ReleasesSection(props: ReleasesSectionProps) {
     ctaNewVisible = true,
     footer,
     onSelectTab,
-    withStorageNote,
+    storageNote,
   } = props;
 
   const t = useDevetekTranslations('page.applicationDetail.releases');
@@ -103,11 +108,21 @@ export default function ReleasesSection(props: ReleasesSectionProps) {
         </div>
       </div>
 
-      {withStorageNote && (
+      {storageNote === 'server' && (
         <div className="px-4 pt-3">
           <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-50 px-3 py-2 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-            <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
-            <p className="text-xs leading-relaxed">{t('storageNote')}</p>
+            <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <p className="text-xs leading-relaxed">{t('storageNote.server')}</p>
+          </div>
+        </div>
+      )}
+      {storageNote === 'github_actions' && (
+        <div className="px-4 pt-3">
+          <div className="flex items-start gap-2 rounded-xl border border-sky-400/30 bg-sky-500/5 px-3 py-2 text-sky-800 dark:text-sky-200">
+            <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <p className="text-xs leading-relaxed">
+              {t('storageNote.github_actions')}
+            </p>
           </div>
         </div>
       )}

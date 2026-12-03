@@ -38,7 +38,7 @@ The build appears at the top of the list as **Building**, then **Passed** or **F
 
 **Builds and releases** has two views.
 
-- **Builds**: every build, newest first, with its build ID, commit, branch, how long it took, who ran it and when. A build that has been released to a server carries a **Used** badge, and one being released right now carries **In Progress**.
+- **Builds**: every build, newest first, with its build ID, commit, branch, how long it took, where it ran (**Built on your server** or **Built on GitHub Actions**), who ran it and when. A build that has been released to a server carries a **Used** badge, and one being released right now carries **In Progress**.
 - **On servers**: each server the application is released to, with its service state.
 
 Switch views with the **Builds** and **On servers** toggle beside **Build and release**.
@@ -51,7 +51,7 @@ Every build card names the person who started it, with their avatar, for example
 
 ### Read a build's logs
 
-Press **Logs** on a build and pick a server. **Artifact Logs** opens on **Steps**, which shows where the build is, stage by stage, with the time each took. **Log output** holds what the build printed: the clone, each build step, and the service start. See [Reading logs](../logs/reading-logs.md#build-logs).
+Press **Logs** on a build and pick a server. **Build details and logs** shows where the build ran, how each deploy went, and opens on **Steps**, which shows where the build is, stage by stage, with the time each took. **Log output** holds what the build printed: the clone, each build step, and the service start. See [Reading logs](../logs/reading-logs.md#build-logs).
 
 ### Roll back
 
@@ -92,7 +92,7 @@ From the terminal: `dnocs application runtime upgrade --id <application ID> --se
 
 ### Builds on GitHub Actions
 
-When the application [builds on GitHub Actions](./build-on-github-actions.md), the Deployments tab also shows **Builds on GitHub Actions**: each build your repository ran for dPanel, what it was built for, its status, and a link to **Open the run on GitHub**. A deploy that could not build on GitHub says **Fell back to the server** or **Deploy stopped**.
+When the application [builds on GitHub Actions](./build-on-github-actions.md), its builds say **Built on GitHub Actions**, and the note above the list says that one build is made per server platform and shared by the servers on it. A build where a deploy built on the server instead says so beside it. Press **Logs** to see what it was built for, the run on GitHub, and what each deploy did with it: **Built on GitHub**, **Fell back to the server** or **Deploy stopped**.
 
 ### Delete a build
 

@@ -85,7 +85,13 @@ Server logs read the newest lines of a file, not a time window. The time range, 
 
 ## Build logs
 
-**Artifact Logs** opens over the page with two tabs.
+**Build details and logs** opens over the page. It reads the same whether the build ran on your server or on [GitHub Actions](../applications/build-on-github-actions.md):
+
+- **The header** shows the commit (with a button to copy it), the branch, where the build ran, its status and the total time.
+- **Build** lists what the build was made for, where it ran, how long it took and its size. A build on GitHub Actions also says where it is kept and links to **Open the run on GitHub**. Facts that do not apply are left out.
+- **Deploys** lists every server the build went to and how it went, with the reason and the next step when a deploy did not use the build as planned.
+
+Below them are two tabs.
 
 **Steps** shows where the build is, and opens first. It refreshes by itself every few seconds while the build runs:
 
@@ -100,7 +106,9 @@ Server logs read the newest lines of a file, not a time window. The time range, 
 
 Each row shows its status, the number of steps and how long it took. The stage running now, or the one that failed, opens by itself; select any stage to see its steps.
 
-**Log output** holds the lines the build printed, for the whole build: scroll up for earlier output. It has **Filter loaded lines**, the level chips, **Download**, and **Refresh** with **Auto-refresh**. Select a line to expand it in place.
+For a build on GitHub Actions, **Steps** starts with **Build on GitHub Actions**, with its time and a link to the run, and then shows the server's stages. When the server installed that build, no build commands ran on the server, and **Steps** says so.
+
+**Log output** holds the lines the build printed, for the whole build: scroll up for earlier output. It has **Filter loaded lines**, the level chips, a button to copy the lines shown, **Download**, and **Refresh** with **Auto-refresh**. Each line has its number. The output of a build on GitHub Actions is on the run page on GitHub. Select a line to expand it in place.
 
 :::note[Output arrives when a step ends]
 A build step's output reaches **Log output** when that step finishes, so a long step can show nothing there while it runs. **Steps** tells you it is still working and for how long.
@@ -114,7 +122,7 @@ Application and load balancer logs go back 3 days. Server logs show the newest 2
 
 ### Why does a running build show no log lines?
 
-A build step's output arrives when the step ends. Open the **Steps** tab of **Artifact Logs** to see which step is running and for how long.
+A build step's output arrives when the step ends. Open the **Steps** tab of **Build details and logs** to see which step is running and for how long.
 
 ### Can I see the logs of only one server?
 

@@ -1,3 +1,5 @@
+import { safeHttpUrl } from '@/entities/remote-build/lib/view';
+
 import type { DTOs } from '@/shared/api';
 import {
   BaseResponseError,
@@ -9,7 +11,6 @@ import type { StatusTone } from '@/shared/presentation/molecules/StatusPill';
 
 import {
   BUILD_REFUSAL_REASONS,
-  REMOTE_BUILD_ERROR_CODES,
   RUNNER_ARCHES,
   schemaBuildEnvironment,
   schemaBuildFallback,
@@ -27,7 +28,6 @@ import type {
   BuildLocationDraft,
   BuildOn,
   BuildRefusalReason,
-  RemoteBuildErrorCode,
   RunnerArch,
   WorkflowDelivery,
   WorkflowState,
@@ -84,12 +84,6 @@ function labelsByArch(
     if (list.length > 0) labels[arch] = list;
   }
   return labels;
-}
-
-/** Only an http(s) link is followed; anything else is dropped. */
-export function safeHttpUrl(value: unknown): string {
-  const url = text(value);
-  return /^https?:\/\//i.test(url) ? url : '';
 }
 
 /**
@@ -378,246 +372,4 @@ export function toWorkflowFileView(
   const content = typeof dto?.content === 'string' ? dto.content : '';
   if (!content) return null;
   return { path: text(dto?.path) || fallbackPath, content };
-}
-
-// =============================================================================
-//   Remote builds
-// =============================================================================
-
-export type RemoteBuildStatus =
-  | 'requested'
-  | 'dispatched'
-  | 'waiting_approval'
-  | 'claimed'
-  | 'running'
-  | 'succeeded'
-  | 'failed'
-  | 'stalled'
-  | 'timed_out'
-  | 'cancelled'
-  | 'superseded'
-  | 'unknown';
-
-export type RemoteBuildHandoff =
-  'pending' | 'prebuilt' | 'server' | 'stopped' | 'superseded';
-
-const REMOTE_BUILD_STATUSES: RemoteBuildStatus[] = [
-  'requested',
-  'dispatched',
-  'waiting_approval',
-  'claimed',
-  'running',
-  'succeeded',
-  'failed',
-  'stalled',
-  'timed_out',
-  'cancelled',
-  'superseded',
-];
-
-const ACTIVE_REMOTE_BUILD_STATUSES = new Set<RemoteBuildStatus>([
-  'requested',
-  'dispatched',
-  'waiting_approval',
-  'claimed',
-  'running',
-]);
-
-export const REMOTE_BUILD_STATUS_TONE: Record<RemoteBuildStatus, StatusTone> = {
-  requested: 'info',
-  dispatched: 'info',
-  waiting_approval: 'warning',
-  claimed: 'info',
-  running: 'info',
-  succeeded: 'success',
-  failed: 'danger',
-  stalled: 'danger',
-  timed_out: 'danger',
-  cancelled: 'neutral',
-  superseded: 'neutral',
-  unknown: 'neutral',
-};
-
-export const REMOTE_BUILD_HANDOFF_TONE: Record<RemoteBuildHandoff, StatusTone> =
-  {
-    pending: 'neutral',
-    prebuilt: 'success',
-    server: 'warning',
-    stopped: 'danger',
-    superseded: 'neutral',
-  };
-
-export interface RemoteBuildDeployView {
-  deploymentId: string;
-  executionId: string;
-  machineId: string;
-  handoff: RemoteBuildHandoff;
-  reused: boolean;
-  message: string;
-}
-
-export interface RemoteBuildOutputView {
-  /** The draft release that holds the build. */
-  release: string;
-  /** The release asset, one per server platform. */
-  asset: string;
-  deleted: boolean;
-  leftover: string;
-}
-
-export interface RemoteBuildView {
-  id: string;
-  status: RemoteBuildStatus;
-  active: boolean;
-  message: string;
-  commit: string;
-  shortCommit: string;
-  ref: string;
-  targetKey: string;
-  runnerLabels: string[];
-  runUrl: string;
-  failedStep: string;
-  logTail: string;
-  sizeBytes: number | null;
-  /** Why it did not succeed, when the code is one dPanel documents. */
-  errorCode: RemoteBuildErrorCode | '';
-  /** The raw code, shown as is, also when dPanel does not document it yet. */
-  rawErrorCode: string;
-  output: RemoteBuildOutputView | null;
-  /** Time GitHub took, from dispatch to the result. */
-  githubSeconds: number | null;
-  /** The deploys waiting on this build, and what it meant for each. */
-  deploys: RemoteBuildDeployView[];
-  /** The newest time the build has: finished, claimed, dispatched or created. */
-  at: string;
-}
-
-function toRemoteBuildStatus(value: unknown): RemoteBuildStatus {
-  const status = text(value).toLowerCase() as RemoteBuildStatus;
-  return REMOTE_BUILD_STATUSES.includes(status) ? status : 'unknown';
-}
-
-function toRemoteBuildHandoff(value: unknown): RemoteBuildHandoff {
-  const handoff = text(value).toLowerCase();
-  return handoff === 'prebuilt' ||
-    handoff === 'server' ||
-    handoff === 'stopped' ||
-    handoff === 'superseded'
-    ? handoff
-    : 'pending';
-}
-
-function toRemoteBuildErrorCode(value: unknown): RemoteBuildErrorCode | '' {
-  const code = text(value).toLowerCase();
-  return (REMOTE_BUILD_ERROR_CODES as readonly string[]).includes(code)
-    ? (code as RemoteBuildErrorCode)
-    : '';
-}
-
-function idText(value: unknown): string {
-  return typeof value === 'number' ? String(value) : text(value);
-}
-
-function toRemoteBuildDeploys(
-  dto: DTOs.RemoteBuildV1,
-): RemoteBuildDeployView[] {
-  if (Array.isArray(dto.deploys)) {
-    const deploys: Array<DTOs.RemoteBuildDeployV1 | null> = dto.deploys;
-    return deploys
-      .filter((deploy): deploy is DTOs.RemoteBuildDeployV1 => !!deploy)
-      .map((deploy) => ({
-        deploymentId: idText(deploy.deployment_id),
-        executionId: text(deploy.execution_id),
-        machineId: idText(deploy.machine_id),
-        handoff: toRemoteBuildHandoff(deploy.handoff),
-        reused: deploy.reused === true,
-        message: text(deploy.message),
-      }));
-  }
-
-  // An answer from before one build per artifact and platform: the build
-  // carried its single deploy's fields itself.
-  const deploymentId = idText(dto.deployment_id);
-  const handoff = toRemoteBuildHandoff(dto.handoff);
-  if (!deploymentId && handoff === 'pending') return [];
-  return [
-    {
-      deploymentId,
-      executionId: text(dto.execution_id),
-      machineId: '',
-      handoff,
-      reused: false,
-      message: '',
-    },
-  ];
-}
-
-function toRemoteBuildOutput(
-  dto: DTOs.RemoteBuildOutputV1 | null | undefined,
-): RemoteBuildOutputView | null {
-  const asset = text(dto?.name);
-  const release = text(dto?.container_name);
-  if (!asset && !release) return null;
-  return {
-    release,
-    asset,
-    deleted: !!text(dto?.deleted_at),
-    leftover: text(dto?.leftover),
-  };
-}
-
-export function toRemoteBuildView(dto: DTOs.RemoteBuildV1): RemoteBuildView {
-  const status = toRemoteBuildStatus(dto.status);
-  const commit = text(dto.commit);
-  const ref = text(dto.ref).replace(/^refs\/heads\//, '');
-  const size = Number(dto.size_bytes);
-  const seconds = Number(dto.github_build_seconds);
-
-  return {
-    // Older answers may carry a number.
-    id: String(dto.id).trim(),
-    status,
-    active: ACTIVE_REMOTE_BUILD_STATUSES.has(status),
-    message: text(dto.message),
-    commit,
-    shortCommit: commit.slice(0, 7),
-    ref,
-    targetKey: text(dto.target_key),
-    runnerLabels: textList(dto.runner_labels),
-    runUrl: safeHttpUrl(dto.run_url),
-    failedStep: text(dto.failed_step),
-    logTail: typeof dto.log_tail === 'string' ? dto.log_tail.trimEnd() : '',
-    sizeBytes: Number.isFinite(size) && size > 0 ? size : null,
-    errorCode: toRemoteBuildErrorCode(dto.error_code),
-    rawErrorCode: text(dto.error_code),
-    output: toRemoteBuildOutput(dto.output),
-    githubSeconds:
-      Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : null,
-    deploys: toRemoteBuildDeploys(dto),
-    at:
-      text(dto.finished_at) ||
-      text(dto.claimed_at) ||
-      text(dto.dispatched_at) ||
-      text(dto.created_at),
-  };
-}
-
-/** Minutes and seconds, for the GitHub build time. */
-export function splitDuration(seconds: number): {
-  minutes: number;
-  seconds: number;
-} {
-  return { minutes: Math.floor(seconds / 60), seconds: seconds % 60 };
-}
-
-export function toRemoteBuildList(
-  dto: DTOs.RemoteBuildListV1 | null | undefined,
-): RemoteBuildView[] {
-  // A malformed answer may hold nulls.
-  const builds: Array<DTOs.RemoteBuildV1 | null> = Array.isArray(dto?.builds)
-    ? dto.builds
-    : [];
-  return builds
-    .filter((build): build is DTOs.RemoteBuildV1 => !!build && !!build.id)
-    .map(toRemoteBuildView);
 }
