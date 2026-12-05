@@ -18,7 +18,6 @@ describe('schemaExecutionV2', () => {
         module: 'deploy',
         module_id: 'module-1',
         trace_id: 'trace-1',
-        uptrace_project_id: 'uptrace-1',
         started_at: '2026-08-16T10:00:00Z',
         finished_at: '2026-08-16T10:05:00Z',
         error: 'failed',
@@ -41,7 +40,6 @@ describe('schemaExecutionV2', () => {
       }),
     ).toMatchObject({
       trace_id: 'trace-1',
-      uptrace_project_id: 'uptrace-1',
       started_at: '2026-08-16T10:00:00Z',
       finished_at: '2026-08-16T10:05:00Z',
       event_count: 12,
@@ -57,7 +55,6 @@ describe('schemaExecutionDetailV2', () => {
         execution: {
           id: 'execution-1',
           trace_id: 'trace-1',
-          uptrace_project_id: 'uptrace-1',
         },
         events: [],
         events_source: 'database',
@@ -72,7 +69,6 @@ describe('schemaExecutionDetailV2', () => {
       execution: {
         id: 'execution-1',
         trace_id: 'trace-1',
-        uptrace_project_id: 'uptrace-1',
       },
       events_source: 'database',
       events_retained: true,

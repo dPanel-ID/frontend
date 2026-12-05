@@ -231,10 +231,10 @@ export const canonicalHostGroupExecutionDetail = {
     updated_at: '2026-08-16T10:05:00Z',
   },
   events: [],
-  events_source: 'uptrace',
+  events_source: 'observability',
   events_stored: false,
   events_message:
-    'Execution event history is stored in Uptrace for 30 days; PostgreSQL keeps only execution summary state.',
+    'Execution event history is kept in the dPanel observability store for 30 days; PostgreSQL keeps only execution summary state.',
   events_retention_days: 30,
   events_retention_expires_at: '2026-09-15T10:00:00Z',
   events_retained: true,

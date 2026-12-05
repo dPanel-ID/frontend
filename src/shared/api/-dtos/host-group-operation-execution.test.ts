@@ -38,7 +38,6 @@ describe('schemaHostGroupOperationExecutionV1', () => {
       schemaHostGroupOperationExecutionV1.parse({
         id: 'execution-1',
         trace_id: 'trace-1',
-        uptrace_project_id: 'uptrace-1',
         error: 'boom',
         error_detail: {
           message: 'boom',
@@ -63,7 +62,7 @@ describe('schemaHostGroupOperationExecutionDetailV1', () => {
         updated_at: '2026-08-16T10:05:00Z',
       },
       events: [],
-      events_source: 'uptrace',
+      events_source: 'observability',
       events_stored: false,
       events_message: 'retained for 0 days',
       events_retention_days: 0,
@@ -78,11 +77,53 @@ describe('schemaHostGroupOperationExecutionDetailV1', () => {
         type: 'deploy',
         status: 'running',
       },
-      events_source: 'uptrace',
+      events_source: 'observability',
       events_retained: false,
     });
     expect(parsed.execution).not.toHaveProperty('trace_id');
     expect(parsed.execution).not.toHaveProperty('error_detail');
+  });
+
+  it('still parses the legacy uptrace events source sent by older API builds', () => {
+    const parsed = schemaHostGroupOperationExecutionDetailV1.parse({
+      execution: {
+        id: 'execution-1',
+        type: 'deploy',
+        status: 'succeeded',
+        machine_id: 'server-1',
+        created_at: '2026-08-16T10:00:00Z',
+        updated_at: '2026-08-16T10:05:00Z',
+      },
+      events: [],
+      events_source: 'uptrace',
+      events_stored: false,
+      events_message: 'retained for 30 days',
+      events_retention_days: 30,
+      events_retained: true,
+    });
+
+    expect(parsed.events_source).toBe('uptrace');
+  });
+
+  it('rejects an unknown events source', () => {
+    expect(() =>
+      schemaHostGroupOperationExecutionDetailV1.parse({
+        execution: {
+          id: 'execution-1',
+          type: 'deploy',
+          status: 'succeeded',
+          machine_id: 'server-1',
+          created_at: '2026-08-16T10:00:00Z',
+          updated_at: '2026-08-16T10:05:00Z',
+        },
+        events: [],
+        events_source: 'database',
+        events_stored: false,
+        events_message: 'retained for 30 days',
+        events_retention_days: 30,
+        events_retained: true,
+      }),
+    ).toThrow();
   });
 
   it('rejects non-empty events because the scoped backend contract only permits an empty placeholder array', () => {

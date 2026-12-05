@@ -31,7 +31,7 @@ function buildSafeDetail() {
       updated_at: '2026-08-16T10:05:00Z',
     },
     events: [],
-    events_source: 'uptrace',
+    events_source: 'observability',
     events_stored: false,
     events_message: 'events are not exposed for scoped detail',
     events_retention_days: 0,

@@ -4,7 +4,7 @@ import { parseLogEntryTime } from './log-entries';
 import type { LogEntryInput } from './log-entries';
 
 /**
- * Lines per request while downloading a whole window. Uptrace answers 500
+ * Lines per request while downloading a whole window. The log store answers 500
  * lines over 10 days in ~2-3s but 1000 in ~10s, which reaches the API's
  * upstream timeout.
  */

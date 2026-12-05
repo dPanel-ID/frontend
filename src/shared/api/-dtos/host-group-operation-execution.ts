@@ -27,7 +27,8 @@ export const schemaHostGroupOperationExecutionDetailV1 = z
   .object({
     execution: schemaHostGroupOperationExecutionV1,
     events: z.array(z.never()),
-    events_source: z.literal('uptrace'),
+    // 'uptrace' is the legacy value older API builds still send.
+    events_source: z.enum(['observability', 'uptrace']),
     events_stored: z.boolean(),
     events_message: z.string().min(1),
     events_retention_days: z.number().int().nonnegative(),

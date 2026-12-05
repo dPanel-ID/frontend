@@ -39,7 +39,7 @@ dPanel is a developer-first control plane for managing infrastructure, applicati
 
 Primary users include independent developers, small engineering teams, agencies, platform operators, and DevOps engineers.
 
-The platform signs users in through Casdoor (identity, workspaces and RBAC), runs every long-running operation as an execution record that the executor works through, manages servers through the active agent, reads observability from Uptrace, and stores application artifacts as GitHub Release metadata. Preserve production data and existing customer workflows.
+The platform signs users in through Casdoor (identity, workspaces and RBAC), runs every long-running operation as an execution record that the executor works through, manages servers through the active agent, reads observability from dPanel's observability store, and stores application artifacts as GitHub Release metadata. Preserve production data and existing customer workflows.
 
 Production compatibility is a product requirement. Treat old status strings, empty-string statuses, nullable JSON fields, missing historical deployment references, numeric IDs, and older artifact metadata (`application_artifacts.url`, `file_url`) as valid product states.
 
@@ -87,7 +87,7 @@ Responsibilities:
 - Require every long-running operation to expose user-visible status, timestamps, failure context, and recovery guidance.
 - Preserve existing behavior unless the task explicitly changes or removes it.
 - Prefer additive UX and API changes.
-- Call out feature flags or configuration gates for Uptrace, active-agent and GitHub artifact flows.
+- Call out feature flags or configuration gates for dPanel's observability store, active-agent and GitHub artifact flows.
 - Require compatibility with old status values and missing historical relationships where production data allows them.
 - Define ownership boundaries by product surface: identity/organization, providers/machines, applications/artifacts/deployments, executions/observability, DNS/load balancer, databases/services/users.
 - Escalate unresolved product questions instead of letting agents make architectural or rollout decisions silently.
@@ -111,7 +111,7 @@ Responsibilities:
 - Translate product modules into frontend slices: identity/RBAC, organization context, machine lifecycle, executions, agent health, artifacts/deployments, DNS/load balancers, databases, services, and users.
 - Enforce `RULES.md`: FSD dependency direction, hook-first usecases, zod schemas in `rules/`, typed API recipes, service hooks for dialogs/toasts, and local naming conventions.
 - Own UI state integrity for long-running operations: pending, queued, running, succeeded, failed, cancelled, retryable, stale, unauthorized, and degraded states.
-- Keep execution summary state usable even when Uptrace-backed detail data is unavailable.
+- Keep execution summary state usable even when detail data from dPanel's observability store is unavailable.
 - Keep older artifact metadata and new artifact assets both readable.
 - Work contract-first with backend APIs. Do not invent hidden client-side business rules or new API contracts.
 - Raise route, payload, state-transition, permission, or rollout gaps early with concrete questions.
@@ -161,7 +161,7 @@ Acceptance criteria:
 
 - Records with empty-string statuses, null JSON fields, missing artifact or machine references, and numeric IDs render without crashes.
 - Long-running actions show durable execution state, timestamps, useful error summaries, and ordered events when available.
-- Missing Uptrace data degrades gracefully while DB summary state remains usable.
+- Missing data in dPanel's observability store degrades gracefully while DB summary state remains usable.
 - Unauthorized and expired Casdoor sessions are covered when auth surfaces change.
 - GitHub Release artifact UI still reads older `application_artifacts.url` and `file_url` values.
 - Rollout flags or config-disabled states do not expose broken navigation, dead actions, or misleading success states.
@@ -170,9 +170,9 @@ Test strategy:
 
 - Map each UI change to the relevant P0/P1/P2 requirement and acceptance criteria.
 - Cover regression tests for existing flows before validating new behavior.
-- Use local full-stack or API-backed validation for execution, active-agent, Casdoor, Uptrace, and artifact flows when the change touches those areas.
+- Use local full-stack or API-backed validation for execution, active-agent, Casdoor, dPanel's observability store, and artifact flows when the change touches those areas.
 - Include compatibility fixtures for production-shaped data: empty statuses, nullable JSON, orphaned deployment references, empty `file_url`, and old artifact URL fields.
-- Test failure and degraded states: manager errors, executor failure, missing Uptrace logs, stale heartbeat, failed Ansible task, expired command, unauthorized Casdoor token, and disabled feature config.
+- Test failure and degraded states: manager errors, executor failure, missing logs in dPanel's observability store, stale heartbeat, failed Ansible task, expired command, unauthorized Casdoor token, and disabled feature config.
 - Run frontend checks appropriate to the change, such as typecheck, lint, unit/component tests, and focused browser validation of affected workflows.
 
 ## Parallel Handoff Rules
