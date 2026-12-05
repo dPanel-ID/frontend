@@ -1,5 +1,6 @@
 import * as PickupFind from './admin.pickup.find';
 import * as ResourceFind from './admin.resource.find';
+import * as Server$IdSetup from './admin.server.$id.setup';
 import * as ServerFind from './admin.server.find';
 import * as ServerRemoved from './admin.server.removed';
 import * as Task$IdDelete from './admin.task.$id.delete';
@@ -22,6 +23,9 @@ const Root = {
   Server: {
     Find: ServerFind,
     Removed: ServerRemoved,
+    $Id: {
+      Setup: Server$IdSetup,
+    },
   },
   Task: {
     Find: TaskFind,
