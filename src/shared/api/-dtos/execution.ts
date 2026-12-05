@@ -21,7 +21,6 @@ export const schemaExecutionV2 = z.object({
   module: z.string().optional(),
   module_id: z.string().optional(),
   trace_id: z.string().optional(),
-  uptrace_project_id: z.string().optional(),
   started_at: z.string().optional(),
   finished_at: z.string().optional(),
   error: z.string().optional(),
