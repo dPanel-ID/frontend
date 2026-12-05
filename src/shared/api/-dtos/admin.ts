@@ -297,6 +297,18 @@ export const schemaAdminSharedWorkerActionV2 = z.object({
   execution_id: z.string().optional(),
 });
 
+/**
+ * The start of an agent-only setup an administrator runs on a server of any
+ * workspace. The job reinstalls the dPanel agent and gives it a new
+ * telemetry token.
+ */
+export const schemaAdminServerSetupV2 = z.object({
+  server_id: z.union([z.string(), z.number()]).optional(),
+  execution_id: z.string().optional(),
+  job_id: z.string().optional(),
+  version: z.string().optional(),
+});
+
 export type AdminSharedWorkerHostV2 = z.infer<
   typeof schemaAdminSharedWorkerHostV2
 >;
@@ -310,3 +322,4 @@ export type AdminSharedWorkerListV2 = z.infer<
 export type AdminSharedWorkerActionV2 = z.infer<
   typeof schemaAdminSharedWorkerActionV2
 >;
+export type AdminServerSetupV2 = z.infer<typeof schemaAdminServerSetupV2>;

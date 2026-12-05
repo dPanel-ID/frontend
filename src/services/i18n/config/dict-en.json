@@ -4615,6 +4615,21 @@
         "copy": "Copy ID",
         "copied": "Copied",
         "label": "Copy ID {id}"
+      },
+      "setupAgent": {
+        "action": "Set up agent",
+        "label": "Set up the dPanel agent on {server}",
+        "dialog": {
+          "title": "Set up the agent on {server}?",
+          "message": "dPanel reinstalls the dPanel agent on {server} (ID {id}) and gives it a new telemetry token. It takes about 1 minute. Apps on the server keep running; usage and logs pause until the agent reconnects.",
+          "confirm": "Set up agent"
+        },
+        "toaster": {
+          "success": "Agent setup started on {server}",
+          "job": "Job {id}. The server card shows the agent again when it reconnects.",
+          "noJob": "The server card shows the agent again when it reconnects.",
+          "error": "The agent setup on {server} did not start"
+        }
       }
     },
     "adminTasks": {

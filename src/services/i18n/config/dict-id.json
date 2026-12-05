@@ -4616,6 +4616,21 @@
         "copy": "Salin ID",
         "copied": "Tersalin",
         "label": "Salin ID {id}"
+      },
+      "setupAgent": {
+        "action": "Pasang ulang agen",
+        "label": "Pasang ulang agen dPanel di {server}",
+        "dialog": {
+          "title": "Pasang ulang agen di {server}?",
+          "message": "dPanel memasang ulang agen dPanel di {server} (ID {id}) dan memberinya token telemetri baru. Prosesnya sekitar 1 menit. Aplikasi di server tetap berjalan; pemakaian dan log berhenti sebentar sampai agen tersambung lagi.",
+          "confirm": "Pasang ulang agen"
+        },
+        "toaster": {
+          "success": "Pemasangan agen di {server} dimulai",
+          "job": "Job {id}. Kartu server menampilkan agen lagi setelah tersambung.",
+          "noJob": "Kartu server menampilkan agen lagi setelah tersambung.",
+          "error": "Pemasangan agen di {server} tidak dimulai"
+        }
       }
     },
     "adminTasks": {
